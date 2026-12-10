@@ -7,6 +7,14 @@ tg?.expand();
 if (tg?.isVersionAtLeast?.('7.7')) {
   tg.disableVerticalSwipes?.();
 }
+// Ask Telegram to confirm before closing the Mini App (where supported).
+tg?.enableClosingConfirmation?.();
+// Stop browser/page scrolling gestures from competing with game touch controls.
+document.addEventListener('touchmove', (event) => {
+  if (event.cancelable && event.target instanceof Element && event.target.closest('#game')) {
+    event.preventDefault();
+  }
+}, { passive: false });
 tg?.setHeaderColor?.('#070b13');
 tg?.setBackgroundColor?.('#070b13');
 
