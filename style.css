@@ -22,3 +22,7 @@
 #game.game-portrait-device #crosshair,
 #game.game-portrait-device .bottom-ui,
 #game.game-portrait-device #toast{ /* UI stays aligned with the rotated landscape canvas */ }
+
+/* Rotate the entire game viewport, including HUD and touch controls, into landscape. */
+#landscapeStage{position:absolute;left:50%;top:50%;width:100vw;height:100vh;transform:translate(-50%,-50%);transform-origin:center center;overflow:hidden;}
+#landscapeStage canvas{position:absolute;inset:0;width:100%;height:100%;}
