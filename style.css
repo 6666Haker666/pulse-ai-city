@@ -14,3 +14,11 @@
 #orientationGate{display:grid!important}
 #orientationGate.hidden{display:none!important}
 @media(orientation:landscape){.mission{top:54px}.bottom-ui{bottom:calc(7px + env(safe-area-inset-bottom,0px))}.move-pad{width:94px;height:94px}.stick{left:25px;top:25px}.action{width:58px;height:58px}}
+
+/* Always render the game world in landscape, rotating the complete game viewport on portrait devices. */
+#game{overflow:hidden;}
+#game.game-portrait-device .topbar,
+#game.game-portrait-device .mission,
+#game.game-portrait-device #crosshair,
+#game.game-portrait-device .bottom-ui,
+#game.game-portrait-device #toast{ /* UI stays aligned with the rotated landscape canvas */ }
