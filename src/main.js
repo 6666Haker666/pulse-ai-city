@@ -3,22 +3,26 @@ const screens = ["orientation","main-menu","login","character","settings","about
 const tg = window.Telegram?.WebApp;
 let authenticated = false;
 let telegramUser = null;
+let continuedPastOrientation = false;
+let currentScreen = "main-menu";
 
 function isLandscape(){ return window.matchMedia("(orientation: landscape)").matches; }
 function show(id){
+  currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
-  if(id === "main-menu" && isLandscape()) $("main-menu").classList.remove("hidden");
 }
 function syncOrientation(){
   const ready = isLandscape();
-  $("orientation").classList.toggle("hidden", ready);
   $("continue-orientation").disabled = !ready;
   $("continue-orientation").textContent = ready ? "ПРОДОЛЖИТЬ" : "ПОВЕРНИТЕ ЭКРАН";
   if(!ready){
     screens.filter(s => s !== "orientation").forEach(s => $(s)?.classList.add("hidden"));
-  } else if(!$("main-menu").dataset.visited){
-    show("main-menu");
-    $("main-menu").dataset.visited = "yes";
+    $("orientation").classList.remove("hidden");
+  } else if(!continuedPastOrientation){
+    screens.filter(s => s !== "orientation").forEach(s => $(s)?.classList.add("hidden"));
+    $("orientation").classList.remove("hidden");
+  } else {
+    show(currentScreen);
   }
 }
 window.addEventListener("resize", syncOrientation);
@@ -26,7 +30,9 @@ window.addEventListener("orientationchange", syncOrientation);
 syncOrientation();
 
 $("continue-orientation").addEventListener("click", () => {
-  if(isLandscape()) show("main-menu");
+  if(!isLandscape()) return;
+  continuedPastOrientation = true;
+  show("main-menu");
 });
 document.querySelectorAll("[data-screen]").forEach(button => {
   button.addEventListener("click", () => {
@@ -82,7 +88,6 @@ $("start-game").addEventListener("click", async () => {
     status.textContent = "Ник должен содержать минимум 3 символа.";
     return;
   }
-  // Character persistence will be enabled with the authenticated game API.
-  status.textContent = "Персонаж подготовлен. Сохранение профиля подключается на сервере.";
+  status.textContent = "Сохранение персонажа будет доступно после подключения игрового API.";
   show("city-intro");
 });
