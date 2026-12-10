@@ -177,6 +177,8 @@ async function authenticateTelegramPlayer(){
     const cashLabel=document.querySelector('.stats span:nth-child(2) b');
     if(cashLabel) cashLabel.textContent=Number(saved.cash||0).toLocaleString('ru-RU');
     playerReady=true;
+    document.querySelector('#startMenu')?.classList.add('menu-hidden');
+    document.querySelector('#game')?.classList.remove('menu-active');
     notify('Добро пожаловать, '+name+'! Прогресс загружен.');
   }catch(error){
     console.error('PULSE player login failed:',error);
@@ -230,7 +232,36 @@ addEventListener('resize',()=>{
 });
 document.querySelector('#loading')?.classList.add('fade-out');
 setTimeout(()=>document.querySelector('#loading')?.remove(),550);
-authenticateTelegramPlayer();
+document.querySelector('#game')?.classList.add('menu-active');
+document.querySelector('#playBtn')?.addEventListener('click', async () => {
+  const button=document.querySelector('#playBtn');
+  const status=document.querySelector('#menuStatus');
+  button.disabled=true;
+  button.querySelector('span').textContent='ПРОВЕРЯЕМ TELEGRAM…';
+  if(status) status.textContent='ПРОВЕРКА АККАУНТА';
+  await authenticateTelegramPlayer();
+  if(!playerReady){
+    button.disabled=false;
+    button.querySelector('span').textContent='ВОЙТИ И ИГРАТЬ';
+    if(status) status.textContent='ПОДКЛЮЧЕНИЕ ЧЕРЕЗ TELEGRAM';
+  }
+});
+const panel=document.querySelector('#infoPanel');
+const panelTitle=document.querySelector('#panelTitle');
+const panelBody=document.querySelector('#panelBody');
+const panelContent={
+  intro:{title:'ОЗНАКОМЛЕНИЕ',body:'<h3>ТВОЙ ГОРОД — ТВОЯ ИСТОРИЯ</h3><p>PULSE AI CITY — игровой город, в котором ты исследуешь районы, встречаешь жителей и постепенно открываешь новые возможности.</p><h3>УПРАВЛЕНИЕ</h3><p>Используй виртуальный джойстик для движения. Проводить пальцем по экрану можно, чтобы осматривать пространство. Кнопки действий будут открывать взаимодействия по мере развития игры.</p><h3>ЖИТЕЛИ ГОРОДА</h3><p>В городе появятся персонажи с собственными характерами, занятиями и историями. Голосовое общение с ИИ находится в разработке.</p><div class="panel-note">Сейчас доступна ранняя версия города. Часть функций ещё создаётся.</div>'},
+  rules:{title:'ПРАВИЛА ИГРЫ',body:'<h3>УВАЖАЙ ДРУГИХ ИГРОКОВ</h3><p>Не используй оскорбления, угрозы, спам и попытки помешать другим играть.</p><h3>БЕЗОПАСНОСТЬ АККАУНТА</h3><p>Вход выполняется через Telegram. Не передавай другим доступ к своему аккаунту.</p><h3>ЧЕСТНАЯ ИГРА</h3><p>Не используй уязвимости и сторонние программы для получения нечестного преимущества.</p>'},
+  settings:{title:'НАСТРОЙКИ',body:'<h3>УПРАВЛЕНИЕ</h3><p>Чувствительность камеры и дополнительные параметры управления появятся в следующих обновлениях.</p><h3>ГРАФИКА</h3><p>Игра автоматически подбирает качество изображения с учётом возможностей устройства.</p><div class="panel-note">Настройки пока информационные — переключатели будут добавлены позже.</div>'}
+};
+document.querySelectorAll('[data-panel]').forEach(button=>button.addEventListener('click',()=>{
+  const item=panelContent[button.dataset.panel];
+  if(!item)return;
+  panelTitle.textContent=item.title;
+  panelBody.innerHTML=item.body;
+  panel.hidden=false;
+}));
+document.querySelector('#panelClose')?.addEventListener('click',()=>{panel.hidden=true;});
 animate();
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
