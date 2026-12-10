@@ -274,32 +274,3 @@ function animate(){
  camera.lookAt(target);
  renderer.render(scene,camera);
 }
-let gameStarted = false;
-function startGameInLandscape(){
-  // Use the device orientation, not Telegram's resizable viewport dimensions.
-  const landscape = window.matchMedia('(orientation: landscape)').matches;
-  const gate = document.querySelector('#orientationGate');
-  if(!landscape){
-    gate?.classList.remove('hidden');
-    document.querySelector('#loading')?.classList.remove('fade-out');
-    return;
-  }
-  gate?.classList.add('hidden');
-  if(gameStarted) return;
-  gameStarted = true;
-  requestGameFullscreen();
-  document.querySelector('#loading')?.classList.add('fade-out');
-  setTimeout(()=>document.querySelector('#loading')?.remove(),550);
-  // Login, saved-state loading and the 3D loop start only in landscape.
-  authenticateTelegramPlayer();
-  animate();
-}
-addEventListener('resize',()=>{
-  camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();
-  renderer.setSize(innerWidth,innerHeight);
-  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-  startGameInLandscape();
-});
-addEventListener('orientationchange',startGameInLandscape);\nif (window.screen?.orientation?.addEventListener) screen.orientation.addEventListener('change', startGameInLandscape);
-startGameInLandscape();
