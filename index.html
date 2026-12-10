@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b12">
+  <title>PULSE AI CITY</title>
+  <link rel="stylesheet" href="./style.css">
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body>
+  <main id="app">
+    <section id="orientation" class="screen orientation-screen">
+      <div class="orientation-mark">PULSE <span>AI CITY</span></div>
+      <div class="phone-icon" aria-hidden="true"><i></i></div>
+      <p class="eyebrow">ПЕРЕД НАЧАЛОМ</p>
+      <h1>Поверните<br>устройство</h1>
+      <p class="muted">PULSE AI CITY создана для игры в горизонтальном режиме. Поверните телефон, чтобы увидеть город во всей красе.</p>
+      <button id="continue-orientation" class="primary-button" disabled>ПОВЕРНИТЕ ЭКРАН</button>
+    </section>
+
+    <section id="main-menu" class="screen city-backdrop hidden">
+      <div class="top-brand">PULSE <span>AI CITY</span></div>
+      <div class="menu-content">
+        <p class="eyebrow">ТВОЙ ГОРОД. ТВОЯ ИСТОРИЯ.</p>
+        <h1 class="game-title">PULSE<br><span>AI CITY</span></h1>
+        <nav class="menu-list" aria-label="Главное меню">
+          <button class="menu-button active" data-screen="login">ИГРАТЬ <b>›</b></button>
+          <button class="menu-button" data-screen="settings">НАСТРОЙКИ <b>›</b></button>
+          <button class="menu-button" data-screen="about">ОБ ИГРЕ <b>›</b></button>
+          <button class="menu-button" data-screen="rules">ПРАВИЛА ИГРЫ <b>›</b></button>
+        </nav>
+      </div>
+      <div class="menu-footer">A LIVING CITY • YOUR OWN STORY</div>
+    </section>
+
+    <section id="login" class="screen panel-screen hidden">
+      <button class="back-button" data-screen="main-menu">← НАЗАД</button>
+      <div class="panel">
+        <p class="eyebrow">PULSE ACCOUNT</p>
+        <h2>Вход в игру</h2>
+        <p class="muted">Войдите через Telegram. Ваш игровой профиль будет связан с Telegram ID, чтобы сохранять персонажа и прогресс.</p>
+        <button id="telegram-login" class="primary-button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button>
+        <div id="auth-status" class="status" role="status">Ожидается вход в аккаунт.</div>
+      </div>
+    </section>
+
+    <section id="character" class="screen panel-screen hidden">
+      <button class="back-button" data-screen="main-menu">← В МЕНЮ</button>
+      <div class="panel character-panel">
+        <p class="eyebrow">НОВАЯ ЖИЗНЬ В ГОРОДЕ</p>
+        <h2>Создание персонажа</h2>
+        <p class="muted">Придумайте имя, под которым вас будут знать жители города.</p>
+        <label for="nickname">ИГРОВОЙ НИК</label>
+        <input id="nickname" maxlength="20" placeholder="Введите ник" autocomplete="nickname">
+        <label for="appearance">ВНЕШНОСТЬ</label>
+        <select id="appearance">
+          <option value="male">Мужской персонаж</option>
+          <option value="female">Женский персонаж</option>
+        </select>
+        <label for="style">СТИЛЬ</label>
+        <select id="style">
+          <option value="street">Городской</option>
+          <option value="classic">Классический</option>
+          <option value="sport">Спортивный</option>
+        </select>
+        <button id="start-game" class="primary-button">НАЧАТЬ ИГРУ</button>
+        <div id="character-status" class="status" role="status"></div>
+      </div>
+    </section>
+
+    <section id="settings" class="screen panel-screen hidden">
+      <button class="back-button" data-screen="main-menu">← НАЗАД</button>
+      <div class="panel"><p class="eyebrow">PREFERENCES</p><h2>Настройки</h2><p class="muted">Настройки графики, звука и управления появятся здесь по мере подключения игровых систем.</p></div>
+    </section>
+    <section id="about" class="screen panel-screen hidden">
+      <button class="back-button" data-screen="main-menu">← НАЗАД</button>
+      <div class="panel"><p class="eyebrow">ABOUT THE WORLD</p><h2>Об игре</h2><p class="muted">PULSE AI CITY — виртуальный город, в котором можно исследовать улицы, встречать жителей, общаться и создавать собственную историю.</p></div>
+    </section>
+    <section id="rules" class="screen panel-screen hidden">
+      <button class="back-button" data-screen="main-menu">← НАЗАД</button>
+      <div class="panel"><p class="eyebrow">CITY GUIDELINES</p><h2>Правила игры</h2><p class="muted">Уважайте других игроков и жителей города. Не используйте запрещённые программы, не мешайте игровому процессу других участников и соблюдайте правила сообщества.</p></div>
+    </section>
+    <section id="city-intro" class="screen city-entry hidden">
+      <div class="station-label">PULSE AI CITY <span>• НОВАЯ ИСТОРИЯ</span></div>
+      <div class="station-scene"><div class="station-sky"></div><div class="station-building"><span>ВОКЗАЛ</span></div><div class="station-platform"></div><div class="player-silhouette"></div></div>
+      <div class="arrival-copy"><p class="eyebrow">ГОРОД ЖДЁТ ТЕБЯ</p><h2>Добро пожаловать.</h2><p class="muted">Твоя история в PULSE AI CITY начинается у вокзала.</p></div>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
