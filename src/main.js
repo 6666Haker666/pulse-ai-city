@@ -5,11 +5,34 @@ let authenticated = false;
 let telegramUser = null;
 let continuedPastOrientation = false;
 let currentScreen = "main-menu";
+let fullscreenActive = false;
 
 function isLandscape(){ return window.matchMedia("(orientation: landscape)").matches; }
 function show(id){
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
+}
+function supportsTelegramFullscreen(){
+  return !!(tg && typeof tg.requestFullscreen === "function" && typeof tg.exitFullscreen === "function" && (!tg.isVersionAtLeast || tg.isVersionAtLeast("8.0")));
+}
+function updateFullscreenButton(){
+  const button = $("fullscreen-toggle");
+  if(!button) return;
+  fullscreenActive = !!tg?.isFullscreen;
+  button.textContent = fullscreenActive ? "ВЫЙТИ ИЗ ПОЛНОГО ЭКРАНА" : "НА ВЕСЬ ЭКРАН";
+  button.setAttribute("aria-pressed", String(fullscreenActive));
+}
+async function enterTelegramFullscreen(){
+  if(!supportsTelegramFullscreen()) return false;
+  try {
+    tg.requestFullscreen();
+    tg.disableVerticalSwipes?.();
+    updateFullscreenButton();
+    return true;
+  } catch(error) {
+    console.warn("Telegram fullscreen request failed", error);
+    return false;
+  }
 }
 function syncViewport(){
   const height = tg?.viewportHeight || window.innerHeight;
@@ -54,12 +77,36 @@ if(tg){
     tg.setHeaderColor("#080b12");
     tg.setBackgroundColor("#080b12");
     tg.disableVerticalSwipes?.();
-    tg.requestFullscreen?.();
+    if(supportsTelegramFullscreen()) tg.requestFullscreen();
     tg.onEvent?.("viewportChanged", syncViewport);
+    tg.onEvent?.("fullscreenChanged", updateFullscreenButton);
+    updateFullscreenButton();
   } catch(error) {
     console.warn("Telegram fullscreen options unavailable", error);
   }
 }
+
+$("fullscreen-toggle").addEventListener("click", () => {
+  if(!tg){
+    alert("Полноэкранный режим доступен при запуске игры внутри Telegram.");
+    return;
+  }
+  if(!supportsTelegramFullscreen()){
+    alert("Обновите Telegram до актуальной версии, чтобы переключать полноэкранный режим.");
+    return;
+  }
+  if(tg.isFullscreen){
+    try {
+      tg.exitFullscreen();
+      tg.disableVerticalSwipes?.();
+      updateFullscreenButton();
+    } catch(error) {
+      console.warn("Telegram fullscreen exit failed", error);
+    }
+  } else {
+    enterTelegramFullscreen();
+  }
+});
 
 $("telegram-login").addEventListener("click", async () => {
   const status = $("auth-status");
