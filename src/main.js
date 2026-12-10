@@ -131,6 +131,40 @@ pad.addEventListener('pointerup',resetStick);pad.addEventListener('pointercancel
 
 const toast=document.querySelector('#toast');let toastTimer;
 function notify(s){toast.textContent=s;toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove('show'),2300);}
+
+async function authenticateTelegramPlayer(){
+  if(!tg?.initData){
+    notify('Открой игру через Telegram, чтобы войти в аккаунт.');
+    return;
+  }
+  try{
+    const response=await fetch('https://pskczvgjvbkmhldenmxe.supabase.co/functions/v1/pulse-api/telegram-auth',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:tg.initData})
+    });
+    const result=await response.json();
+    if(!response.ok){
+      if(result.error==='server_not_configured'){
+        notify('Сервер готов. Осталось подключить секрет бота в Supabase.');
+      }else if(result.error==='telegram_auth_failed'){
+        notify('Telegram не подтвердил вход. Перезапусти игру.');
+      }else{
+        notify('Не удалось войти. Попробуй ещё раз.');
+      }
+      return;
+    }
+    const name=result.player?.display_name||'Игрок';
+    const mission=document.querySelector('.mission b');
+    if(mission) mission.textContent='Привет, '+name+'!';
+    notify('Ты вошёл в PULSE AI CITY.');
+  }catch(error){
+    console.error('PULSE player login failed:',error);
+    notify('Сервер пока недоступен. Попробуй позже.');
+  }
+}
+
+authenticateTelegramPlayer();
 document.querySelector('#interactBtn').addEventListener('click',()=>{
  let closest=null,dist=Infinity;
  for(const n of npcData){const d=n.group.position.distanceTo(player.position);if(d<dist){dist=d;closest=n;}}
