@@ -32,7 +32,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-document.querySelector('#landscapeStage').prepend(renderer.domElement);
+document.querySelector('#game').prepend(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xd8f2ff, 0x53616b, 2.1));
 const sun = new THREE.DirectionalLight(0xffedcf, 2.4);
@@ -220,47 +220,34 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden') savePlayerState(true);
 });
 
-// Start the game immediately. The game layout itself uses a fixed landscape viewport.
+// Авторизация запускается только после перехода в альбомную ориентацию.
 const clock=new THREE.Clock();
-let gameStarted=false;
-function resizeLandscapeGame(){
-  const portrait=window.matchMedia('(orientation: portrait)').matches;
-  const w=window.innerWidth, h=window.innerHeight;
-  const viewportWidth=portrait ? h : w;
-  const viewportHeight=portrait ? w : h;
-  const stage=document.querySelector('#landscapeStage');
-  stage.style.width=viewportWidth+'px';
-  stage.style.height=viewportHeight+'px';
-  stage.style.left='50%';
-  stage.style.top='50%';
-  stage.style.transform=portrait
-    ? 'translate(-50%,-50%) rotate(90deg)'
-    : 'translate(-50%,-50%)';
-  renderer.setSize(viewportWidth,viewportHeight,false);
-  renderer.domElement.style.width='100%';
-  renderer.domElement.style.height='100%';
-  renderer.domElement.style.position='absolute';
-  renderer.domElement.style.left='0';
-  renderer.domElement.style.top='0';
-  renderer.domElement.style.transform='none';
-  camera.aspect=viewportWidth/viewportHeight;
-  camera.updateProjectionMatrix();
-}
-function startGame(){
-  resizeLandscapeGame();
-  if(gameStarted)return;
-  gameStarted=true;
-  document.querySelector('#orientationGate')?.remove();
+let gameStarted = false;
+function startGameInLandscape(){
+  const landscape = window.matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
+  const gate = document.querySelector('#orientationGate');
+  if(!landscape){
+    gate?.classList.remove('hidden');
+    return;
+  }
+  gate?.classList.add('hidden');
+  if(gameStarted) return;
+  gameStarted = true;
   document.querySelector('#loading')?.classList.add('fade-out');
   setTimeout(()=>document.querySelector('#loading')?.remove(),550);
-  requestGameFullscreen();
+  // Do not authenticate or start the 3D render loop until the phone is horizontal.
   authenticateTelegramPlayer();
   animate();
 }
-addEventListener('resize',resizeLandscapeGame);
-addEventListener('orientationchange',resizeLandscapeGame);
-if(screen.orientation?.addEventListener) screen.orientation.addEventListener('change',resizeLandscapeGame);
-startGame();
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  startGameInLandscape();
+});
+addEventListener('orientationchange',startGameInLandscape);
+startGameInLandscape();
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
