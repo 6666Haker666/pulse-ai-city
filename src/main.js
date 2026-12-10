@@ -124,6 +124,38 @@ document.querySelector('#interactBtn').addEventListener('click',()=>{
  else notify('Подойди поближе к жителю, чтобы взаимодействовать.');
 });
 document.querySelector('#talkBtn').addEventListener('click',()=>notify('Голосовой ИИ подключим следующим этапом. Кнопка уже на месте.'));
+
+const fullscreenBtn=document.querySelector('#fullscreenBtn');
+let isGameFullscreen=false;
+function syncFullscreenButton(){
+  isGameFullscreen=Boolean(document.fullscreenElement||tg?.isFullscreen);
+  fullscreenBtn.innerHTML=isGameFullscreen?'⤢ <span>СВЕРНУТЬ</span>':'⛶ <span>ЭКРАН</span>';
+  fullscreenBtn.setAttribute('aria-label',isGameFullscreen?'Выйти из полноэкранного режима':'Развернуть игру на весь экран');
+}
+fullscreenBtn.addEventListener('click',async()=>{
+  try{
+    if(document.fullscreenElement){
+      await document.exitFullscreen();
+    }else if(tg?.isFullscreen&&tg?.exitFullscreen){
+      tg.exitFullscreen();
+    }else if(tg?.requestFullscreen){
+      tg.requestFullscreen();
+    }else if(document.documentElement.requestFullscreen){
+      await document.documentElement.requestFullscreen();
+    }else{
+      tg?.expand?.();
+      notify('На iPhone Safari не разрешает принудительный полноэкранный режим. Открой игру через «На экран Домой» для более игрового вида.');
+      return;
+    }
+    syncFullscreenButton();
+  }catch(error){
+    tg?.expand?.();
+    notify('Полный экран недоступен в этом режиме iPhone. Попробуй открыть игру через Telegram или «На экран Домой».');
+  }
+});
+document.addEventListener('fullscreenchange',syncFullscreenButton);
+tg?.onEvent?.('fullscreenChanged',syncFullscreenButton);
+
 document.querySelector('#loading').style.opacity='0';setTimeout(()=>document.querySelector('#loading')?.remove(),550);
 
 const clock=new THREE.Clock();
