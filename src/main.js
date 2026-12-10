@@ -270,13 +270,14 @@ tg?.onEvent?.('fullscreenFailed',(event)=>{
 document.addEventListener('fullscreenchange',syncFullscreenButton);
 syncFullscreenButton();
 
-// Enter Telegram fullscreen automatically on launch; keep the button as a fallback.
-if (tg && typeof tg.requestFullscreen === 'function' && !tg.isFullscreen) {
+// Fullscreen is requested only after the player has rotated the device to landscape.
+function requestGameFullscreen(){
+  if (!tg || typeof tg.requestFullscreen !== 'function' || tg.isFullscreen) return;
   try {
-    const fullscreenRequest = tg.requestFullscreen();
-    fullscreenRequest?.catch?.((error) => console.warn('Auto fullscreen was rejected:', error));
+    const request = tg.requestFullscreen();
+    request?.catch?.((error) => console.warn('Fullscreen request was rejected:', error));
   } catch (error) {
-    console.warn('Auto fullscreen is unavailable:', error);
+    console.warn('Fullscreen is unavailable:', error);
   }
 }
 
@@ -298,18 +299,21 @@ function animate(){
 }
 let gameStarted = false;
 function startGameInLandscape(){
-  const landscape = window.matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
+  // Use the device orientation, not Telegram's resizable viewport dimensions.
+  const landscape = window.matchMedia('(orientation: landscape)').matches;
   const gate = document.querySelector('#orientationGate');
   if(!landscape){
     gate?.classList.remove('hidden');
+    document.querySelector('#loading')?.classList.remove('fade-out');
     return;
   }
   gate?.classList.add('hidden');
   if(gameStarted) return;
   gameStarted = true;
+  requestGameFullscreen();
   document.querySelector('#loading')?.classList.add('fade-out');
   setTimeout(()=>document.querySelector('#loading')?.remove(),550);
-  // Do not authenticate or start the 3D render loop until the phone is horizontal.
+  // Login, saved-state loading and the 3D loop start only in landscape.
   authenticateTelegramPlayer();
   animate();
 }
@@ -320,5 +324,5 @@ addEventListener('resize',()=>{
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
   startGameInLandscape();
 });
-addEventListener('orientationchange',startGameInLandscape);
+addEventListener('orientationchange',startGameInLandscape);\nif (window.screen?.orientation?.addEventListener) screen.orientation.addEventListener('change', startGameInLandscape);
 startGameInLandscape();
