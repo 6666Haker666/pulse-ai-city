@@ -220,70 +220,41 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden') savePlayerState(true);
 });
 
-// Авторизация запускается только после перехода в альбомную ориентацию.
-document.querySelector('#interactBtn').addEventListener('click',()=>{
- let closest=null,dist=Infinity;
- for(const n of npcData){const d=n.group.position.distanceTo(player.position);if(d<dist){dist=d;closest=n;}}
- if(dist<5) notify(`Ты познакомился с ${closest.name}. Скоро здесь появится настоящий ИИ-диалог.`);
- else notify('Подойди поближе к жителю, чтобы взаимодействовать.');
-});
-document.querySelector('#talkBtn').addEventListener('click',()=>notify('Голосовой ИИ подключим следующим этапом. Кнопка уже на месте.'));
-
-const fullscreenBtn=document.querySelector('#fullscreenBtn');
-let isGameFullscreen=Boolean(tg?.isFullscreen);
-function syncFullscreenButton(){
-  isGameFullscreen=Boolean(tg?.isFullscreen||document.fullscreenElement);
-  fullscreenBtn.innerHTML=isGameFullscreen?'⤢ <span>ВЫЙТИ</span>':'⛶ <span>НА ВЕСЬ ЭКРАН</span>';
-  fullscreenBtn.setAttribute('aria-label',isGameFullscreen?'Выйти из полноэкранного режима':'Развернуть игру на весь экран');
-}
-fullscreenBtn.addEventListener('click',async()=>{
-  if(!tg){
-    notify('Ты открыл игру в Safari. Полный экран для сайтов iPhone включается через «Поделиться» → «На экран Домой». В Telegram игра сможет запросить полноэкранный режим.');
-    return;
-  }
-  if(!tg.isVersionAtLeast?.('8.0')||typeof tg.requestFullscreen!=='function'){
-    tg.expand?.();
-    notify('Обнови Telegram до последней версии: полноэкранный режим требует Telegram 8.0 или новее.');
-    return;
-  }
-  try{
-    if(tg.isFullscreen){
-      tg.exitFullscreen();
-    }else{
-      tg.requestFullscreen();
-    }
-  }catch(error){
-    notify('Telegram не смог включить полный экран на этом устройстве.');
-  }
-});
-tg?.onEvent?.('fullscreenChanged',()=>{
-  // Re-apply the gesture setting after Telegram changes the viewport mode.
-  try { tg?.disableVerticalSwipes?.(); } catch {}
-  syncFullscreenButton();
-});
-tg?.onEvent?.('fullscreenFailed',(event)=>{
-  const reason=event?.error;
-  notify(reason==='UNSUPPORTED'
-    ?'Полноэкранный режим не поддерживается этой версией Telegram на устройстве.'
-    :'Telegram не смог развернуть игру. Попробуй обновить приложение.');
-});
-document.addEventListener('fullscreenchange',syncFullscreenButton);
-syncFullscreenButton();
-
-// Fullscreen is requested only after the player has rotated the device to landscape.
-function requestGameFullscreen(){
-  if (!tg || typeof tg.requestFullscreen !== 'function' || tg.isFullscreen) return;
-  try {
-    const request = tg.requestFullscreen();
-    request?.catch?.((error) => console.warn('Fullscreen request was rejected:', error));
-  } catch (error) {
-    console.warn('Fullscreen is unavailable:', error);
-  }
-}
-
-
-
+// Start the game immediately. The game layout itself uses a fixed landscape viewport.
 const clock=new THREE.Clock();
+let gameStarted=false;
+function resizeLandscapeGame(){
+  const portrait=window.matchMedia('(orientation: portrait)').matches;
+  const w=window.innerWidth, h=window.innerHeight;
+  const viewportWidth=portrait ? h : w;
+  const viewportHeight=portrait ? w : h;
+  renderer.setSize(viewportWidth,viewportHeight,false);
+  renderer.domElement.style.width=viewportWidth+'px';
+  renderer.domElement.style.height=viewportHeight+'px';
+  renderer.domElement.style.position='absolute';
+  renderer.domElement.style.left=portrait ? '50%' : '0';
+  renderer.domElement.style.top=portrait ? '50%' : '0';
+  renderer.domElement.style.transform=portrait ? 'translate(-50%,-50%) rotate(90deg)' : 'none';
+  camera.aspect=viewportWidth/viewportHeight;
+  camera.updateProjectionMatrix();
+  const game=document.querySelector('#game');
+  game?.classList.toggle('game-portrait-device',portrait);
+}
+function startGame(){
+  resizeLandscapeGame();
+  if(gameStarted)return;
+  gameStarted=true;
+  document.querySelector('#orientationGate')?.remove();
+  document.querySelector('#loading')?.classList.add('fade-out');
+  setTimeout(()=>document.querySelector('#loading')?.remove(),550);
+  requestGameFullscreen();
+  authenticateTelegramPlayer();
+  animate();
+}
+addEventListener('resize',resizeLandscapeGame);
+addEventListener('orientationchange',resizeLandscapeGame);
+if(screen.orientation?.addEventListener) screen.orientation.addEventListener('change',resizeLandscapeGame);
+startGame();
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
