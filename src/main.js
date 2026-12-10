@@ -220,7 +220,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden') savePlayerState(true);
 });
 
-authenticateTelegramPlayer();
+// Авторизация запускается только после перехода в альбомную ориентацию.
 document.querySelector('#interactBtn').addEventListener('click',()=>{
  let closest=null,dist=Infinity;
  for(const n of npcData){const d=n.group.position.distanceTo(player.position);if(d<dist){dist=d;closest=n;}}
@@ -280,7 +280,7 @@ if (tg && typeof tg.requestFullscreen === 'function' && !tg.isFullscreen) {
   }
 }
 
-document.querySelector('#loading').style.opacity='0';setTimeout(()=>document.querySelector('#loading')?.remove(),550);
+
 
 const clock=new THREE.Clock();
 function animate(){
@@ -296,5 +296,29 @@ function animate(){
  camera.lookAt(target);
  renderer.render(scene,camera);
 }
-animate();
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));});
+let gameStarted = false;
+function startGameInLandscape(){
+  const landscape = window.matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
+  const gate = document.querySelector('#orientationGate');
+  if(!landscape){
+    gate?.classList.remove('hidden');
+    return;
+  }
+  gate?.classList.add('hidden');
+  if(gameStarted) return;
+  gameStarted = true;
+  document.querySelector('#loading')?.classList.add('fade-out');
+  setTimeout(()=>document.querySelector('#loading')?.remove(),550);
+  // Do not authenticate or start the 3D render loop until the phone is horizontal.
+  authenticateTelegramPlayer();
+  animate();
+}
+addEventListener('resize',()=>{
+  camera.aspect=innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
+  startGameInLandscape();
+});
+addEventListener('orientationchange',startGameInLandscape);
+startGameInLandscape();
