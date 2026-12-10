@@ -126,35 +126,41 @@ document.querySelector('#interactBtn').addEventListener('click',()=>{
 document.querySelector('#talkBtn').addEventListener('click',()=>notify('Голосовой ИИ подключим следующим этапом. Кнопка уже на месте.'));
 
 const fullscreenBtn=document.querySelector('#fullscreenBtn');
-let isGameFullscreen=false;
+let isGameFullscreen=Boolean(tg?.isFullscreen);
 function syncFullscreenButton(){
-  isGameFullscreen=Boolean(document.fullscreenElement||tg?.isFullscreen);
-  fullscreenBtn.innerHTML=isGameFullscreen?'⤢ <span>СВЕРНУТЬ</span>':'⛶ <span>ЭКРАН</span>';
+  isGameFullscreen=Boolean(tg?.isFullscreen||document.fullscreenElement);
+  fullscreenBtn.innerHTML=isGameFullscreen?'⤢ <span>ВЫЙТИ</span>':'⛶ <span>НА ВЕСЬ ЭКРАН</span>';
   fullscreenBtn.setAttribute('aria-label',isGameFullscreen?'Выйти из полноэкранного режима':'Развернуть игру на весь экран');
 }
 fullscreenBtn.addEventListener('click',async()=>{
+  if(!tg){
+    notify('Ты открыл игру в Safari. Полный экран для сайтов iPhone включается через «Поделиться» → «На экран Домой». В Telegram игра сможет запросить полноэкранный режим.');
+    return;
+  }
+  if(!tg.isVersionAtLeast?.('8.0')||typeof tg.requestFullscreen!=='function'){
+    tg.expand?.();
+    notify('Обнови Telegram до последней версии: полноэкранный режим требует Telegram 8.0 или новее.');
+    return;
+  }
   try{
-    if(document.fullscreenElement){
-      await document.exitFullscreen();
-    }else if(tg?.isFullscreen&&tg?.exitFullscreen){
+    if(tg.isFullscreen){
       tg.exitFullscreen();
-    }else if(tg?.requestFullscreen){
-      tg.requestFullscreen();
-    }else if(document.documentElement.requestFullscreen){
-      await document.documentElement.requestFullscreen();
     }else{
-      tg?.expand?.();
-      notify('На iPhone Safari не разрешает принудительный полноэкранный режим. Открой игру через «На экран Домой» для более игрового вида.');
-      return;
+      tg.requestFullscreen();
     }
-    syncFullscreenButton();
   }catch(error){
-    tg?.expand?.();
-    notify('Полный экран недоступен в этом режиме iPhone. Попробуй открыть игру через Telegram или «На экран Домой».');
+    notify('Telegram не смог включить полный экран на этом устройстве.');
   }
 });
-document.addEventListener('fullscreenchange',syncFullscreenButton);
 tg?.onEvent?.('fullscreenChanged',syncFullscreenButton);
+tg?.onEvent?.('fullscreenFailed',(event)=>{
+  const reason=event?.error;
+  notify(reason==='UNSUPPORTED'
+    ?'Полноэкранный режим не поддерживается этой версией Telegram на устройстве.'
+    :'Telegram не смог развернуть игру. Попробуй обновить приложение.');
+});
+document.addEventListener('fullscreenchange',syncFullscreenButton);
+syncFullscreenButton();
 
 document.querySelector('#loading').style.opacity='0';setTimeout(()=>document.querySelector('#loading')?.remove(),550);
 
