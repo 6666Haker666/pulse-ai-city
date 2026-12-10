@@ -223,8 +223,20 @@ document.addEventListener('visibilitychange',()=>{
 // Авторизация запускается только после перехода в альбомную ориентацию.
 const clock=new THREE.Clock();
 let gameStarted = false;
+function isDeviceLandscape(){
+  // iPhone Safari/Telegram exposes the physical device orientation here.
+  // Do not infer it from Mini App viewport dimensions: Telegram can resize its webview.
+  if(typeof window.orientation === 'number'){
+    return Math.abs(window.orientation) === 90;
+  }
+  const type = window.screen?.orientation?.type;
+  if(typeof type === 'string' && type.length){
+    return type.startsWith('landscape');
+  }
+  return window.matchMedia('(orientation: landscape)').matches;
+}
 function startGameInLandscape(){
-  const landscape = window.matchMedia('(orientation: landscape)').matches || innerWidth > innerHeight;
+  const landscape = isDeviceLandscape();
   const gate = document.querySelector('#orientationGate');
   if(!landscape){
     gate?.classList.remove('hidden');
