@@ -11,6 +11,10 @@ function show(id){
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
 }
+function syncViewport(){
+  const height = tg?.viewportHeight || window.innerHeight;
+  document.documentElement.style.setProperty("--tg-viewport-height", height + "px");
+}
 function syncOrientation(){
   const ready = isLandscape();
   $("continue-orientation").disabled = !ready;
@@ -24,6 +28,7 @@ function syncOrientation(){
   } else {
     show(currentScreen);
   }
+  syncViewport();
 }
 window.addEventListener("resize", syncOrientation);
 window.addEventListener("orientationchange", syncOrientation);
@@ -45,7 +50,15 @@ document.querySelectorAll("[data-screen]").forEach(button => {
 if(tg){
   tg.ready();
   tg.expand();
-  try { tg.setHeaderColor("#080b12"); tg.setBackgroundColor("#080b12"); } catch {}
+  try {
+    tg.setHeaderColor("#080b12");
+    tg.setBackgroundColor("#080b12");
+    tg.disableVerticalSwipes?.();
+    tg.requestFullscreen?.();
+    tg.onEvent?.("viewportChanged", syncViewport);
+  } catch(error) {
+    console.warn("Telegram fullscreen options unavailable", error);
+  }
 }
 
 $("telegram-login").addEventListener("click", async () => {
