@@ -3,9 +3,11 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
-// Prevent Telegram's vertical swipe-to-close gesture from conflicting with game controls.
-if (tg?.isVersionAtLeast?.('7.7')) {
-  tg.disableVerticalSwipes?.();
+// Keep vertical gestures inside the game instead of letting Telegram minimize the Mini App.
+try {
+  if (typeof tg?.disableVerticalSwipes === 'function') tg.disableVerticalSwipes();
+} catch (error) {
+  console.warn('Telegram vertical swipe lock unavailable:', error);
 }
 // Ask Telegram to confirm before closing the Mini App (where supported).
 tg?.enableClosingConfirmation?.();
@@ -164,7 +166,11 @@ fullscreenBtn.addEventListener('click',async()=>{
     notify('Telegram не смог включить полный экран на этом устройстве.');
   }
 });
-tg?.onEvent?.('fullscreenChanged',syncFullscreenButton);
+tg?.onEvent?.('fullscreenChanged',()=>{
+  // Re-apply the gesture setting after Telegram changes the viewport mode.
+  try { tg?.disableVerticalSwipes?.(); } catch {}
+  syncFullscreenButton();
+});
 tg?.onEvent?.('fullscreenFailed',(event)=>{
   const reason=event?.error;
   notify(reason==='UNSUPPORTED'
@@ -173,6 +179,16 @@ tg?.onEvent?.('fullscreenFailed',(event)=>{
 });
 document.addEventListener('fullscreenchange',syncFullscreenButton);
 syncFullscreenButton();
+
+// Enter Telegram fullscreen automatically on launch; keep the button as a fallback.
+if (tg && typeof tg.requestFullscreen === 'function' && !tg.isFullscreen) {
+  try {
+    const fullscreenRequest = tg.requestFullscreen();
+    fullscreenRequest?.catch?.((error) => console.warn('Auto fullscreen was rejected:', error));
+  } catch (error) {
+    console.warn('Auto fullscreen is unavailable:', error);
+  }
+}
 
 document.querySelector('#loading').style.opacity='0';setTimeout(()=>document.querySelector('#loading')?.remove(),550);
 
