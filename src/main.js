@@ -220,46 +220,18 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden') savePlayerState(true);
 });
 
-// Авторизация запускается только после перехода в альбомную ориентацию.
+// Start the game immediately in the current screen orientation.
 const clock=new THREE.Clock();
-let gameStarted = false;
-function isDeviceLandscape(){
-  // iPhone Safari/Telegram exposes the physical device orientation here.
-  // Do not infer it from Mini App viewport dimensions: Telegram can resize its webview.
-  if(typeof window.orientation === 'number'){
-    return Math.abs(window.orientation) === 90;
-  }
-  const type = window.screen?.orientation?.type;
-  if(typeof type === 'string' && type.length){
-    return type.startsWith('landscape');
-  }
-  return window.matchMedia('(orientation: landscape)').matches;
-}
-function startGameInLandscape(){
-  const landscape = isDeviceLandscape();
-  const gate = document.querySelector('#orientationGate');
-  if(!landscape){
-    gate?.classList.remove('hidden');
-    return;
-  }
-  gate?.classList.add('hidden');
-  if(gameStarted) return;
-  gameStarted = true;
-  document.querySelector('#loading')?.classList.add('fade-out');
-  setTimeout(()=>document.querySelector('#loading')?.remove(),550);
-  // Do not authenticate or start the 3D render loop until the phone is horizontal.
-  authenticateTelegramPlayer();
-  animate();
-}
 addEventListener('resize',()=>{
   camera.aspect=innerWidth/innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth,innerHeight);
   renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));
-  startGameInLandscape();
 });
-addEventListener('orientationchange',startGameInLandscape);
-startGameInLandscape();
+document.querySelector('#loading')?.classList.add('fade-out');
+setTimeout(()=>document.querySelector('#loading')?.remove(),550);
+authenticateTelegramPlayer();
+animate();
 function animate(){
  requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);
  const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));
