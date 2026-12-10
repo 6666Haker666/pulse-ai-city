@@ -3,6 +3,10 @@ import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.m
 const tg = window.Telegram?.WebApp;
 tg?.ready();
 tg?.expand();
+// Prevent Telegram's vertical swipe-to-close gesture from conflicting with game controls.
+if (tg?.isVersionAtLeast?.('7.7')) {
+  tg.disableVerticalSwipes?.();
+}
 tg?.setHeaderColor?.('#070b13');
 tg?.setBackgroundColor?.('#070b13');
 
