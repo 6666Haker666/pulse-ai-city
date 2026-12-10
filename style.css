@@ -30,3 +30,5 @@
 #game.menu-active canvas,#game.menu-active .topbar,#game.menu-active .mission,#game.menu-active #crosshair,#game.menu-active .bottom-ui{visibility:hidden}
 #game.menu-active #toast{z-index:30}
 @media(orientation:portrait){.start-menu{align-items:flex-start;padding:clamp(55px,12vh,100px) 25px 28px}.menu-logo{font-size:60px}.info-panel{top:auto;bottom:25px;transform:none;right:18px;max-height:58%}.menu-footer{margin-top:22px}}
+
+.start-menu.menu-hidden{display:none!important}
