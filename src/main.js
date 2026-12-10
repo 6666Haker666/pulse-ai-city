@@ -25,7 +25,7 @@ function updateFullscreenButton(){
 async function enterTelegramFullscreen(){
   if(!supportsTelegramFullscreen()) return false;
   try {
-    tg.requestFullscreen();
+    await Promise.resolve(tg.requestFullscreen());
     tg.disableVerticalSwipes?.();
     updateFullscreenButton();
     return true;
@@ -77,7 +77,7 @@ if(tg){
     tg.setHeaderColor("#080b12");
     tg.setBackgroundColor("#080b12");
     tg.disableVerticalSwipes?.();
-    if(supportsTelegramFullscreen()) tg.requestFullscreen();
+    if(supportsTelegramFullscreen()) enterTelegramFullscreen();
     tg.onEvent?.("viewportChanged", syncViewport);
     tg.onEvent?.("fullscreenChanged", updateFullscreenButton);
     updateFullscreenButton();
@@ -97,9 +97,10 @@ $("fullscreen-toggle").addEventListener("click", () => {
   }
   if(tg.isFullscreen){
     try {
-      tg.exitFullscreen();
-      tg.disableVerticalSwipes?.();
-      updateFullscreenButton();
+      Promise.resolve(tg.exitFullscreen()).then(() => {
+        tg.disableVerticalSwipes?.();
+        updateFullscreenButton();
+      }).catch(error => console.warn("Telegram fullscreen exit failed", error));
     } catch(error) {
       console.warn("Telegram fullscreen exit failed", error);
     }
