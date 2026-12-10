@@ -32,7 +32,7 @@ renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace;
-document.querySelector('#game').prepend(renderer.domElement);
+document.querySelector('#landscapeStage').prepend(renderer.domElement);
 
 scene.add(new THREE.HemisphereLight(0xd8f2ff, 0x53616b, 2.1));
 const sun = new THREE.DirectionalLight(0xffedcf, 2.4);
@@ -228,17 +228,23 @@ function resizeLandscapeGame(){
   const w=window.innerWidth, h=window.innerHeight;
   const viewportWidth=portrait ? h : w;
   const viewportHeight=portrait ? w : h;
+  const stage=document.querySelector('#landscapeStage');
+  stage.style.width=viewportWidth+'px';
+  stage.style.height=viewportHeight+'px';
+  stage.style.left='50%';
+  stage.style.top='50%';
+  stage.style.transform=portrait
+    ? 'translate(-50%,-50%) rotate(90deg)'
+    : 'translate(-50%,-50%)';
   renderer.setSize(viewportWidth,viewportHeight,false);
-  renderer.domElement.style.width=viewportWidth+'px';
-  renderer.domElement.style.height=viewportHeight+'px';
+  renderer.domElement.style.width='100%';
+  renderer.domElement.style.height='100%';
   renderer.domElement.style.position='absolute';
-  renderer.domElement.style.left=portrait ? '50%' : '0';
-  renderer.domElement.style.top=portrait ? '50%' : '0';
-  renderer.domElement.style.transform=portrait ? 'translate(-50%,-50%) rotate(90deg)' : 'none';
+  renderer.domElement.style.left='0';
+  renderer.domElement.style.top='0';
+  renderer.domElement.style.transform='none';
   camera.aspect=viewportWidth/viewportHeight;
   camera.updateProjectionMatrix();
-  const game=document.querySelector('#game');
-  game?.classList.toggle('game-portrait-device',portrait);
 }
 function startGame(){
   resizeLandscapeGame();
