@@ -8,4 +8,9 @@
 .rotate-subtitle{max-width:290px;font-size:13px;line-height:1.55;color:#aabccc}
 .rotate-hint{margin-top:8px;padding:9px 13px;border:1px solid #54e6ff55;border-radius:20px;color:#54e6ff;font-size:9px;letter-spacing:1.7px}
 #loading.fade-out{opacity:0;pointer-events:none}
-@media(orientation:landscape){#orientationGate{display:none}}
+
+
+/* Orientation gate is controlled only by JavaScript after checking the real device orientation. */
+#orientationGate{display:grid!important}
+#orientationGate.hidden{display:none!important}
+@media(orientation:landscape){.mission{top:54px}.bottom-ui{bottom:calc(7px + env(safe-area-inset-bottom,0px))}.move-pad{width:94px;height:94px}.stick{left:25px;top:25px}.action{width:58px;height:58px}}
