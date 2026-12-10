@@ -157,12 +157,68 @@ async function authenticateTelegramPlayer(){
     const name=result.player?.display_name||'Игрок';
     const mission=document.querySelector('.mission b');
     if(mission) mission.textContent='Привет, '+name+'!';
-    notify('Ты вошёл в PULSE AI CITY.');
+
+    // Load the player's saved world position using freshly verified Telegram initData.
+    const stateResponse=await fetch('https://pskczvgjvbkmhldenmxe.supabase.co/functions/v1/pulse-api/player-state',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({initData:tg.initData,action:'load'})
+    });
+    const stateResult=await stateResponse.json();
+    if(!stateResponse.ok||!stateResult.ok||!stateResult.state){
+      notify('Вход выполнен, но сохранение пока не загрузилось.');
+      return;
+    }
+    const saved=stateResult.state;
+    if(saved.position){
+      player.position.set(saved.position.x,saved.position.y,saved.position.z);
+    }
+    if(Number.isFinite(saved.rotation_y)) yaw=saved.rotation_y;
+    const cashLabel=document.querySelector('.stats span:nth-child(2) b');
+    if(cashLabel) cashLabel.textContent=Number(saved.cash||0).toLocaleString('ru-RU');
+    playerReady=true;
+    notify('Добро пожаловать, '+name+'! Прогресс загружен.');
   }catch(error){
     console.error('PULSE player login failed:',error);
     notify('Сервер пока недоступен. Попробуй позже.');
   }
 }
+
+let playerReady=false;
+let saveInFlight=false;
+const playerStateUrl='https://pskczvgjvbkmhldenmxe.supabase.co/functions/v1/pulse-api/player-state';
+
+async function savePlayerState(keepalive=false){
+  if(!playerReady||saveInFlight||!tg?.initData)return;
+  saveInFlight=true;
+  try{
+    const response=await fetch(playerStateUrl,{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        initData:tg.initData,
+        action:'save',
+        position:{x:player.position.x,y:player.position.y,z:player.position.z},
+        rotationY:yaw
+      }),
+      keepalive
+    });
+    if(!response.ok){
+      console.warn('PULSE player save returned HTTP',response.status);
+    }
+  }catch(error){
+    console.warn('PULSE player save failed:',error);
+  }finally{
+    saveInFlight=false;
+  }
+}
+
+// Save periodically and once more when the Mini App is closed or backgrounded.
+setInterval(()=>savePlayerState(),7000);
+window.addEventListener('pagehide',()=>savePlayerState(true));
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden') savePlayerState(true);
+});
 
 authenticateTelegramPlayer();
 document.querySelector('#interactBtn').addEventListener('click',()=>{
