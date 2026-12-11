@@ -15,7 +15,7 @@ export async function initCityGame(root, selection = {}) {
       <div id="game-joystick" class="game-joystick"><div id="game-stick" class="game-stick"></div></div>
       <div class="game-actions"><button id="game-run" class="game-action run">БЕГ</button><button id="game-jump" class="game-action jump">ПРЫЖОК</button></div><button id="game-vehicle" class="game-action vehicle">АВТО</button>
     </div>
-    <div class="game-help">ДЖОЙСТИК — ДВИЖЕНИЕ • ПАЛЕЦ ПО ЭКРАНУ — ОБЗОР КАМЕРЫ</div>
+    <div class="game-help">ДЖОЙСТИК — ДВИЖЕНИЕ / ГАЗ • АВТО — СЕСТЬ ЗА РУЛЬ • ПАЛЕЦ — КАМЕРА</div>
   `;
 
   const THREE_NS = THREE;
@@ -332,8 +332,8 @@ export async function initCityGame(root, selection = {}) {
     const moving=mag>.12;
     const sprint=running||keys.has("shift");
     if(drivingVehicle){
-      const gas=running||keys.has("w")||keys.has("arrowup")?1:0;
-      const brake=keys.has("s")||keys.has("arrowdown")||jumpButton.classList.contains("active");
+      const gas=running||keys.has("w")||keys.has("arrowup")||y>.15?1:0;
+      const brake=keys.has("s")||keys.has("arrowdown")||y<-.15||jumpButton.classList.contains("active");
       const steer=(keys.has("a")||keys.has("arrowleft")?-1:0)+(keys.has("d")||keys.has("arrowright")?1:0)+x;
       vehicleSpeed+=gas*12*dt;
       if(brake)vehicleSpeed-=Math.sign(vehicleSpeed||1)*18*dt;
