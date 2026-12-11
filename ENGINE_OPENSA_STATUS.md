@@ -28,7 +28,7 @@ The browser engine itself is a promising target for Telegram WebView, but actual
 
 - Keep the existing PULSE orientation screen, menu, login flow, and music untouched. The legacy character creator is removed.
 - Build-check the upstream OpenSA browser app in GitHub Actions without copying proprietary game data.
-- Do not replace the current gameplay runtime until a legal fetch-based game/content pack is available and the engine is proven in Telegram on iPhone.
+- The legacy Three.js gameplay runtime and custom character creator have now been removed from this branch. The gameplay screen is an integration placeholder until a legal fetch-based game/content pack is available.
 - Do not merge this branch into `main` until the user tests the actual Telegram build.
 
 ## Next technical gates
@@ -37,7 +37,7 @@ The browser engine itself is a promising target for Telegram WebView, but actual
 2. Identify a fetch-based content pack whose author permits hosting and use in this project; do not assume the Gostown dev demo can be redistributed.
 3. Create a PULSE-hosted test deployment that preserves the Telegram shell and serves engine assets over HTTPS.
 4. Test on the user's iPhone inside Telegram: launch, loading, movement, camera, touch controls, collisions, vehicle handling, memory and frame rate.
-5. Only after those checks pass, replace the old Three.js scene on the isolated branch.
+5. After those checks pass, mount OpenSA into the existing PULSE shell and verify it on-device.
 
 ## License boundary
 
