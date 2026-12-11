@@ -8,7 +8,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>PULSE AI CITY</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-8">
+  <link rel="stylesheet" href="./style.css?v=20261211-9">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -23,19 +23,13 @@
       <button id="continue-orientation" class="primary-button" disabled>ПОВЕРНИТЕ ЭКРАН</button>
     </section>
 
-    <section id="main-menu" class="screen city-backdrop hidden">
-      <div class="top-brand">PULSE <span>AI CITY</span></div>
-      <div class="menu-content">
-        <p class="eyebrow">ТВОЙ ГОРОД. ТВОЯ ИСТОРИЯ.</p>
-        <h1 class="game-title">PULSE<br><span>AI CITY</span></h1>
-        <nav class="menu-list" aria-label="Главное меню">
-          <button class="menu-button active" data-screen="login">ИГРАТЬ <b>›</b></button>
-          <button class="menu-button" data-screen="settings">НАСТРОЙКИ <b>›</b></button>
-          <button class="menu-button" data-screen="about">ОБ ИГРЕ <b>›</b></button>
-          <button class="menu-button" data-screen="rules">ПРАВИЛА ИГРЫ <b>›</b></button>
-        </nav>
-      </div>
-      <div class="menu-footer">A LIVING CITY • YOUR OWN STORY</div>
+    <section id="main-menu" class="screen city-backdrop hidden" aria-label="Главное меню">
+      <nav class="menu-hotspots" aria-label="Главное меню">
+        <button class="menu-hotspot play" data-screen="login" aria-label="Играть"><span>Играть</span></button>
+        <button class="menu-hotspot settings" data-screen="settings" aria-label="Настройки"><span>Настройки</span></button>
+        <button class="menu-hotspot about" data-screen="about" aria-label="Об игре"><span>Об игре</span></button>
+        <button class="menu-hotspot rules" data-screen="rules" aria-label="Правила игры"><span>Правила игры</span></button>
+      </nav>
     </section>
 
     <section id="login" class="screen panel-screen hidden">
