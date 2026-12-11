@@ -8,7 +8,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>PULSE AI CITY</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-20">
+  <link rel="stylesheet" href="./style.css?v=20261211-21">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -40,24 +40,8 @@
         <p class="eyebrow">PULSE ACCOUNT</p>
         <h2>Вход в игру</h2>
         <p class="muted">Войдите через Telegram. Ваш игровой профиль будет связан с Telegram ID, чтобы сохранять персонажа и прогресс.</p>
-        <button id="telegram-login" class="primary-button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button><button id="quick-city-test" class="secondary-button">ТЕСТ ГОРОДА БЕЗ ВХОДА</button>
+        <button id="telegram-login" class="primary-button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button>
         <div id="auth-status" class="status" role="status">Ожидается вход в аккаунт.</div>
-      </div>
-    </section>
-
-    <section id="character" class="screen character-creator hidden">
-      <button class="back-button creator-back" data-screen="main-menu">← В МЕНЮ</button>
-      <header class="creator-heading"><p class="eyebrow">PULSE AI CITY • PERSONAL IDENTITY</p><h2>СОЗДАЙ СВОЕГО ПЕРСОНАЖА</h2></header>
-      <div class="creator-layout">
-        <aside class="creator-options creator-left">
-          <div class="option-block"><span class="option-title">ПЕРСОНАЖ</span><button class="choice-button selected" data-gender="male">МУЖЧИНА</button><button class="choice-button" data-gender="female">ЖЕНЩИНА</button></div>
-          <div class="option-block"><span class="option-title">ВЫБЕРИ ПОЛ</span><p class="creator-hint">Модель с настоящей геометрией тела и текстурами кожи и одежды.</p></div>
-        </aside>
-        <div class="avatar-column"><div id="avatar-stage" class="avatar-stage"><div class="avatar-glow"></div><div id="avatar-loading" class="avatar-loading">ЗАГРУЖАЕМ 3D-ПЕРСОНАЖА…</div><div class="avatar-floor-label">360° • ПОВЕРНИТЕ МОДЕЛЬ ПАЛЬЦЕМ</div></div><div class="avatar-counter"><span></span> ПРЕДПРОСМОТР ПЕРСОНАЖА <span></span></div></div>
-        <aside class="creator-options creator-right">
-          <div class="option-block"><span class="option-title">КОМПЛЕКТ ОДЕЖДЫ</span><button class="choice-button selected" data-outfit="casual">ПОВСЕДНЕВНЫЙ</button><button class="choice-button" data-outfit="business">ДЕЛОВОЙ</button></div>
-          <div class="option-block nickname-block"><label class="option-title" for="nickname">ИГРОВОЙ НИК</label><input id="nickname" maxlength="20" placeholder="Введите ник" autocomplete="nickname"><button id="start-game" class="primary-button">СОЗДАТЬ ПЕРСОНАЖА</button><div id="character-status" class="status" role="status"></div></div>
-        </aside>
       </div>
     </section>
 
@@ -67,7 +51,7 @@
     </section>
     <section id="about" class="screen panel-screen hidden">
       <button class="back-button" data-screen="main-menu">← НАЗАД</button>
-      <div class="panel"><p class="eyebrow">ABOUT THE WORLD</p><h2>Об игре</h2><p class="muted">PULSE AI CITY — виртуальный город, в котором можно исследовать улицы, встречать жителей, общаться и создавать собственную историю.</p><p class="creator-hint">3D-модели персонажей: Casual Man, Casual Woman, Business Man и Business Woman — vinish.dev, лицензия CC BY 4.0.</p></div>
+      <div class="panel"><p class="eyebrow">ABOUT THE WORLD</p><h2>Об игре</h2><p class="muted">PULSE AI CITY — виртуальный город, в котором можно исследовать улицы, встречать жителей, общаться и создавать собственную историю.</p><p class="creator-hint">Игровой мир работает на отдельном браузерном движке OpenSA. Подключение совместимого игрового мира находится в разработке.</p></div>
     </section>
     <section id="rules" class="screen panel-screen hidden">
       <button class="back-button" data-screen="main-menu">← НАЗАД</button>
@@ -75,11 +59,11 @@
     </section>
     <section id="city-intro" class="screen city-entry hidden">
       <div class="station-label">PULSE AI CITY <span>• НОВАЯ ИСТОРИЯ</span></div>
-      <div class="station-scene"><div class="station-sky"></div><div class="station-building"><span>ВОКЗАЛ</span></div><div class="station-platform"></div><div class="player-silhouette"></div></div>
-      <div class="arrival-copy"><p class="eyebrow">ГОРОД ЖДЁТ ТЕБЯ</p><h2>Добро пожаловать.</h2><p class="muted">Твоя история в PULSE AI CITY начинается у вокзала.</p><button id="enter-city" class="primary-button">НАЧАТЬ ПРОГУЛКУ</button></div>
+      <div class="station-scene"><div class="station-sky"></div><div class="station-building"><span>ВОКЗАЛ</span></div><div class="station-platform"></div></div>
+      <div class="arrival-copy"><p class="eyebrow">ГОРОД ЖДЁТ ТЕБЯ</p><h2>Добро пожаловать.</h2><p class="muted">Твоя история в PULSE AI CITY начинается у вокзала. Игровой движок OpenSA подключается.</p><button id="enter-city" class="primary-button">ПРОДОЛЖИТЬ</button></div>
     </section>
-    <section id="city-game" class="screen city-game-screen hidden" aria-label="Игровой город"></section>
+    <section id="city-game" class="screen city-game-screen hidden" aria-label="Игровой движок"><div class="engine-notice"><p class="eyebrow">PULSE AI CITY • OPENSA</p><h2>Подключаем игровой движок</h2><p class="muted">Старый прототип удалён. Сейчас подготавливается совместимый игровой мир для запуска внутри Telegram на iPhone.</p><button class="primary-button" type="button" data-screen="main-menu">В МЕНЮ</button></div></section>
   </main>
-  <script type="module" src="./src/main.js?v=20261211-53"></script>
+  <script type="module" src="./src/main.js?v=20261211-54"></script>
 </body>
 </html>
