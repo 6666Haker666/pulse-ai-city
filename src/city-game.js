@@ -1,6 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { GLTFLoader } from "https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 import { CharacterAnimationController } from "./character-animation.js";
+import { addOpenWorldAssets } from "./open-world-assets.js";
 
 export async function initCityGame(root, selection = {}) {
   if (root.dataset.started === "true") return;
@@ -121,7 +122,7 @@ export async function initCityGame(root, selection = {}) {
     [-72,70,22,20,30,0xa59c8d,"block"],[72,70,22,20,29,0xaaa394,"block"],
     [-25,-18,18,18,24,0xa9a08f,"block"],[25,-18,18,18,26,0x9b9b93,"block"]
   ];
-  buildings.forEach((b,i)=>makeBuilding(b[0],b[1],b[2],b[3],b[4],b[5],i,b[6]));
+  const proceduralBuildings = buildings.map((b,i)=>makeBuilding(b[0],b[1],b[2],b[3],b[4],b[5],i,b[6]));
 
   // Station forecourt, main building, glass entrance and platform.
   const station = new THREE_NS.Group(); station.position.set(0,0,-43); scene.add(station);
@@ -185,8 +186,16 @@ export async function initCityGame(root, selection = {}) {
   const player = new THREE_NS.Group(); player.position.set(0,0,-22); player.rotation.y=Math.PI; scene.add(player);
   let character=null, animator=null, fallback=null, characterBaseY=0;
   const loader=new GLTFLoader();
-  const modelUrl=selection.model || (selection.gender==="female" ? "https://models.vinish.dev/people/casual-woman.glb" : "https://models.vinish.dev/people/casual-man.glb");
   const loading=root.querySelector("#game-loading");
+  loading.textContent="ЗАГРУЖАЕМ МОДЕЛИ ГОРОДА…";
+  try {
+    const imported = await addOpenWorldAssets(THREE_NS, scene, loader, buildings.map(b=>({x:b[0],z:b[1],width:b[2],height:b[4],rotation:0})));
+    for (const index of imported.loadedBuildingIndices) proceduralBuildings[index].visible=false;
+    loading.textContent="ГОРОДСКИЕ МОДЕЛИ: "+imported.loadedBuildingIndices.length+" • АВТО: "+imported.carsLoaded;
+  } catch (error) {
+    console.warn("Open-world assets unavailable; using procedural city.", error);
+  }
+  const modelUrl=selection.model || (selection.gender==="female" ? "https://models.vinish.dev/people/casual-woman.glb" : "https://models.vinish.dev/people/casual-man.glb");
   try {
     const gltf=await loader.loadAsync(modelUrl);
     character=gltf.scene;
