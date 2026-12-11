@@ -19,7 +19,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .primary-button{border:0;background:#e8f2fa;color:#08111a;padding:16px 25px;min-width:220px;font-size:11px;font-weight:900;letter-spacing:.16em;margin-top:20px;clip-path:polygon(0 0,100% 0,100% 75%,94% 100%,0 100%);transition:.2s}
 .primary-button:disabled{opacity:.35;cursor:not-allowed}.primary-button:not(:disabled):active{transform:scale(.98)}
 .top-brand{display:none}
-.city-backdrop{background:#08050d url("./assets/2E75A798-FB15-415C-A803-D26A65C24877.png") center center/cover no-repeat;isolation:isolate}
+.city-backdrop{background:#08050d url("./assets/2E75A798-FB15-415C-A803-D26A65C24877.png") center center/100% 100% no-repeat;isolation:isolate}
 .city-backdrop:before,.city-backdrop:after{display:none}
 .menu-hotspots{position:absolute;inset:0;z-index:3}
 .menu-hotspot{position:absolute;left:5.5%;width:24%;height:8.2%;border:0;background:transparent;border-radius:999px;cursor:pointer;padding:0;outline:none}
