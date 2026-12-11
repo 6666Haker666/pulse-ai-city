@@ -79,7 +79,8 @@ function isLandscape(){ return window.matchMedia("(orientation: landscape)").mat
 function show(id){
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
-  if(id === "city-game") openCityGame();
+  if(id === "city-game"){ stopMenuMusic(); openCityGame(); }
+  else if(id === "main-menu" && menuMusicEnabled) startMenuMusic();
 }
 function openCityGame(){
   const target = $("city-game");
