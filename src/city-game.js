@@ -58,7 +58,7 @@ function tick(dt){
  if(walking){f/=Math.max(1,len);s/=Math.max(1,len);let dx=(Math.sin(camYaw)*f+Math.cos(camYaw)*s)*speed*dt,dz=(-Math.cos(camYaw)*f+Math.sin(camYaw)*s)*speed*dt,nx=actor.position.x+dx,nz=actor.position.z+dz;
   if(!obstacles.some(o=>Math.abs(nx-o.x)<o.w&&Math.abs(actor.position.z-o.z)<o.d))actor.position.x=T.MathUtils.clamp(nx,-190,190);
   if(!obstacles.some(o=>Math.abs(actor.position.x-o.x)<o.w&&Math.abs(nz-o.z)<o.d))actor.position.z=T.MathUtils.clamp(nz,-190,190);
-  actor.rotation.y=T.MathUtils.dampAngle(actor.rotation.y,Math.atan2(dx,dz),12,dt);
+  const targetYaw=Math.atan2(dx,dz);let angleDelta=((targetYaw-actor.rotation.y+Math.PI)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)-Math.PI;actor.rotation.y+=angleDelta*Math.min(1,12*dt);
  }
  if(!onGround){vy-=19*dt;actor.position.y+=vy*dt;if(actor.position.y<=0){actor.position.y=0;vy=0;onGround=true;}}
  let gait=walking?Math.sin(performance.now()*.012*(sprint?1.5:1)):0;legs[0].rotation.x=gait*.72;legs[1].rotation.x=-gait*.72;arms[0].rotation.x=-gait*.5;arms[1].rotation.x=gait*.5;model.position.y=onGround?Math.abs(gait)*.025:0;
