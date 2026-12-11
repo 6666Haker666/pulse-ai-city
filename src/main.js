@@ -279,25 +279,6 @@ async function initCharacterCreator(){
    renderer.render(scene,camera);
   }
   requestAnimationFrame(animate);
-   const delta=Math.min((now-previous)/1000,.05);previous=now;
-   if(!dragging)avatarRoot.rotation.y+=(targetRotation-avatarRoot.rotation.y)*.08;
-   if(animationController){
-    animationController.update(delta);
-    // Natural character-select preview: relaxed idle, then a short gentle walk in place.
-    if(animationController.has("walk")){
-     previewStateTime+=delta;
-     const nextWalking=previewWalking?previewStateTime>=2.4:previewStateTime>=6.5;
-     if(nextWalking){
-      previewWalking=!previewWalking;
-      previewStateTime=0;
-      animationController.setState(previewWalking?"walk":"idle");
-     }
-    }
-   }
-   ring.rotation.z+=.0013;
-   renderer.render(scene,camera);
-  }
-  requestAnimationFrame(animate);
   function bind(selector,attr,apply){
    document.querySelectorAll(selector).forEach(btn=>btn.addEventListener("click",async()=>{
     document.querySelectorAll(selector).forEach(x=>x.classList.toggle("selected",x===btn));
