@@ -178,6 +178,7 @@ async function initCharacterCreator(){
  try{
   const THREE=await import("https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js");
   const {GLTFLoader}=await import("https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js");
+  const {CharacterAnimationController}=await import("./character-animation.js");
   const scene=new THREE.Scene();
   scene.background=new THREE.Color(0x100b18);
   scene.fog=new THREE.Fog(0x100b18,8,18);
@@ -202,13 +203,13 @@ async function initCharacterCreator(){
   ring.rotation.x=Math.PI/2;ring.position.y=.006;scene.add(ring);
   const avatarRoot=new THREE.Group();scene.add(avatarRoot);
   const loader=new GLTFLoader();
-  let gender="male",outfit="casual",dragging=false,lastX=0,targetRotation=0,activeModel=null,mixer=null,currentAction=null,loadToken=0;
+  let gender="male",outfit="casual",dragging=false,lastX=0,targetRotation=0,activeModel=null,animationController=null,loadToken=0;
   const models={
    male:{casual:"https://models.vinish.dev/people/casual-man.glb",business:"https://models.vinish.dev/people/business-man.glb"},
    female:{casual:"https://models.vinish.dev/people/casual-woman.glb",business:"https://models.vinish.dev/people/business-woman.glb"}
   };
   function disposeModel(){
-   if(mixer){mixer.stopAllAction();mixer=null;currentAction=null;}
+   if(animationController){animationController.dispose();animationController=null;}
    if(activeModel){avatarRoot.remove(activeModel);activeModel.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose());}});activeModel=null;}
   }
   async function loadCharacter(){
@@ -229,11 +230,14 @@ async function initCharacterCreator(){
     avatarRoot.add(model);
     activeModel=model;
     if(gltf.animations&&gltf.animations.length){
-      mixer=new THREE.AnimationMixer(model);
-      const idle=THREE.AnimationClip.findByName(gltf.animations,"Idle")||gltf.animations[0];
-      currentAction=mixer.clipAction(idle);currentAction.play();
+      animationController=new CharacterAnimationController(THREE,model,gltf.animations);
+      if(!animationController.setState("idle")){
+       const first=gltf.animations[0];
+       if(first){const action=animationController.mixer.clipAction(first);action.play();}
+      }
     }
-    $("avatar-loading").textContent=gltf.animations?.length?"ПЕРСОНАЖ • АНИМАЦИЯ ОЖИДАНИЯ":"ПЕРСОНАЖ • 3D-ПРОСМОТР";
+    const clips=animationController?.availableStates()||[];
+    $("avatar-loading").textContent=clips.length?"ПЕРСОНАЖ • АНИМАЦИИ: "+clips.join(" / ").toUpperCase():"ПЕРСОНАЖ • 3D-ПРОСМОТР";
    }catch(error){
     if(token!==loadToken)return;
     console.error("Could not load character model",error);
@@ -252,7 +256,7 @@ async function initCharacterCreator(){
    requestAnimationFrame(animate);
    const delta=Math.min((now-previous)/1000,.05);previous=now;
    if(!dragging)avatarRoot.rotation.y+=(targetRotation-avatarRoot.rotation.y)*.08;
-   if(mixer)mixer.update(delta);
+   if(animationController)animationController.update(delta);
    ring.rotation.z+=.0013;
    renderer.render(scene,camera);
   }
