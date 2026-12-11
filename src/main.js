@@ -183,8 +183,8 @@ async function initCharacterCreator(){
   scene.background=new THREE.Color(0x100b18);
   scene.fog=new THREE.Fog(0x100b18,8,18);
   const camera=new THREE.PerspectiveCamera(34,1,.1,60);
-  camera.position.set(0,1.0,3.35);
-  camera.lookAt(0,.68,0);
+  camera.position.set(0,1.12,1.85);
+  camera.lookAt(0,1.02,0);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -204,6 +204,9 @@ async function initCharacterCreator(){
   const avatarRoot=new THREE.Group();scene.add(avatarRoot);
   const loader=new GLTFLoader();
   let gender="male",outfit="casual",dragging=false,lastX=0,targetRotation=0,activeModel=null,animationController=null,loadToken=0;
+  let zoomDistance=1.85;
+  const pointers=new Map();
+  let pinchStart=null;
   const models={
    male:{casual:"https://models.vinish.dev/people/casual-man.glb",business:"https://models.vinish.dev/people/business-man.glb"},
    female:{casual:"https://models.vinish.dev/people/casual-woman.glb",business:new URL("../public/models/business-woman-rigged.glb",import.meta.url).href}
@@ -244,10 +247,11 @@ async function initCharacterCreator(){
   await loadCharacter();
   const resize=()=>{const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();};
   const observer=new ResizeObserver(resize);observer.observe(stage);resize();
-  renderer.domElement.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;renderer.domElement.setPointerCapture(e.pointerId);});
-  renderer.domElement.addEventListener("pointermove",e=>{if(!dragging)return;targetRotation+=(e.clientX-lastX)*.012;lastX=e.clientX;});
-  const stop=()=>dragging=false;
+  renderer.domElement.addEventListener("pointerdown",e=>{pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});renderer.domElement.setPointerCapture(e.pointerId);if(pointers.size===1){dragging=true;lastX=e.clientX;}else if(pointers.size===2){dragging=false;const pts=[...pointers.values()];pinchStart={distance:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:zoomDistance};}});
+  renderer.domElement.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2&&pinchStart){const pts=[...pointers.values()];const distance=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);zoomDistance=THREE.MathUtils.clamp(pinchStart.zoom*pinchStart.distance/Math.max(distance,1),1.45,5.5);camera.position.z=zoomDistance;}else if(dragging&&pointers.size===1){targetRotation+=(e.clientX-lastX)*.012;lastX=e.clientX;}});
+  const stop=e=>{pointers.delete(e.pointerId);if(pointers.size<2)pinchStart=null;dragging=pointers.size===1;if(dragging)lastX=[...pointers.values()][0].x;};
   renderer.domElement.addEventListener("pointerup",stop);renderer.domElement.addEventListener("pointercancel",stop);renderer.domElement.addEventListener("lostpointercapture",stop);
+  renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();zoomDistance=THREE.MathUtils.clamp(zoomDistance+Math.sign(e.deltaY)*.18,1.45,5.5);camera.position.z=zoomDistance;},{passive:false});
   let previous=performance.now();
   function animate(now){
    requestAnimationFrame(animate);
