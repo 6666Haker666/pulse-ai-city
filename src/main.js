@@ -167,10 +167,10 @@ $("launch-gta-test")?.addEventListener("click", () => {
   if(!authenticated) return;
   if(gtaFrame && gtaFrame.dataset.started !== "true"){
     gtaFrame.dataset.started = "true";
-    gtaLoading?.textContent = "ЗАПУСК БРАУЗЕРНОГО ДВИЖКА…";
+    if(gtaLoading) gtaLoading.textContent = "ЗАПУСК БРАУЗЕРНОГО ДВИЖКА…";
     gtaLoading?.classList.remove("hidden");
     gtaLoadTimer = setTimeout(() => {
-      if(gtaFrame.dataset.started === "true" && !gtaLoading?.classList.contains("hidden")) {
+      if(gtaFrame.dataset.started === "true" && gtaLoading && !gtaLoading.classList.contains("hidden")) {
         gtaLoading.textContent = "ИГРА НЕ ОТВЕТИЛА ВО ВСТРОЕННОМ ОКНЕ. НАЖМИТЕ «ОТКРЫТЬ ОТДЕЛЬНО» СВЕРХУ.";
         gtaLoading.classList.add("game-test-loading-error");
       }
