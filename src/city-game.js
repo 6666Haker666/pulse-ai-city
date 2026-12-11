@@ -1,6 +1,6 @@
 import * as T from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
 let renderer,scene,camera,frame,observer,active=false,root,actor,model,legs=[],arms=[],yaw=0,camYaw=0,pitch=.2,vy=0,onGround=true,last=0;
-let joy={x:0,y:0},keys=new Set(),sprint=false,look=null,obstacles=[];
+let joy={x:0,y:0},keys=new Set(),sprint=false,look=null,obstacles=[],vehicles=[],driving=null,throttle=0,brake=0,vehicleSpeed=0;
 const mat=(c,opts={})=>new T.MeshStandardMaterial({color:c,roughness:.88,...opts});
 function makeTexture(kind){
  const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
@@ -38,8 +38,26 @@ function makeWorld(){
  const stone=textured("wall",0xd4c7b1,3,2),glass=textured("glass",0x9bb7c5,2,2,.22);cube(28,9,10,stone,0,4.6,-30);cube(30,1,12,mat(0x554d47),0,9.5,-30);
  for(let x=-10;x<=10;x+=5)cube(3.2,3.8,.16,glass,x,4.7,-24.88);
  cube(8,1.1,.18,mat(0xe4d6b7),0,7.3,-24.78);
- const colorsCar=[0x263e58,0x7e2725,0xaaa9a1,0x222629,0x7e765e];
- for(let i=0;i<8;i++){let x=-45+(i%3)*45,z=-12+Math.floor(i/3)*15;if(Math.abs(x)<8&&Math.abs(z)<8)continue;let car=new T.Group();cube(4.2,1.1,7,mat(colorsCar[i%5]),0,.9,0,car);cube(3.4,1,3.4,mat(0x273b48),0,1.85,-.25,car);for(let wx of [-1.65,1.65])for(let wz of [-2.2,2.2]){let wh=new T.Mesh(new T.CylinderGeometry(.48,.48,.28,14),mat(0x17191b));wh.rotation.z=Math.PI/2;wh.position.set(wx,.52,wz);car.add(wh);}car.position.set(x,0,z);scene.add(car);}
+ const colorsCar=[0x263e58,0x7e2725,0xaaa9a1,0x222629,0x7e765e,0x263e32,0x9a6b35];
+ for(let i=0;i<10;i++){
+  let x=-45+(i%4)*30,z=-16+Math.floor(i/4)*24;
+  if(Math.abs(x)<8&&Math.abs(z)<10)continue;
+  const car=new T.Group(),wheelMeshes=[];
+  cube(2.05,.72,4.1,mat(colorsCar[i%colorsCar.length]),0,.88,0,car);
+  cube(1.72,.92,2.25,mat(0x263b48,{roughness:.35}),0,1.62,-.18,car);
+  cube(1.78,.12,1.5,mat(colorsCar[i%colorsCar.length]),0,2.12,-.2,car);
+  for(let wx of [-1.02,1.02])for(let wz of [-1.35,1.35]){
+   const wh=new T.Mesh(new T.CylinderGeometry(.43,.43,.3,16),mat(0x141719));
+   wh.rotation.z=Math.PI/2;wh.position.set(wx,.48,wz);wh.castShadow=true;car.add(wh);wheelMeshes.push(wh);
+   const hub=new T.Mesh(new T.CylinderGeometry(.18,.18,.31,12),mat(0x92999b));hub.rotation.z=Math.PI/2;hub.position.copy(wh.position);car.add(hub);
+  }
+  for(let wx of [-.68,.68]){
+   cube(.48,.22,.08,mat(0xe9e0c3),wx,1.02,2.06,car);
+   cube(.48,.2,.08,mat(0xb72d2d),wx,1.02,-2.06,car);
+  }
+  car.position.set(x,0,z);scene.add(car);
+  vehicles.push({group:car,wheels:wheelMeshes,speed:0,steer:0});
+ }
 }
 function makeLimb(length,color,x,y){let p=new T.Group();p.position.set(x,y,0);model.add(p);let m=new T.Mesh(new T.CylinderGeometry(.13,.16,length,10),mat(color));m.position.y=-length/2;m.castShadow=true;p.add(m);return p;}
 function makePlayer(){
@@ -60,17 +78,39 @@ function hud(){
  const move=e=>{let r=base.getBoundingClientRect();set((e.clientX-r.left-r.width/2)/40,(e.clientY-r.top-r.height/2)/40);};
  base.onpointerdown=e=>{e.preventDefault();base.setPointerCapture(e.pointerId);move(e);};base.onpointermove=e=>{if(e.buttons)move(e);};base.onpointerup=base.onpointercancel=()=>set(0,0);
  const actions=document.createElement("div");actions.className="game-actions";ui.appendChild(actions);
- const jump=document.createElement("button");jump.className="game-action jump-action";jump.textContent="ПРЫЖОК";actions.appendChild(jump);jump.onpointerdown=e=>{e.preventDefault();if(onGround){vy=8.2;onGround=false;}};
+ const jump=document.createElement("button");jump.className="game-action jump-action";jump.textContent="ПРЫЖОК";actions.appendChild(jump);jump.onpointerdown=e=>{e.preventDefault();if(!driving&&onGround){vy=8.2;onGround=false;}};
  const run=document.createElement("button");run.className="game-action run-action";run.textContent="БЕГ";actions.appendChild(run);run.onpointerdown=()=>sprint=true;run.onpointerup=run.onpointercancel=run.onpointerleave=()=>sprint=false;
+ const drive=document.createElement("button");drive.className="game-action vehicle-action";drive.textContent="СЕСТЬ";actions.appendChild(drive);
+ drive.onpointerdown=e=>{e.preventDefault();if(driving){actor.visible=true;actor.position.copy(driving.group.position);actor.position.x+=Math.cos(driving.group.rotation.y)*2.8;driving=null;vehicleSpeed=0;drive.textContent="СЕСТЬ";}else{const nearest=vehicles.map(v=>({v,d:v.group.position.distanceTo(actor.position)})).sort((a,b)=>a.d-b.d)[0];if(nearest&&nearest.d<5){driving=nearest.v;actor.visible=false;vehicleSpeed=driving.speed;drive.textContent="ВЫЙТИ";}}};
+ const gas=document.createElement("button");gas.className="game-action gas-action";gas.textContent="ГАЗ";actions.appendChild(gas);gas.onpointerdown=e=>{e.preventDefault();throttle=1;};gas.onpointerup=gas.onpointercancel=gas.onpointerleave=()=>throttle=0;
+ const stop=document.createElement("button");stop.className="game-action brake-action";stop.textContent="ТОРМОЗ";actions.appendChild(stop);stop.onpointerdown=e=>{e.preventDefault();brake=1;};stop.onpointerup=stop.onpointercancel=stop.onpointerleave=()=>brake=0;
  const back=document.createElement("button");back.className="game-back";back.textContent="ВЫХОД";ui.appendChild(back);back.onclick=()=>window.dispatchEvent(new Event("pulse-city-exit"));
  const hint=document.createElement("div");hint.className="game-hint";hint.textContent="ЛЕВЫЙ КРУГ — ДВИЖЕНИЕ • ПРАВАЯ ЧАСТЬ — КАМЕРА";ui.appendChild(hint);
  root.onpointerdown=e=>{if(e.clientX<innerWidth*.42||e.target.closest(".game-actions,.joy-base,.game-back"))return;look={id:e.pointerId,x:e.clientX,y:e.clientY};};
  root.onpointermove=e=>{if(!look||look.id!==e.pointerId)return;camYaw-=(e.clientX-look.x)*.006;pitch=T.MathUtils.clamp(pitch+(e.clientY-look.y)*.003,-.05,.62);look.x=e.clientX;look.y=e.clientY;};
  root.onpointerup=root.onpointercancel=e=>{if(look?.id===e.pointerId)look=null;};
- window.addEventListener("keydown",e=>{keys.add(e.code);if(e.code==="Space"&&onGround){vy=8.2;onGround=false;}});
+ window.addEventListener("keydown",e=>{keys.add(e.code);if(e.code==="Space"&&onGround&&!driving){vy=8.2;onGround=false;} if(e.code==="KeyE"){const nearest=vehicles.map(v=>({v,d:v.group.position.distanceTo(actor.position)})).sort((a,b)=>a.d-b.d)[0];if(driving){actor.visible=true;actor.position.copy(driving.group.position);actor.position.x+=2.8;driving=null;vehicleSpeed=0;}else if(nearest&&nearest.d<5){driving=nearest.v;actor.visible=false;vehicleSpeed=driving.speed;}}});
  window.addEventListener("keyup",e=>keys.delete(e.code));return status;
 }
 function tick(dt){
+ if(driving){
+  const forward=throttle-(brake||keys.has("KeyS")?1:0);
+  vehicleSpeed+=forward*13*dt;
+  if(!throttle&&!brake)vehicleSpeed*=Math.pow(.985,dt*60);
+  vehicleSpeed=T.MathUtils.clamp(vehicleSpeed,-8,24);
+  const steer=(keys.has("KeyA")||keys.has("ArrowLeft")?-1:0)+(keys.has("KeyD")||keys.has("ArrowRight")?1:0)+joy.x;
+  driving.group.rotation.y+=steer*dt*(.9+Math.abs(vehicleSpeed)*.055)*Math.sign(vehicleSpeed||1);
+  const dir=new T.Vector3(Math.sin(driving.group.rotation.y),0,Math.cos(driving.group.rotation.y));
+  const next=driving.group.position.clone().addScaledVector(dir,vehicleSpeed*dt);
+  const blocked=obstacles.some(o=>Math.abs(next.x-o.x)<o.w+2&&Math.abs(next.z-o.z)<o.d+2);
+  if(!blocked){driving.group.position.x=T.MathUtils.clamp(next.x,-190,190);driving.group.position.z=T.MathUtils.clamp(next.z,-190,190);}
+  else vehicleSpeed*=-.22;
+  driving.speed=vehicleSpeed;
+  driving.wheels.forEach(w=>w.rotation.x+=vehicleSpeed*dt*1.7);
+  const camTarget=new T.Vector3(driving.group.position.x-Math.sin(driving.group.rotation.y)*10,5.2,driving.group.position.z-Math.cos(driving.group.rotation.y)*10);
+  camera.position.lerp(camTarget,1-Math.exp(-5*dt));camera.lookAt(driving.group.position.x,1.2,driving.group.position.z);
+  return;
+ }
  let f=(keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(keys.has("KeyS")||keys.has("ArrowDown")?1:0)-joy.y;
  let s=(keys.has("KeyD")||keys.has("ArrowRight")?1:0)-(keys.has("KeyA")||keys.has("ArrowLeft")?1:0)+joy.x;
  let len=Math.hypot(f,s),walking=len>.08,speed=sprint||keys.has("ShiftLeft")?10.5:7.2;
@@ -83,5 +123,5 @@ function tick(dt){
  let gait=walking?Math.sin(performance.now()*.012*(sprint?1.5:1)):0;legs[0].rotation.x=gait*.72;legs[1].rotation.x=-gait*.72;arms[0].rotation.x=-gait*.5;arms[1].rotation.x=gait*.5;model.position.y=onGround?Math.abs(gait)*.025:0;
  let d=10.5,target=new T.Vector3(actor.position.x+Math.sin(camYaw)*d*Math.cos(pitch),actor.position.y+4+Math.sin(pitch)*d,actor.position.z+Math.cos(camYaw)*d*Math.cos(pitch));camera.position.lerp(target,1-Math.exp(-7*dt));camera.lookAt(actor.position.x,actor.position.y+1.35,actor.position.z);
 }
-export function stopCityGame(){active=false;if(frame)cancelAnimationFrame(frame);observer?.disconnect();renderer?.dispose();root?.querySelector("canvas")?.remove();root?.querySelector(".game-hud")?.remove();}
-export function startCityGame(el){if(active)return;active=true;root=el;const canvas=document.createElement("canvas");canvas.id="city-game-canvas";root.prepend(canvas);renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(root.clientWidth,root.clientHeight,false);scene=new T.Scene();camera=new T.PerspectiveCamera(62,root.clientWidth/root.clientHeight,.1,600);makeWorld();makePlayer();let status=hud();observer=new ResizeObserver(()=>{let w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});observer.observe(root);last=performance.now();const loop=now=>{if(!active)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;tick(dt);renderer.render(scene,camera);status.textContent=onGround?"ГОРОД • ИССЛЕДОВАНИЕ":"ГОРОД • ПРЫЖОК";frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);}
+export function stopCityGame(){active=false;if(frame)cancelAnimationFrame(frame);observer?.disconnect();renderer?.dispose();root?.querySelector("canvas")?.remove();root?.querySelector(".game-hud")?.remove();scene?.clear();obstacles=[];vehicles=[];driving=null;renderer=null;scene=null;camera=null;actor=null;model=null;legs=[];arms=[];joy={x:0,y:0};keys.clear();throttle=0;brake=0;vehicleSpeed=0;}
+export function startCityGame(el){if(active)return;active=true;obstacles=[];vehicles=[];driving=null;throttle=0;brake=0;vehicleSpeed=0;root=el;const canvas=document.createElement("canvas");canvas.id="city-game-canvas";root.prepend(canvas);renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(root.clientWidth,root.clientHeight,false);scene=new T.Scene();camera=new T.PerspectiveCamera(62,root.clientWidth/root.clientHeight,.1,600);makeWorld();makePlayer();let status=hud();observer=new ResizeObserver(()=>{let w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});observer.observe(root);last=performance.now();const loop=now=>{if(!active)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;tick(dt);renderer.render(scene,camera);status.textContent=onGround?"ГОРОД • ИССЛЕДОВАНИЕ":"ГОРОД • ПРЫЖОК";frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);}
