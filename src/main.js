@@ -156,14 +156,25 @@ $("fullscreen-toggle").addEventListener("click", () => {
 
 const gtaFrame = $("gta-browser-frame");
 const gtaLoading = $("game-test-loading");
+let gtaLoadTimer = null;
 gtaFrame?.addEventListener("load", () => {
-  if(gtaFrame.dataset.started === "true") gtaLoading?.classList.add("hidden");
+  if(gtaFrame.dataset.started === "true") {
+    if(gtaLoadTimer) clearTimeout(gtaLoadTimer);
+    gtaLoading?.classList.add("hidden");
+  }
 });
 $("launch-gta-test")?.addEventListener("click", () => {
   if(!authenticated) return;
   if(gtaFrame && gtaFrame.dataset.started !== "true"){
     gtaFrame.dataset.started = "true";
+    gtaLoading?.textContent = "ЗАПУСК БРАУЗЕРНОГО ДВИЖКА…";
     gtaLoading?.classList.remove("hidden");
+    gtaLoadTimer = setTimeout(() => {
+      if(gtaFrame.dataset.started === "true" && !gtaLoading?.classList.contains("hidden")) {
+        gtaLoading.textContent = "ИГРА НЕ ОТВЕТИЛА ВО ВСТРОЕННОМ ОКНЕ. НАЖМИТЕ «ОТКРЫТЬ ОТДЕЛЬНО» СВЕРХУ.";
+        gtaLoading.classList.add("game-test-loading-error");
+      }
+    }, 18000);
     gtaFrame.src = gtaFrame.dataset.src;
   }
   show("game-test");
@@ -172,6 +183,8 @@ $("close-game-test")?.addEventListener("click", () => {
   if(gtaFrame){
     gtaFrame.src = "about:blank";
     gtaFrame.dataset.started = "false";
+    if(gtaLoadTimer) clearTimeout(gtaLoadTimer);
+    gtaLoading?.classList.remove("game-test-loading-error");
   }
   gtaLoading?.classList.remove("hidden");
   show("login");
