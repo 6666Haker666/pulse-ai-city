@@ -181,7 +181,7 @@ export async function initCityGame(root, selection = {}) {
     const height=Math.max(.01,bounds.getSize(new THREE_NS.Vector3()).y);
     const scale=1.106/height; // 30% smaller than the previous 1.58 m target
     character.scale.setScalar(scale);
-    character.position.y=-bounds.min.y*scale;
+    character.position.y=-bounds.min.y*scale;\n    characterBaseY=character.position.y;
     player.add(character);
     if(gltf.animations?.length){
       animator=new CharacterAnimationController(THREE_NS,character,gltf.animations);
@@ -300,12 +300,12 @@ export async function initCityGame(root, selection = {}) {
       else proceduralWalkTime=0;
       const walkBob=moving&&!animator?.has(sprint?"run":"walk")?Math.abs(Math.sin(proceduralWalkTime))*.045:0;
       const jumpPose=airborne&&!animator?.has("jump");
-      character.position.y=-bounds.min.y*(1.106/height)+walkBob;
+      character.position.y=characterBaseY+walkBob;
       character.rotation.x=jumpPose?(jumpVelocity>0?-.12:.10):0;
       const stretch=jumpPose?1.045:1;
       character.scale.y=characterBaseScale*stretch;
     } else if(fallback){
-      fallback.position.y=airborne?jumpHeight:0;
+      fallback.position.y=0;
       if(moving)fallback.rotation.z=Math.sin(performance.now()*.012)*.06;
     }
     wasAirborne=airborne;
