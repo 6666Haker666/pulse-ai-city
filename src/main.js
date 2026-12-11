@@ -171,7 +171,7 @@ $("launch-gta-test")?.addEventListener("click", () => {
     gtaLoading?.classList.remove("hidden");
     gtaLoadTimer = setTimeout(() => {
       if(gtaFrame.dataset.started === "true" && gtaLoading && !gtaLoading.classList.contains("hidden")) {
-        gtaLoading.textContent = "ИГРА НЕ ОТВЕТИЛА ВО ВСТРОЕННОМ ОКНЕ. НАЖМИТЕ «ОТКРЫТЬ ОТДЕЛЬНО» СВЕРХУ.";
+        gtaLoading.textContent = "ВСТРОЕННОЕ ОКНО НЕ ЗАПУСТИЛО ИГРУ. НАЖМИТЕ «ЗАПУСТИТЬ В ОКНЕ TELEGRAM» СВЕРХУ. ИГРА ОТКРОЕТСЯ ВМЕСТО PULSE; ВЕРНУТЬСЯ МОЖНО КНОПКОЙ НАЗАД.";
         gtaLoading.classList.add("game-test-loading-error");
       }
     }, 18000);
