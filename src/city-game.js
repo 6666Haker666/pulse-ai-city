@@ -1,6 +1,6 @@
 import * as T from "https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js";
 let renderer,scene,camera,frame,observer,active=false,root,actor,model,legs=[],arms=[],yaw=0,camYaw=0,pitch=.2,vy=0,onGround=true,last=0;
-let joy={x:0,y:0},keys=new Set(),sprint=false,look=null,obstacles=[],vehicles=[],driving=null,throttle=0,brake=0,vehicleSpeed=0;
+let joy={x:0,y:0},keys=new Set(),sprint=false,look=null,obstacles=[],vehicles=[],pedestrians=[],driving=null,throttle=0,brake=0,vehicleSpeed=0;
 const mat=(c,opts={})=>new T.MeshStandardMaterial({color:c,roughness:.88,...opts});
 function makeTexture(kind){
  const c=document.createElement("canvas");c.width=256;c.height=256;const x=c.getContext("2d");
@@ -59,6 +59,29 @@ function makeWorld(){
   vehicles.push({group:car,wheels:wheelMeshes,speed:0,steer:0});
  }
 }
+function makePedestrians(){
+ const outfits=[0x334b66,0x6a3f32,0x4d5b3e,0x6a6674,0x8a6c45,0x3f5960];
+ for(let i=0;i<12;i++){
+  const group=new T.Group(),shirt=mat(outfits[i%outfits.length]),skin=mat(0xb98565),pants=mat(0x252a30);
+  const body=new T.Mesh(new T.CapsuleGeometry(.28,.55,3,7),shirt);body.position.y=1.15;group.add(body);
+  const head=new T.Mesh(new T.SphereGeometry(.19,10,8),skin);head.position.y=1.75;group.add(head);
+  const legsNpc=[];
+  for(const side of [-1,1]){
+   const leg=new T.Group();leg.position.set(side*.13,.82,0);group.add(leg);
+   const limb=new T.Mesh(new T.CylinderGeometry(.085,.1,.62,7),pants);limb.position.y=-.31;leg.add(limb);legsNpc.push(leg);
+  }
+  const armsNpc=[];
+  for(const side of [-1,1]){
+   const arm=new T.Group();arm.position.set(side*.32,1.35,0);group.add(arm);
+   const limb=new T.Mesh(new T.CylinderGeometry(.07,.085,.5,7),skin);limb.position.y=-.25;arm.add(limb);armsNpc.push(arm);
+  }
+  const lane=i%4,offset=(i%2?10:-10),start=-135+i*23;
+  group.position.set(lane<2?offset:start,0,lane<2?start:offset);
+  group.rotation.y=lane%2===0?0:Math.PI/2;
+  scene.add(group);
+  pedestrians.push({group,legs:legsNpc,arms:armsNpc,phase:i*.8,axis:lane<2?"z":"x",direction:i%2?1:-1,origin:lane<2?group.position.z:group.position.x});
+ }
+}
 function makeLimb(length,color,x,y){let p=new T.Group();p.position.set(x,y,0);model.add(p);let m=new T.Mesh(new T.CylinderGeometry(.13,.16,length,10),mat(color));m.position.y=-length/2;m.castShadow=true;p.add(m);return p;}
 function makePlayer(){
  actor=new T.Group();actor.position.set(0,0,-8);scene.add(actor);model=new T.Group();actor.add(model);
@@ -93,6 +116,7 @@ function hud(){
  window.addEventListener("keyup",e=>keys.delete(e.code));return status;
 }
 function tick(dt){
+ pedestrians.forEach(p=>{const t=performance.now()*.003+p.phase;const step=Math.sin(t)*.32;p.legs[0].rotation.x=step;p.legs[1].rotation.x=-step;p.arms[0].rotation.x=-step*.6;p.arms[1].rotation.x=step*.6;p.group.position[p.axis]+=p.direction*dt*.65;if(Math.abs(p.group.position[p.axis]-p.origin)>18)p.direction*=-1;p.group.rotation.y=p.axis==="z"?(p.direction>0?0:Math.PI):(p.direction>0?Math.PI/2:-Math.PI/2);});
  if(driving){
   const forward=(throttle||keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(brake||keys.has("KeyS")||keys.has("ArrowDown")?1:0);
   vehicleSpeed+=forward*13*dt;
@@ -123,5 +147,5 @@ function tick(dt){
  let gait=walking?Math.sin(performance.now()*.012*(sprint?1.5:1)):0;legs[0].rotation.x=gait*.72;legs[1].rotation.x=-gait*.72;arms[0].rotation.x=-gait*.5;arms[1].rotation.x=gait*.5;model.position.y=onGround?Math.abs(gait)*.025:0;
  let d=10.5,target=new T.Vector3(actor.position.x+Math.sin(camYaw)*d*Math.cos(pitch),actor.position.y+4+Math.sin(pitch)*d,actor.position.z+Math.cos(camYaw)*d*Math.cos(pitch));camera.position.lerp(target,1-Math.exp(-7*dt));camera.lookAt(actor.position.x,actor.position.y+1.35,actor.position.z);
 }
-export function stopCityGame(){active=false;if(frame)cancelAnimationFrame(frame);observer?.disconnect();renderer?.dispose();root?.querySelector("canvas")?.remove();root?.querySelector(".game-hud")?.remove();scene?.clear();obstacles=[];vehicles=[];driving=null;renderer=null;scene=null;camera=null;actor=null;model=null;legs=[];arms=[];joy={x:0,y:0};keys.clear();throttle=0;brake=0;vehicleSpeed=0;}
-export function startCityGame(el){if(active)return;active=true;obstacles=[];vehicles=[];driving=null;throttle=0;brake=0;vehicleSpeed=0;root=el;const canvas=document.createElement("canvas");canvas.id="city-game-canvas";root.prepend(canvas);renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(root.clientWidth,root.clientHeight,false);scene=new T.Scene();camera=new T.PerspectiveCamera(62,root.clientWidth/root.clientHeight,.1,600);makeWorld();makePlayer();let status=hud();observer=new ResizeObserver(()=>{let w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});observer.observe(root);last=performance.now();const loop=now=>{if(!active)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;tick(dt);renderer.render(scene,camera);status.textContent=onGround?"ГОРОД • ИССЛЕДОВАНИЕ":"ГОРОД • ПРЫЖОК";frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);}
+export function stopCityGame(){active=false;if(frame)cancelAnimationFrame(frame);observer?.disconnect();renderer?.dispose();root?.querySelector("canvas")?.remove();root?.querySelector(".game-hud")?.remove();scene?.clear();obstacles=[];vehicles=[];pedestrians=[];driving=null;renderer=null;scene=null;camera=null;actor=null;model=null;legs=[];arms=[];joy={x:0,y:0};keys.clear();throttle=0;brake=0;vehicleSpeed=0;}
+export function startCityGame(el){if(active)return;active=true;obstacles=[];vehicles=[];driving=null;throttle=0;brake=0;vehicleSpeed=0;root=el;const canvas=document.createElement("canvas");canvas.id="city-game-canvas";root.prepend(canvas);renderer=new T.WebGLRenderer({canvas,antialias:true,powerPreference:"high-performance"});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.setSize(root.clientWidth,root.clientHeight,false);scene=new T.Scene();camera=new T.PerspectiveCamera(62,root.clientWidth/root.clientHeight,.1,600);makeWorld();makePedestrians();makePlayer();let status=hud();observer=new ResizeObserver(()=>{let w=root.clientWidth,h=root.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false);});observer.observe(root);last=performance.now();const loop=now=>{if(!active)return;let dt=Math.min(.04,(now-last)/1000||.016);last=now;tick(dt);renderer.render(scene,camera);status.textContent=onGround?"ГОРОД • ИССЛЕДОВАНИЕ":"ГОРОД • ПРЫЖОК";frame=requestAnimationFrame(loop);};frame=requestAnimationFrame(loop);}
