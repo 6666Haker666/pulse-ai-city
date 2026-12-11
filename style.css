@@ -93,3 +93,6 @@ button,input,select{font:inherit}button{cursor:pointer}
 .nickname-block .status{font-size:8px;line-height:1.3;min-height:12px}
 @media(max-height:430px){.creator-heading{height:48px;padding-top:8px}.creator-layout{height:calc(100% - 48px)}.creator-options{gap:7px;padding:0 0 5px}.option-block{gap:3px}.choice-button{min-height:25px;padding:4px 7px;font-size:7px}.option-title{font-size:7px}.swatch-row{gap:7px}.skin-swatch{width:18px;height:18px}.nickname-block input{padding:7px 8px}.nickname-block .primary-button{padding:8px 6px}.creator-back{top:8px}}
 @media(max-width:650px) and (orientation:landscape){.character-creator{padding-left:2%;padding-right:2%}.creator-layout{grid-template-columns:minmax(105px,21%) minmax(160px,1fr) minmax(125px,23%);gap:1%}.creator-heading h2{font-size:14px}.choice-button{font-size:7px}}
+
+.creator-hint{font-size:8px;line-height:1.5;color:#b9a9c2;margin:2px 0}
+.avatar-stage{background:radial-gradient(ellipse at 50% 46%,rgba(126,65,125,.3),rgba(9,7,15,.08) 57%,transparent 76%)}
