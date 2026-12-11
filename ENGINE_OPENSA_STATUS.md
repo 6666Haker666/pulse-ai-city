@@ -1,44 +1,36 @@
-# PULSE AI CITY — OpenSA integration status
+# PULSE AI CITY — engine migration status
 
 Date: 2026-12-11
 
-## Selected engine
+## OpenSA decision: blocked / not proceeding
 
-OpenSA: https://github.com/Avatarchik/opensa
+The official OpenSA project notice at https://opensa.cc/ states that the project ran from 4 June 2026 to 25 August 2026 and that its source and public demo are no longer available.
 
-This is a from-scratch browser engine compatible with RenderWare assets. It is not Rockstar's original source code and it does not include GTA San Andreas game files.
+The Gostown Paradise entry seen in a surviving third-party repository is not a currently available official demo or a permission to redistribute its content. Do not build a PULSE deployment around a stale demo URL, third-party mirror, or repackaged GTA assets.
 
-## What has been verified
+The previous CI workflow only built a surviving OpenSA source tree. That was not a PULSE integration, did not provide a playable game world, and did not verify Telegram iOS compatibility. It has been removed.
 
-- The upstream repository is an Nx/npm-workspaces TypeScript + Three.js project with Rapier physics.
-- Its browser app lives in `apps/web`; the engine packages live under `packages/`.
-- The production build command is `npm run build:prod`.
-- Its `original` San Andreas option uses a local folder picker and requires a legitimate PC game installation. The upstream documentation says this loader is Chromium-only.
-- The upstream project includes a separate fetch-based Gostown Paradise community-mod demo, but marks it `devOnly`; production builds remove dev-only games. Do not bypass this safeguard or republish mod archives without permission.
-- The upstream README identifies the source license as AGPL-3.0 and says modified network-service versions must offer users the corresponding source.
-- The upstream project explicitly does not distribute Rockstar game assets.
+## Current PULSE branch state
 
-## iPhone / Telegram blocker
+- Branch: `engine/opensa-integration`.
+- The old Three.js gameplay prototype has been removed from this branch.
+- The previous custom 3D character and character creator have been removed.
+- PULSE orientation screen, menu, Telegram login, music toggle, and intro remain.
+- The gameplay screen now reports that a new engine is required; it does not pretend that OpenSA is loading.
+- `main` remains untouched.
 
-The original-game path depends on selecting a local game folder. The upstream documentation identifies that flow as Chromium-only, so it is not an acceptable iPhone Telegram launch path as-is.
+## Recommended replacement direction
 
-The browser engine itself is a promising target for Telegram WebView, but actual iOS WebView compatibility, touch controls, memory use, asset caching, and performance have not yet been tested. A successful desktop build is not proof of iPhone gameplay.
+Build an original browser-native game runtime using a maintained general-purpose engine (evaluate Babylon.js first), with original/licensed assets only. This is not a GTA San Andreas engine clone and will not load proprietary GTA assets. It can be designed for Telegram WebView, mobile touch controls, custom Dagestan-inspired map, vehicles, and AI NPC systems.
 
-## Work started on this branch
+## Next gates
 
-- Keep the existing PULSE orientation screen, menu, login flow, and music untouched. The legacy character creator is removed.
-- Build-check the upstream OpenSA browser app in GitHub Actions without copying proprietary game data.
-- The legacy Three.js gameplay runtime and custom character creator have now been removed from this branch. The gameplay screen is an integration placeholder until a legal fetch-based game/content pack is available.
-- Do not merge this branch into `main` until the user tests the actual Telegram build.
+1. Confirm the user accepts a new original browser engine instead of OpenSA.
+2. Build an isolated mobile WebGL test scene without a custom player model initially.
+3. Verify load, camera, touch input, memory and frame rate inside Telegram on iPhone.
+4. Add licensed map/building/vehicle/character assets after the runtime passes.
+5. Keep `main` unchanged until the user tests and approves the result.
 
-## Next technical gates
+## Legal boundary
 
-1. Confirm the upstream production build completes in CI.
-2. Identify a fetch-based content pack whose author permits hosting and use in this project; do not assume the Gostown dev demo can be redistributed.
-3. Create a PULSE-hosted test deployment that preserves the Telegram shell and serves engine assets over HTTPS.
-4. Test on the user's iPhone inside Telegram: launch, loading, movement, camera, touch controls, collisions, vehicle handling, memory and frame rate.
-5. After those checks pass, mount OpenSA into the existing PULSE shell and verify it on-device.
-
-## License boundary
-
-OpenSA's AGPL-3.0 covers OpenSA source code, not Rockstar assets or third-party mods. If PULSE runs a modified OpenSA build as a network service, review and satisfy the AGPL source-offer requirements. Every map, model, texture, sound, and mod pack must have its own redistribution/use permission.
+Do not use Rockstar game files, unlicensed GTA mods, unofficial repacks, or third-party mirrors. Any asset pack must have explicit terms allowing the intended use and hosting.
