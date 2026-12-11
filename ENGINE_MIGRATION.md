@@ -6,9 +6,9 @@ Keep these existing screens and behaviors unchanged while evaluating the engine:
 - device-orientation gate and landscape-only flow;
 - main menu, artwork, hotspot positions and navigation;
 - menu music and its on/off toggle;
-- Telegram login and character creator.
+- Telegram login and menu navigation. The old custom character creator has been removed.
 
-The engine migration target is only the gameplay runtime behind `#city-game`.
+The engine migration target is only the gameplay runtime behind `#city-game`. The old Three.js scene and its custom character model are removed on this branch.
 
 ## Selected candidate: OpenSA
 
