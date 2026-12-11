@@ -7,6 +7,14 @@ let continuedPastOrientation = false;
 let currentScreen = "main-menu";
 let fullscreenActive = false;
 
+// Close the mobile keyboard when the player taps anywhere outside the active field.
+document.addEventListener("pointerdown", (event) => {
+  const active = document.activeElement;
+  if (!(active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement)) return;
+  if (event.target === active || active.contains(event.target)) return;
+  active.blur();
+}, true);
+
 function isLandscape(){ return window.matchMedia("(orientation: landscape)").matches; }
 function show(id){
   currentScreen = id;
