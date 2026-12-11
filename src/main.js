@@ -27,6 +27,7 @@ function openCityGame(){
   if(target.dataset.started === "true" || cityGamePromise) return;
   cityGamePromise = import("./city-game.js").then(({initCityGame}) => initCityGame(target, window.pulseCharacterSelection?.() || {})).catch(error => {
     console.error("City game failed to start", error);
+    target.dataset.started = "false";
     target.innerHTML = '<div class="game-loading">НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГОРОД. ПЕРЕЗАПУСТИТЕ ИГРУ.</div>';
     cityGamePromise = null;
   });
