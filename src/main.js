@@ -201,10 +201,10 @@ async function initCharacterCreator(){
   const rim=new THREE.DirectionalLight(0xff39c8,3.2);rim.position.set(4,3,-4);scene.add(rim);
   const fill=new THREE.PointLight(0x7955ff,13,10);fill.position.set(-3,1,1);scene.add(fill);
   const floor=new THREE.Mesh(new THREE.CircleGeometry(2.2,64),new THREE.MeshStandardMaterial({color:0x21162a,roughness:.72,metalness:.15}));
-  floor.rotation.x=-Math.PI/2;floor.position.y=-3.125;floor.receiveShadow=true;scene.add(floor);
+  floor.rotation.x=-Math.PI/2;floor.position.y=-3.525;floor.receiveShadow=true;scene.add(floor);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(1.05,.012,8,100),new THREE.MeshBasicMaterial({color:0xff42c8,transparent:true,opacity:.72}));
-  ring.rotation.x=Math.PI/2;ring.position.y=-3.094;scene.add(ring);
-  const avatarRoot=new THREE.Group();avatarRoot.position.y=-3.1;scene.add(avatarRoot);
+  ring.rotation.x=Math.PI/2;ring.position.y=-3.494;scene.add(ring);
+  const avatarRoot=new THREE.Group();avatarRoot.position.y=-3.5;scene.add(avatarRoot);
   const loader=new GLTFLoader();
   let gender="male",outfit="casual",dragging=false,lastX=0,targetRotation=0,activeModel=null,animationController=null,loadToken=0;
   let zoomDistance=3.36;
