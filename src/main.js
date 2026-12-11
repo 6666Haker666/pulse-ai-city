@@ -9,7 +9,8 @@ let fullscreenActive = false;
 let cityGamePromise = null;
 
 const menuAudio = $("menu-music");
-let menuMusicEnabled = localStorage.getItem("pulse-menu-music") === "on";
+let menuMusicEnabled = localStorage.getItem("pulse-menu-music") !== "off";
+if(menuAudio) menuAudio.volume = 0.6;
 function updateMusicButton(){
   const button=$("music-toggle");
   if(!button)return;
@@ -97,6 +98,12 @@ window.addEventListener("resize", syncOrientation);
 window.addEventListener("orientationchange", syncOrientation);
 syncOrientation();
 
+// Try to start the menu soundtrack as soon as the game opens.
+// Mobile browsers may block unmuted autoplay; retry on the first player interaction.
+startMenuMusic();
+document.addEventListener("pointerdown", () => {
+  if(menuMusicEnabled && menuAudio?.paused) startMenuMusic();
+}, {once:true});
 
 $("music-toggle")?.addEventListener("click",async()=>{
   menuMusicEnabled=!menuMusicEnabled;
