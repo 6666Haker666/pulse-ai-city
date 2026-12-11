@@ -126,3 +126,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .arrival-copy .primary-button{margin-top:13px;padding:13px 22px}
 @media(max-height:430px){.game-world-top{top:8px;left:12px;right:12px}.game-loading{top:40px}#city-minimap{top:44px;width:108px;height:78px}.game-controls{height:42%}.game-joystick{left:3%;bottom:10%;width:94px;height:94px}.game-actions{right:3%;bottom:10%;gap:8px}.game-action{width:66px;height:66px}.game-action.run{width:54px;height:54px}.game-help{bottom:4px;font-size:6px}}
 @media(orientation:portrait){.city-game-screen{display:none!important}}
+
+/* Drivable vehicle interaction */
+#game-vehicle{position:absolute;right:21%;bottom:27%;z-index:7;pointer-events:auto;width:clamp(54px,8vh,68px);height:clamp(54px,8vh,68px);background:radial-gradient(circle at 35% 25%,#6ab5a5,#174a43);font-size:8px;}
+@media(max-height:430px){#game-vehicle{right:22%;bottom:25%;width:54px;height:54px}}

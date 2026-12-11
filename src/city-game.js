@@ -1,6 +1,7 @@
 import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js";
 import { GLTFLoader } from "https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js";
 import { CharacterAnimationController } from "./character-animation.js";
+import { addOpenWorldAssets } from "./open-world-assets.js";
 
 export async function initCityGame(root, selection = {}) {
   if (root.dataset.started === "true") return;
@@ -12,9 +13,9 @@ export async function initCityGame(root, selection = {}) {
     <canvas id="city-minimap" width="180" height="130"></canvas>
     <div class="game-controls">
       <div id="game-joystick" class="game-joystick"><div id="game-stick" class="game-stick"></div></div>
-      <div class="game-actions"><button id="game-run" class="game-action run">БЕГ</button><button id="game-jump" class="game-action jump">ПРЫЖОК</button></div>
+      <div class="game-actions"><button id="game-run" class="game-action run">БЕГ</button><button id="game-jump" class="game-action jump">ПРЫЖОК</button></div><button id="game-vehicle" class="game-action vehicle">АВТО</button>
     </div>
-    <div class="game-help">ДЖОЙСТИК — ДВИЖЕНИЕ • ПАЛЕЦ ПО ЭКРАНУ — ОБЗОР КАМЕРЫ</div>
+    <div class="game-help">ДЖОЙСТИК — ДВИЖЕНИЕ / ГАЗ • АВТО — СЕСТЬ ЗА РУЛЬ • ПАЛЕЦ — КАМЕРА</div>
   `;
 
   const THREE_NS = THREE;
@@ -121,7 +122,7 @@ export async function initCityGame(root, selection = {}) {
     [-72,70,22,20,30,0xa59c8d,"block"],[72,70,22,20,29,0xaaa394,"block"],
     [-25,-18,18,18,24,0xa9a08f,"block"],[25,-18,18,18,26,0x9b9b93,"block"]
   ];
-  buildings.forEach((b,i)=>makeBuilding(b[0],b[1],b[2],b[3],b[4],b[5],i,b[6]));
+  const proceduralBuildings = buildings.map((b,i)=>makeBuilding(b[0],b[1],b[2],b[3],b[4],b[5],i,b[6]));
 
   // Station forecourt, main building, glass entrance and platform.
   const station = new THREE_NS.Group(); station.position.set(0,0,-43); scene.add(station);
@@ -185,8 +186,19 @@ export async function initCityGame(root, selection = {}) {
   const player = new THREE_NS.Group(); player.position.set(0,0,-22); player.rotation.y=Math.PI; scene.add(player);
   let character=null, animator=null, fallback=null, characterBaseY=0;
   const loader=new GLTFLoader();
-  const modelUrl=selection.model || (selection.gender==="female" ? "https://models.vinish.dev/people/casual-woman.glb" : "https://models.vinish.dev/people/casual-man.glb");
   const loading=root.querySelector("#game-loading");
+  let vehicles=[];
+  loading.textContent="ЗАГРУЖАЕМ МОДЕЛИ ГОРОДА…";
+  try {
+    const imported = await addOpenWorldAssets(THREE_NS, scene, loader, buildings.map(b=>({x:b[0],z:b[1],width:b[2],height:b[4],rotation:0})));
+    for (const index of imported.loadedBuildingIndices) proceduralBuildings[index].visible=false;
+    vehicles=imported.vehicles || [];
+    loading.textContent="ГОРОД: "+imported.loadedBuildingIndices.length+" ЗДАНИЙ • "+imported.carsLoaded+" АВТО";
+  } catch (error) {
+    console.warn("Open-world assets unavailable; using procedural city.", error);
+    loading.textContent="ГОРОД ЗАГРУЖЕН • РЕЗЕРВНЫЕ МОДЕЛИ";
+  }
+  const modelUrl=selection.model || (selection.gender==="female" ? "https://models.vinish.dev/people/casual-woman.glb" : "https://models.vinish.dev/people/casual-man.glb");
   try {
     const gltf=await loader.loadAsync(modelUrl);
     character=gltf.scene;
@@ -213,7 +225,47 @@ export async function initCityGame(root, selection = {}) {
 
   const joystick=root.querySelector("#game-joystick"), stick=root.querySelector("#game-stick");
   const runButton=root.querySelector("#game-run"), jumpButton=root.querySelector("#game-jump");
+  const vehicleButton=root.querySelector("#game-vehicle");
   let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0,wasAirborne=false;
+  let drivingVehicle=null, vehicleSpeed=0;
+  const npcPeople=[];
+  const npcMaterials=[mat(0x334a63),mat(0x73503e),mat(0x536b4c),mat(0x6a4965),mat(0x8a744f)];
+  function createPedestrian(x,z,index){
+    const npc=new THREE_NS.Group(); npc.position.set(x,0,z); scene.add(npc);
+    const outfit=npcMaterials[index%npcMaterials.length];
+    const skin=mat(index%2?0xb98262:0xd3a17d), dark=mat(0x20242a);
+    const torso=new THREE_NS.Mesh(new THREE_NS.CapsuleGeometry(.22,.48,3,7),outfit);torso.position.y=.88;npc.add(torso);
+    const head=new THREE_NS.Mesh(new THREE_NS.SphereGeometry(.16,9,7),skin);head.position.y=1.38;npc.add(head);
+    const legs=[];
+    for(const side of [-1,1]){
+      const leg=new THREE_NS.Mesh(new THREE_NS.CapsuleGeometry(.075,.38,3,6),dark);leg.position.set(side*.105,.34,0);npc.add(leg);legs.push(leg);
+      const arm=new THREE_NS.Mesh(new THREE_NS.CapsuleGeometry(.065,.34,3,6),skin);arm.position.set(side*.27,.92,0);arm.rotation.z=side*.16;npc.add(arm);
+    }
+    npcPeople.push({group:npc,legs,origin:new THREE_NS.Vector3(x,0,z),phase:index*.8,heading:Math.random()*Math.PI*2,turn:2+Math.random()*4});
+  }
+  [[-12,-10],[12,-8],[-46,12],[46,12],[-12,32],[12,36],[-46,48],[46,48],[-10,68],[10,68]].forEach((p,i)=>createPedestrian(p[0],p[1],i));
+  function nearestVehicle(){
+    let best=null,dist=6;
+    for(const vehicle of vehicles){const d=player.position.distanceTo(vehicle.group.position);if(d<dist){dist=d;best=vehicle;}}
+    return best;
+  }
+  function toggleVehicle(){
+    if(drivingVehicle){
+      const car=drivingVehicle.group;
+      const side=new THREE_NS.Vector3(Math.cos(car.rotation.y),0,Math.sin(car.rotation.y));
+      player.position.copy(car.position).addScaledVector(side,2.2);player.position.y=0;
+      player.rotation.y=car.rotation.y;player.visible=true;drivingVehicle=null;vehicleSpeed=0;
+      vehicleButton.textContent="АВТО";runButton.textContent="БЕГ";jumpButton.textContent="ПРЫЖОК";
+      return;
+    }
+    const nearest=nearestVehicle();
+    if(!nearest){loading.textContent="ПОДОЙДИТЕ К АВТОМОБИЛЮ";return;}
+    drivingVehicle=nearest;vehicleSpeed=0;player.visible=false;
+    vehicleButton.textContent="ВЫЙТИ";runButton.textContent="ГАЗ";jumpButton.textContent="ТОРМОЗ";
+    loading.textContent="ВЫ ЗА РУЛЁМ • WASD / ДЖОЙСТИК";
+  }
+  vehicleButton.addEventListener("click",toggleVehicle);
+  
   const characterBaseScale=character?.scale.y || 1;
   let proceduralWalkTime=0;
   let cameraYaw=Math.PI,cameraPitch=.22,cameraDistance=9.5,lookPointer=null,lastLookX=0,lastLookY=0;
@@ -230,10 +282,10 @@ export async function initCityGame(root, selection = {}) {
   joystick.addEventListener("pointerup",stopJoy);joystick.addEventListener("pointercancel",stopJoy);
   runButton.addEventListener("pointerdown",e=>{e.preventDefault();runButton.setPointerCapture(e.pointerId);running=true;runButton.classList.add("active");});
   ["pointerup","pointercancel","pointerleave"].forEach(type=>runButton.addEventListener(type,()=>{running=false;runButton.classList.remove("active");}));
-  jumpButton.addEventListener("pointerdown",e=>{e.preventDefault();jumpButton.setPointerCapture(e.pointerId);if(jumpHeight<=.02)jumpVelocity=5.8;jumpButton.classList.add("active");});
+  jumpButton.addEventListener("pointerdown",e=>{e.preventDefault();jumpButton.setPointerCapture(e.pointerId);if(!drivingVehicle && jumpHeight<=.02)jumpVelocity=5.8;jumpButton.classList.add("active");});
   ["pointerup","pointercancel","pointerleave"].forEach(type=>jumpButton.addEventListener(type,()=>jumpButton.classList.remove("active")));
   root.addEventListener("pointerdown",e=>{
-    if(e.target.closest(".game-controls,.game-world-actions,#city-minimap"))return;
+    if(e.target.closest(".game-controls,.game-world-actions,#city-minimap,#game-vehicle"))return;
     if(e.pointerType==="mouse" && e.button!==0)return;
     lookPointer=e.pointerId;lastLookX=e.clientX;lastLookY=e.clientY;
     try{root.setPointerCapture(e.pointerId);}catch{}
@@ -245,7 +297,7 @@ export async function initCityGame(root, selection = {}) {
   });
   const stopLook=e=>{if(lookPointer===e.pointerId)lookPointer=null;};
   root.addEventListener("pointerup",stopLook);root.addEventListener("pointercancel",stopLook);
-  const onKeyDown=e=>{if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Shift"," "].includes(e.key)){keys.add(e.key.toLowerCase());if(e.key===" ")jumpVelocity=5.8;}};
+  const onKeyDown=e=>{if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Shift"," ","e","E"].includes(e.key)){keys.add(e.key.toLowerCase());if(e.key===" "&&!drivingVehicle)jumpVelocity=5.8;if(e.key.toLowerCase()==="e")toggleVehicle();}};
   const onKeyUp=e=>keys.delete(e.key.toLowerCase());
   window.addEventListener("keydown",onKeyDown);window.addEventListener("keyup",onKeyUp);
   root.querySelector("#game-exit").addEventListener("click",()=>window.dispatchEvent(new CustomEvent("pulse-city-exit")));
@@ -260,6 +312,8 @@ export async function initCityGame(root, selection = {}) {
     ctx.fillStyle="#e9d9b5";ctx.fillRect(85,57,10,8);
     const px=90+player.position.x*.8,pz=65+(player.position.z+20)*.65;
     ctx.fillStyle="#ff4bc8";ctx.beginPath();ctx.arc(Math.max(5,Math.min(175,px)),Math.max(5,Math.min(125,pz)),4,0,Math.PI*2);ctx.fill();
+    for(const npc of npcPeople){const nx=90+npc.group.position.x*.8,nz=65+(npc.group.position.z+20)*.65;ctx.fillStyle="#9de0c2";ctx.fillRect(Math.max(1,Math.min(178,nx)),Math.max(1,Math.min(128,nz)),2,2);}
+    for(const vehicle of vehicles){const vx=90+vehicle.group.position.x*.8,vz=65+(vehicle.group.position.z+20)*.65;ctx.fillStyle="#e9b65b";ctx.fillRect(Math.max(1,Math.min(178,vx)),Math.max(1,Math.min(128,vz)),3,3);}
     ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(px,pz);ctx.lineTo(px+Math.sin(cameraYaw)*10,pz+Math.cos(cameraYaw)*10);ctx.stroke();
   }
 
@@ -277,7 +331,24 @@ export async function initCityGame(root, selection = {}) {
     const mag=Math.hypot(x,y);if(mag>1){x/=mag;y/=mag;}
     const moving=mag>.12;
     const sprint=running||keys.has("shift");
-    if(moving){
+    if(drivingVehicle){
+      const gas=running||keys.has("w")||keys.has("arrowup")||y>.15?1:0;
+      const brake=keys.has("s")||keys.has("arrowdown")||y<-.15||jumpButton.classList.contains("active");
+      const steer=(keys.has("a")||keys.has("arrowleft")?-1:0)+(keys.has("d")||keys.has("arrowright")?1:0)+x;
+      vehicleSpeed+=gas*12*dt;
+      if(brake)vehicleSpeed-=Math.sign(vehicleSpeed||1)*18*dt;
+      if(!gas&&!brake)vehicleSpeed*=Math.max(0,1-1.6*dt);
+      vehicleSpeed=THREE_NS.MathUtils.clamp(vehicleSpeed,-5,24);
+      const turnFactor=Math.min(1,Math.abs(vehicleSpeed)/5);
+      drivingVehicle.group.rotation.y+=steer*1.35*turnFactor*dt*Math.sign(vehicleSpeed||1);
+      const forwardX=-Math.sin(drivingVehicle.group.rotation.y),forwardZ=Math.cos(drivingVehicle.group.rotation.y);
+      drivingVehicle.group.position.x+=forwardX*vehicleSpeed*dt;
+      drivingVehicle.group.position.z+=forwardZ*vehicleSpeed*dt;
+      drivingVehicle.group.position.x=THREE_NS.MathUtils.clamp(drivingVehicle.group.position.x,-88,88);
+      drivingVehicle.group.position.z=THREE_NS.MathUtils.clamp(drivingVehicle.group.position.z,-72,100);
+      player.position.copy(drivingVehicle.group.position);
+      cameraYaw=drivingVehicle.group.rotation.y;
+    } else if(moving){
       const forwardX=-Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);
       const rightX=-Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
       const dx=rightX*x+forwardX*y,dz=rightZ*x+forwardZ*y;
@@ -289,6 +360,18 @@ export async function initCityGame(root, selection = {}) {
       const target=Math.atan2(dx,dz);
       let diff=(target-player.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI;
       player.rotation.y+=diff*Math.min(1,dt*10);
+    }
+    for(const npc of npcPeople){
+      npc.phase+=dt;
+      npc.turn-=dt;
+      if(npc.turn<=0){npc.heading+=(Math.random()-.5)*1.8;npc.turn=2+Math.random()*4;}
+      const nx=Math.sin(npc.heading),nz=Math.cos(npc.heading);
+      npc.group.position.x+=nx*.55*dt;npc.group.position.z+=nz*.55*dt;
+      if(Math.abs(npc.group.position.x-npc.origin.x)>5||Math.abs(npc.group.position.z-npc.origin.z)>5){npc.heading=Math.atan2(npc.origin.x-npc.group.position.x,npc.origin.z-npc.group.position.z);}
+      npc.group.rotation.y=Math.atan2(nx,nz);
+      const step=Math.sin(npc.phase*5)*.24;
+      npc.legs[0].rotation.x=step;npc.legs[1].rotation.x=-step;
+      npc.group.position.y=Math.abs(Math.sin(npc.phase*5))*.025;
     }
     if(jumpVelocity!==0||jumpHeight>0){
       jumpHeight=Math.max(0,jumpHeight+jumpVelocity*dt);
@@ -326,19 +409,21 @@ export async function initCityGame(root, selection = {}) {
       if(moving)fallback.rotation.z=Math.sin(performance.now()*.012)*.06;
     }
     wasAirborne=airborne;
+    const cameraTarget=drivingVehicle?drivingVehicle.group:player;
+    const driveDistance=drivingVehicle?13:cameraDistance;
     const desired=new THREE_NS.Vector3(
-      player.position.x+Math.sin(cameraYaw)*cameraDistance*Math.cos(cameraPitch),
-      player.position.y+2.6+cameraDistance*Math.sin(cameraPitch),
-      player.position.z-Math.cos(cameraYaw)*cameraDistance*Math.cos(cameraPitch)
+      cameraTarget.position.x+Math.sin(cameraYaw)*driveDistance*Math.cos(cameraPitch),
+      cameraTarget.position.y+(drivingVehicle?4:2.6)+driveDistance*Math.sin(cameraPitch),
+      cameraTarget.position.z-Math.cos(cameraYaw)*driveDistance*Math.cos(cameraPitch)
     );
     camera.position.lerp(desired,.12);
-    camera.lookAt(player.position.x,player.position.y+1.25,player.position.z);
+    camera.lookAt(cameraTarget.position.x,cameraTarget.position.y+(drivingVehicle?1.1:1.25),cameraTarget.position.z);
     drawMap();
     renderer.render(scene,camera);
   }
   function resize(){const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer=new ResizeObserver(resize);observer.observe(root);resize();
   animate();
-  root._pulseCityCleanup=()=>{active=false;observer.disconnect();root.removeEventListener("touchend",blockDoubleTapZoom);root.removeEventListener("gesturestart",preventGameZoom);root.removeEventListener("gesturechange",preventGameZoom);renderer.dispose();if(animator)animator.dispose();window.removeEventListener("keydown",onKeyDown);window.removeEventListener("keyup",onKeyUp);};
+  root._pulseCityCleanup=()=>{active=false;observer.disconnect();vehicleButton.removeEventListener("click",toggleVehicle);root.removeEventListener("touchend",blockDoubleTapZoom);root.removeEventListener("gesturestart",preventGameZoom);root.removeEventListener("gesturechange",preventGameZoom);renderer.dispose();if(animator)animator.dispose();window.removeEventListener("keydown",onKeyDown);window.removeEventListener("keyup",onKeyUp);};
   loading.textContent=loading.textContent||"ГОРОД ГОТОВ";
 }
