@@ -183,8 +183,8 @@ async function initCharacterCreator(){
   scene.background=new THREE.Color(0x100b18);
   scene.fog=new THREE.Fog(0x100b18,8,18);
   const camera=new THREE.PerspectiveCamera(34,1,.1,60);
-  camera.position.set(0,1.05,4.7);
-  camera.lookAt(0,.92,0);
+  camera.position.set(0,1.0,5.8);
+  camera.lookAt(0,.82,0);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
   renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -224,17 +224,14 @@ async function initCharacterCreator(){
     const box=new THREE.Box3().setFromObject(model);
     const size=box.getSize(new THREE.Vector3());
     const center=box.getCenter(new THREE.Vector3());
-    const scale=1.92/Math.max(size.y,.01);
+    const scale=1.55/Math.max(size.y,.01);
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
     avatarRoot.add(model);
     activeModel=model;
     if(gltf.animations&&gltf.animations.length){
       animationController=new CharacterAnimationController(THREE,model,gltf.animations);
-      if(!animationController.setState("idle")){
-       const first=gltf.animations[0];
-       if(first){const action=animationController.mixer.clipAction(first);action.play();}
-      }
+      animationController.setState("idle");
     }
     const clips=animationController?.availableStates()||[];
     $("avatar-loading").textContent=clips.length?"ПЕРСОНАЖ • АНИМАЦИИ: "+clips.join(" / ").toUpperCase():"ПЕРСОНАЖ • 3D-ПРОСМОТР";
