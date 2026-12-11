@@ -60,6 +60,7 @@ export async function addOpenWorldAssets(THREE, scene, loader, buildingSpecs) {
     { name: "car-police", x: 18, z: 52, rotation: Math.PI / 2 }
   ];
   let carsLoaded = 0;
+  const vehicles = [];
   for (const spec of carSpecs) {
     const source = loaded.get(spec.name);
     if (!source) continue;
@@ -77,8 +78,9 @@ export async function addOpenWorldAssets(THREE, scene, loader, buildingSpecs) {
       }
     });
     scene.add(model);
+    vehicles.push({ group: model, speed: 0, name: spec.name });
     carsLoaded++;
   }
 
-  return { loadedBuildingIndices, carsLoaded };
+  return { loadedBuildingIndices, carsLoaded, vehicles };
 }
