@@ -25,7 +25,7 @@ function show(id){
 function openCityGame(){
   const target = $("city-game");
   if(target.dataset.started === "true" || cityGamePromise) return;
-  cityGamePromise = import("./city-game.js?v=20261211-39").then(({initCityGame}) => initCityGame(target, window.pulseCharacterSelection?.() || {})).catch(error => {
+  cityGamePromise = import("./city-game.js?v=20261211-40").then(({initCityGame}) => initCityGame(target, window.pulseCharacterSelection?.() || {})).catch(error => {
     console.error("City game failed to start", error);
     target.dataset.started = "false";
     target.innerHTML = '<div class="game-loading">НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГОРОД. ПЕРЕЗАПУСТИТЕ ИГРУ.</div>';
@@ -84,7 +84,14 @@ $("continue-orientation").addEventListener("click", () => {
 });
 $("quick-city-test")?.addEventListener("click", () => show("city-game"));
 $("enter-city")?.addEventListener("click", () => show("city-game"));
-window.addEventListener("pulse-city-exit", () => show("main-menu"));
+window.addEventListener("pulse-city-exit", () => {
+  const game = $("city-game");
+  game._pulseCityCleanup?.();
+  game._pulseCityCleanup = null;
+  game.dataset.started = "false";
+  cityGamePromise = null;
+  show("main-menu");
+});
 document.querySelectorAll("[data-screen]").forEach(button => {
   button.addEventListener("click", () => {
     const target = button.dataset.screen;
