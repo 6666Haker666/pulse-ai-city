@@ -1,3 +1,5 @@
+import { startCityGame, stopCityGame } from "./city-game.js";
+
 const $ = (id) => document.getElementById(id);
 const screens = ["orientation","main-menu","login","settings","about","rules","city-intro","city-game"];
 const tg = window.Telegram?.WebApp;
@@ -37,9 +39,10 @@ document.addEventListener("pointerdown", (event) => {
 
 function isLandscape(){ return window.matchMedia("(orientation: landscape)").matches; }
 function show(id){
+  if(currentScreen === "city-game" && id !== "city-game") stopCityGame();
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
-  if(id === "city-game"){ stopMenuMusic(); }
+  if(id === "city-game"){ stopMenuMusic(); startCityGame($("city-game")); }
   else if(id === "main-menu" && menuMusicEnabled) startMenuMusic();
 }
 function supportsTelegramFullscreen(){
@@ -191,5 +194,5 @@ $("telegram-login").addEventListener("click", async () => {
 });
 
 
-// The legacy Three.js prototype and custom character creator were removed.
-// OpenSA will be mounted here after a legal fetch-based game pack is verified.
+// Original PULSE third-person 3D gameplay is loaded from city-game.js.
+// No Rockstar code or proprietary GTA assets are bundled.
