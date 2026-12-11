@@ -8,62 +8,22 @@ let currentScreen = "main-menu";
 let fullscreenActive = false;
 let cityGamePromise = null;
 
-let menuAudioContext = null;
-let menuMusicTimer = null;
-let menuMusicEnabled = localStorage.getItem("pulse-menu-music") !== "off";
-let menuChordIndex = 0;
-const menuChords = [
-  [146.83,174.61,220.00,261.63],
-  [116.54,146.83,174.61,233.08],
-  [174.61,220.00,261.63,349.23],
-  [130.81,164.81,196.00,261.63]
-];
-function playMenuChord(){
-  if(!menuAudioContext || menuAudioContext.state !== "running") return;
-  const now=menuAudioContext.currentTime;
-  const chord=menuChords[menuChordIndex++ % menuChords.length];
-  chord.forEach((frequency,index)=>{
-    const osc=menuAudioContext.createOscillator();
-    const voice=menuAudioContext.createGain();
-    osc.type=index===0?"triangle":"sine";
-    osc.frequency.value=frequency;
-    voice.gain.setValueAtTime(.0001,now);
-    voice.gain.exponentialRampToValueAtTime(index===0?.035:.018,now+.65);
-    voice.gain.exponentialRampToValueAtTime(.0001,now+3.1);
-    osc.connect(voice);voice.connect(menuAudioContext.destination);
-    osc.start(now);osc.stop(now+3.15);
-  });
-  const bass=menuAudioContext.createOscillator();
-  const bassGain=menuAudioContext.createGain();
-  bass.type="sine";bass.frequency.value=chord[0]/2;
-  bassGain.gain.setValueAtTime(.0001,now);
-  bassGain.gain.exponentialRampToValueAtTime(.055,now+.35);
-  bassGain.gain.exponentialRampToValueAtTime(.0001,now+2.7);
-  bass.connect(bassGain);bassGain.connect(menuAudioContext.destination);
-  bass.start(now);bass.stop(now+2.8);
-}
+const menuAudio = $("menu-music");
+let menuMusicEnabled = localStorage.getItem("pulse-menu-music") === "on";
 function updateMusicButton(){
   const button=$("music-toggle");
   if(!button)return;
-  const playing=menuMusicEnabled && menuAudioContext?.state==="running";
-  button.setAttribute("aria-pressed",String(playing));
-  button.classList.toggle("is-playing",playing);
-  button.querySelector(".music-label").textContent=playing?"МУЗЫКА: ВКЛ":"МУЗЫКА: ВЫКЛ";
+  button.setAttribute("aria-pressed",String(menuMusicEnabled && !menuAudio?.paused));
+  button.classList.toggle("is-playing",menuMusicEnabled && !menuAudio?.paused);
+  button.setAttribute("aria-label",menuMusicEnabled && !menuAudio?.paused ? "Выключить музыку" : "Включить музыку");
 }
 async function startMenuMusic(){
-  if(!menuMusicEnabled)return;
-  try{
-    const AudioContextClass=window.AudioContext||window.webkitAudioContext;
-    if(!AudioContextClass)return;
-    menuAudioContext ||= new AudioContextClass();
-    if(menuAudioContext.state!=="running")await menuAudioContext.resume();
-    if(!menuMusicTimer){playMenuChord();menuMusicTimer=window.setInterval(playMenuChord,2800);}
-  }catch(error){console.warn("Menu music could not start",error);}
+  if(!menuMusicEnabled || !menuAudio)return;
+  try{await menuAudio.play();}catch(error){console.warn("Menu music could not start",error);}
   updateMusicButton();
 }
 function stopMenuMusic(){
-  if(menuMusicTimer){clearInterval(menuMusicTimer);menuMusicTimer=null;}
-  if(menuAudioContext?.state==="running")menuAudioContext.suspend();
+  menuAudio?.pause();
   updateMusicButton();
 }
 
@@ -144,6 +104,8 @@ $("music-toggle")?.addEventListener("click",async()=>{
   if(menuMusicEnabled)await startMenuMusic();else stopMenuMusic();
   updateMusicButton();
 });
+menuAudio?.addEventListener("play",updateMusicButton);
+menuAudio?.addEventListener("pause",updateMusicButton);
 $("continue-orientation").addEventListener("click", () => {
   if(!isLandscape()) return;
   continuedPastOrientation = true;
