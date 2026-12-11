@@ -26,7 +26,7 @@ The browser engine itself is a promising target for Telegram WebView, but actual
 
 ## Work started on this branch
 
-- Keep the existing PULSE orientation screen, menu, character selection, login flow, and music untouched.
+- Keep the existing PULSE orientation screen, menu, login flow, and music untouched. The legacy character creator is removed.
 - Build-check the upstream OpenSA browser app in GitHub Actions without copying proprietary game data.
 - Do not replace the current gameplay runtime until a legal fetch-based game/content pack is available and the engine is proven in Telegram on iPhone.
 - Do not merge this branch into `main` until the user tests the actual Telegram build.
