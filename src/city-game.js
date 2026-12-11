@@ -168,7 +168,7 @@ export async function initCityGame(root, selection = {}) {
   }
 
   // Player spawn point is directly outside the central station entrance.
-  const player = new THREE_NS.Group(); player.position.set(0,0,-22); scene.add(player);
+  const player = new THREE_NS.Group(); player.position.set(0,0,-22); player.rotation.y=Math.PI; scene.add(player);
   let character=null, animator=null, fallback=null;
   const loader=new GLTFLoader();
   const modelUrl=selection.model || (selection.gender==="female" ? "https://models.vinish.dev/people/casual-woman.glb" : "https://models.vinish.dev/people/casual-man.glb");
@@ -199,7 +199,7 @@ export async function initCityGame(root, selection = {}) {
   const joystick=root.querySelector("#game-joystick"), stick=root.querySelector("#game-stick");
   const runButton=root.querySelector("#game-run"), jumpButton=root.querySelector("#game-jump");
   let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0;
-  let cameraYaw=0,cameraPitch=.22,cameraDistance=8,lookPointer=null,lastLookX=0,lastLookY=0;
+  let cameraYaw=Math.PI,cameraPitch=.22,cameraDistance=8,lookPointer=null,lastLookX=0,lastLookY=0;
   const keys=new Set();
   function setJoy(x,y){
     const r=joystick.getBoundingClientRect(), dx=(x-(r.left+r.width/2))/(r.width*.42), dy=(y-(r.top+r.height/2))/(r.height*.42);
