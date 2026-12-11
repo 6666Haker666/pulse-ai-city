@@ -261,7 +261,7 @@ export async function initCityGame(root, selection = {}) {
     const moving=mag>.12;
     const sprint=running||keys.has("shift");
     if(moving){
-      const forwardX=Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);
+      const forwardX=-Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);
       const rightX=-Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
       const dx=rightX*x+forwardX*y,dz=rightZ*x+forwardZ*y;
       const speed=sprint?7.2:3.5;
