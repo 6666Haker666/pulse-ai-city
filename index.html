@@ -8,7 +8,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>PULSE AI CITY</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-20">
+  <link rel="stylesheet" href="./style.css?v=20261211-21">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -39,25 +39,9 @@
       <div class="panel">
         <p class="eyebrow">PULSE ACCOUNT</p>
         <h2>Вход в игру</h2>
-        <p class="muted">Войдите через Telegram. Ваш игровой профиль будет связан с Telegram ID, чтобы сохранять персонажа и прогресс.</p>
+        <p class="muted">Войдите через Telegram, чтобы продолжить прямо в город.</p>
         <button id="telegram-login" class="primary-button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button><button id="quick-city-test" class="secondary-button">ТЕСТ ГОРОДА БЕЗ ВХОДА</button>
         <div id="auth-status" class="status" role="status">Ожидается вход в аккаунт.</div>
-      </div>
-    </section>
-
-    <section id="character" class="screen character-creator hidden">
-      <button class="back-button creator-back" data-screen="main-menu">← В МЕНЮ</button>
-      <header class="creator-heading"><p class="eyebrow">PULSE AI CITY • PERSONAL IDENTITY</p><h2>СОЗДАЙ СВОЕГО ПЕРСОНАЖА</h2></header>
-      <div class="creator-layout">
-        <aside class="creator-options creator-left">
-          <div class="option-block"><span class="option-title">ПЕРСОНАЖ</span><button class="choice-button selected" data-gender="male">МУЖЧИНА</button><button class="choice-button" data-gender="female">ЖЕНЩИНА</button></div>
-          <div class="option-block"><span class="option-title">ВЫБЕРИ ПОЛ</span><p class="creator-hint">Модель с настоящей геометрией тела и текстурами кожи и одежды.</p></div>
-        </aside>
-        <div class="avatar-column"><div id="avatar-stage" class="avatar-stage"><div class="avatar-glow"></div><div id="avatar-loading" class="avatar-loading">ЗАГРУЖАЕМ 3D-ПЕРСОНАЖА…</div><div class="avatar-floor-label">360° • ПОВЕРНИТЕ МОДЕЛЬ ПАЛЬЦЕМ</div></div><div class="avatar-counter"><span></span> ПРЕДПРОСМОТР ПЕРСОНАЖА <span></span></div></div>
-        <aside class="creator-options creator-right">
-          <div class="option-block"><span class="option-title">КОМПЛЕКТ ОДЕЖДЫ</span><button class="choice-button selected" data-outfit="casual">ПОВСЕДНЕВНЫЙ</button><button class="choice-button" data-outfit="business">ДЕЛОВОЙ</button></div>
-          <div class="option-block nickname-block"><label class="option-title" for="nickname">ИГРОВОЙ НИК</label><input id="nickname" maxlength="20" placeholder="Введите ник" autocomplete="nickname"><button id="start-game" class="primary-button">СОЗДАТЬ ПЕРСОНАЖА</button><div id="character-status" class="status" role="status"></div></div>
-        </aside>
       </div>
     </section>
 
@@ -80,6 +64,6 @@
     </section>
     <section id="city-game" class="screen city-game-screen hidden" aria-label="Игровой город"></section>
   </main>
-  <script type="module" src="./src/main.js?v=20261211-57"></script>
+  <script type="module" src="./src/main.js?v=20261211-58"></script>
 </body>
 </html>
