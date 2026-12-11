@@ -18,6 +18,20 @@ export async function initCityGame(root, selection = {}) {
   `;
 
   const THREE_NS = THREE;
+  // Disable iOS/WebView double-tap and pinch zoom while the game is open.
+  const preventGameZoom = (event) => { if (event.cancelable) event.preventDefault(); };
+  let lastTouchTapAt = 0, lastTouchTapX = 0, lastTouchTapY = 0;
+  const blockDoubleTapZoom = (event) => {
+    if (!event.changedTouches || event.changedTouches.length !== 1) return;
+    const touch = event.changedTouches[0];
+    const now = performance.now();
+    const closeTap = now - lastTouchTapAt < 360 && Math.hypot(touch.clientX-lastTouchTapX,touch.clientY-lastTouchTapY) < 28;
+    if (closeTap) { event.preventDefault(); lastTouchTapAt = 0; }
+    else { lastTouchTapAt = now; lastTouchTapX = touch.clientX; lastTouchTapY = touch.clientY; }
+  };
+  root.addEventListener("touchend", blockDoubleTapZoom, { passive: false });
+  root.addEventListener("gesturestart", preventGameZoom, { passive: false });
+  root.addEventListener("gesturechange", preventGameZoom, { passive: false });
   const scene = new THREE_NS.Scene();
   scene.background = new THREE_NS.Color(0x9ab5c5);
   scene.fog = new THREE_NS.Fog(0x9ab5c5, 95, 235);
@@ -227,7 +241,7 @@ export async function initCityGame(root, selection = {}) {
   root.addEventListener("pointermove",e=>{
     if(lookPointer!==e.pointerId)return;
     const dx=e.clientX-lastLookX,dy=e.clientY-lastLookY;lastLookX=e.clientX;lastLookY=e.clientY;
-    cameraYaw-=dx*.006;cameraPitch=THREE_NS.MathUtils.clamp(cameraPitch+dy*.003,-.02,.62);
+    cameraYaw+=dx*.006;cameraPitch=THREE_NS.MathUtils.clamp(cameraPitch+dy*.003,-.02,.62);
   });
   const stopLook=e=>{if(lookPointer===e.pointerId)lookPointer=null;};
   root.addEventListener("pointerup",stopLook);root.addEventListener("pointercancel",stopLook);
@@ -325,6 +339,6 @@ export async function initCityGame(root, selection = {}) {
   function resize(){const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer=new ResizeObserver(resize);observer.observe(root);resize();
   animate();
-  root._pulseCityCleanup=()=>{active=false;observer.disconnect();renderer.dispose();if(animator)animator.dispose();window.removeEventListener("keydown",onKeyDown);window.removeEventListener("keyup",onKeyUp);};
+  root._pulseCityCleanup=()=>{active=false;observer.disconnect();root.removeEventListener("touchend",blockDoubleTapZoom);root.removeEventListener("gesturestart",preventGameZoom);root.removeEventListener("gesturechange",preventGameZoom);renderer.dispose();if(animator)animator.dispose();window.removeEventListener("keydown",onKeyDown);window.removeEventListener("keyup",onKeyUp);};
   loading.textContent=loading.textContent||"ГОРОД ГОТОВ";
 }
