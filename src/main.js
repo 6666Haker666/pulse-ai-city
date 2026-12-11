@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const screens = ["orientation","main-menu","login","game-test","settings","about","rules"];
+const screens = ["orientation","main-menu","login","settings","about","rules"];
 const tg = window.Telegram?.WebApp;
 let authenticated = false;
 let telegramUser = null;
@@ -154,65 +154,6 @@ $("fullscreen-toggle").addEventListener("click", () => {
   }
 });
 
-const gtaFrame = $("gta-browser-frame");
-const gtaLoading = $("game-test-loading");
-let gtaLoadTimer = null;
-gtaFrame?.addEventListener("load", () => {
-  if(gtaFrame.dataset.started === "true") {
-    if(gtaLoadTimer) clearTimeout(gtaLoadTimer);
-    gtaLoading?.classList.add("hidden");
-  }
-});
-$("launch-gta-test")?.addEventListener("click", () => {
-  if(!authenticated) return;
-  if(gtaFrame && gtaFrame.dataset.started !== "true"){
-    gtaFrame.dataset.started = "true";
-    if(gtaLoading) gtaLoading.textContent = "ЗАПУСК БРАУЗЕРНОГО ДВИЖКА…";
-    gtaLoading?.classList.remove("hidden");
-    gtaLoadTimer = setTimeout(() => {
-      if(gtaFrame.dataset.started === "true" && gtaLoading && !gtaLoading.classList.contains("hidden")) {
-        gtaLoading.textContent = "ВСТРОЕННОЕ ОКНО НЕ ЗАПУСТИЛО ИГРУ. НАЖМИТЕ «ЗАПУСТИТЬ В ОКНЕ TELEGRAM» СВЕРХУ. ИГРА ОТКРОЕТСЯ ВМЕСТО PULSE; ВЕРНУТЬСЯ МОЖНО КНОПКОЙ НАЗАД.";
-        gtaLoading.classList.add("game-test-loading-error");
-      }
-    }, 18000);
-    gtaFrame.src = gtaFrame.dataset.src;
-  }
-  show("game-test");
-});
-$("close-game-test")?.addEventListener("click", () => {
-  if(gtaFrame){
-    gtaFrame.src = "about:blank";
-    gtaFrame.dataset.started = "false";
-    if(gtaLoadTimer) clearTimeout(gtaLoadTimer);
-    gtaLoading?.classList.remove("game-test-loading-error");
-  }
-  gtaLoading?.classList.remove("hidden");
-  show("login");
-});
-
-$("telegram-login").addEventListener("click", async () => {
-  const status = $("auth-status");
-  if(!tg || !tg.initData){
-    status.textContent = "Откройте игру через Telegram, чтобы выполнить безопасный вход.";
-    return;
-  }
-  status.textContent = "Проверяем Telegram ID…";
-  $("telegram-login").disabled = true;
-  try {
-    const response = await fetch("https://pskczvgjvbkmhldenmxe.supabase.co/functions/v1/pulse-api", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({action:"telegram_login",initData:tg.initData})
-    });
-    const data = await response.json().catch(() => ({}));
-    if(!response.ok || data.ok !== true){
-      throw new Error(data.message || "Сервер авторизации пока не подключён. Попробуйте позже.");
-    }
-    authenticated = true;
-    telegramUser = data.user || data.profile || null;
-    status.textContent = "Вход подтверждён. Тестовый игровой движок готов к запуску.";
-    $("launch-gta-test")?.classList.remove("hidden");
-    $("gta-test-note")?.classList.remove("hidden");
   } catch(error) {
     status.textContent = error.message || "Не удалось подтвердить вход.";
   } finally {
