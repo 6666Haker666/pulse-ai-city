@@ -77,3 +77,6 @@ button,input,select{font:inherit}button{cursor:pointer}
 #launch-gta-test{width:100%;min-width:0;margin-top:16px}
 #gta-test-note{margin-top:10px}
 @media(max-width:520px){.game-test-topbar{gap:5px}.game-test-topbar button,.game-test-topbar a{font-size:7px;padding:7px 9px;min-height:31px}}
+
+/* Keep Telegram's fullscreen control above the embedded game layer. */
+#fullscreen-toggle{z-index:40}
