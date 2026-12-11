@@ -186,7 +186,7 @@ async function initCharacterCreator(){
   // The model is normalized to 1.35 units tall, so this keeps the frame around chest-to-head.
   const camera=new THREE.PerspectiveCamera(30,1,.1,60);
   // Start 60% farther away than the previous close-up framing.
-  camera.position.set(0,1.13,3.36);
+  camera.position.set(0,1.73,3.36);
   camera.lookAt(0,1.10,0);
   const renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:"high-performance"});
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
