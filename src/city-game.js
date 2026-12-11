@@ -179,7 +179,7 @@ export async function initCityGame(root, selection = {}) {
     character.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     const bounds=new THREE_NS.Box3().setFromObject(character);
     const height=Math.max(.01,bounds.getSize(new THREE_NS.Vector3()).y);
-    const scale=1.58/height;
+    const scale=1.106/height; // 30% smaller than the previous 1.58 m target
     character.scale.setScalar(scale);
     character.position.y=-bounds.min.y*scale;
     player.add(character);
@@ -198,7 +198,7 @@ export async function initCityGame(root, selection = {}) {
 
   const joystick=root.querySelector("#game-joystick"), stick=root.querySelector("#game-stick");
   const runButton=root.querySelector("#game-run"), jumpButton=root.querySelector("#game-jump");
-  let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0,wasAirborne=false;
+  let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0,wasAirborne=false;\n  const characterBaseScale=character?.scale.y || 1;\n  let proceduralWalkTime=0;
   let cameraYaw=Math.PI,cameraPitch=.22,cameraDistance=9.5,lookPointer=null,lastLookX=0,lastLookY=0;
   const keys=new Set();
   function setJoy(x,y){
@@ -262,7 +262,7 @@ export async function initCityGame(root, selection = {}) {
     const sprint=running||keys.has("shift");
     if(moving){
       const forwardX=Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);
-      const rightX=-Math.cos(cameraYaw),rightZ=Math.sin(cameraYaw);
+      const rightX=-Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
       const dx=rightX*x+forwardX*y,dz=rightZ*x+forwardZ*y;
       const speed=sprint?7.2:3.5;
       player.position.x+=dx*speed*dt;
@@ -281,16 +281,33 @@ export async function initCityGame(root, selection = {}) {
     }
     const airborne=jumpHeight>.025;
     if(animator){
-      let state;
+      let state=null;
       if(airborne){
-        state=jumpVelocity>0&&animator.has("jump")?"jump":animator.has("fall")?"fall":(animator.has("jump")?"jump":null);
+        if(animator.has("jump")) state="jump";
+        else if(jumpVelocity<=0&&animator.has("fall")) state="fall";
       } else {
         state=!moving?"idle":sprint&&animator.has("run")?"run":"walk";
       }
-      if(state&&animator.has(state)&&animator.currentState!==state)animator.setState(state,{restart:state==="jump"&&!wasAirborne});
+      if(state&&animator.has(state)&&animator.currentState!==state){
+        animator.setState(state,{restart:state==="jump"&&!wasAirborne});
+      }
       if(!state&&animator.currentState)animator.stop();
       animator.update(dt);
-    } else if(fallback && moving) fallback.rotation.z=Math.sin(performance.now()*.012)*.06;
+    }
+    // Procedural motion keeps movement readable even when a GLB has no matching clips.
+    if(character){
+      if(moving&&!animator?.has(sprint?"run":"walk")) proceduralWalkTime+=dt*(sprint?13:9);
+      else proceduralWalkTime=0;
+      const walkBob=moving&&!animator?.has(sprint?"run":"walk")?Math.abs(Math.sin(proceduralWalkTime))*.045:0;
+      const jumpPose=airborne&&!animator?.has("jump");
+      character.position.y=-bounds.min.y*(1.106/height)+walkBob;
+      character.rotation.x=jumpPose?(jumpVelocity>0?-.12:.10):0;
+      const stretch=jumpPose?1.045:1;
+      character.scale.y=characterBaseScale*stretch;
+    } else if(fallback){
+      fallback.position.y=airborne?jumpHeight:0;
+      if(moving)fallback.rotation.z=Math.sin(performance.now()*.012)*.06;
+    }
     wasAirborne=airborne;
     const desired=new THREE_NS.Vector3(
       player.position.x+Math.sin(cameraYaw)*cameraDistance*Math.cos(cameraPitch),
