@@ -41,7 +41,7 @@ function makeWorld(){
  const colorsCar=[0x263e58,0x7e2725,0xaaa9a1,0x222629,0x7e765e,0x263e32,0x9a6b35];
  for(let i=0;i<10;i++){
   let x=i===0?6:-45+(i%4)*30,z=i===0?-8:-16+Math.floor(i/4)*24;
-  if(Math.abs(x)<8&&Math.abs(z)<10)continue;
+  if(i!==0&&Math.abs(x)<8&&Math.abs(z)<10)continue;
   const car=new T.Group(),wheelMeshes=[];
   cube(2.05,.72,4.1,mat(colorsCar[i%colorsCar.length]),0,.88,0,car);
   cube(1.72,.92,2.25,mat(0x263b48,{roughness:.35}),0,1.62,-.18,car);
