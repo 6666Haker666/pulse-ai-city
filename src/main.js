@@ -148,7 +148,6 @@ $("continue-orientation").addEventListener("click", () => {
   if(!isLandscape()) return;
   continuedPastOrientation = true;
   show("main-menu");
-  if(menuMusicEnabled) startMenuMusic();
 });
 $("quick-city-test")?.addEventListener("click", () => show("city-game"));
 $("enter-city")?.addEventListener("click", () => show("city-game"));
