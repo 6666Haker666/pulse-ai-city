@@ -81,6 +81,13 @@ if(tg){
     // Telegram may reject automatic requests that are not tied to a user gesture.
     tg.onEvent?.("viewportChanged", syncViewport);
     tg.onEvent?.("fullscreenChanged", updateFullscreenButton);
+    tg.onEvent?.("fullscreenFailed", (event) => {
+      updateFullscreenButton();
+      const reason = event?.error === "UNSUPPORTED"
+        ? "Полноэкранный режим не поддерживается этой версией Telegram или устройством."
+        : "Telegram не смог включить полноэкранный режим. Попробуйте ещё раз.";
+      alert(reason);
+    });
     updateFullscreenButton();
   } catch(error) {
     console.warn("Telegram fullscreen options unavailable", error);
