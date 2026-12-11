@@ -74,6 +74,7 @@ button,input,select{font:inherit}button{cursor:pointer}
 .game-test-topbar button,.game-test-topbar a{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:8px 11px;border:1px solid rgba(255,66,209,.55);border-radius:999px;background:rgba(7,8,14,.82);color:#fff;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.08em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
 .game-test-topbar button:active,.game-test-topbar a:active{transform:scale(.97)}
 .game-test-loading{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;border:1px solid rgba(255,66,209,.5);border-radius:12px;background:rgba(7,8,14,.88);color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em;text-align:center;pointer-events:none}
+.game-test-loading-error{width:min(88vw,440px);line-height:1.6;letter-spacing:.04em;color:#ffd9e8;border-color:rgba(255,120,160,.8)}
 #launch-gta-test{width:100%;min-width:0;margin-top:16px}
 #gta-test-note{margin-top:10px}
 @media(max-width:520px){.game-test-topbar{gap:5px}.game-test-topbar button,.game-test-topbar a{font-size:7px;padding:7px 9px;min-height:31px}}
