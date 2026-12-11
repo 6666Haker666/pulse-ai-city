@@ -77,7 +77,8 @@ if(tg){
     tg.setHeaderColor("#080b12");
     tg.setBackgroundColor("#080b12");
     tg.disableVerticalSwipes?.();
-    if(supportsTelegramFullscreen()) enterTelegramFullscreen();
+    // Fullscreen is entered only after the player taps the in-game button.
+    // Telegram may reject automatic requests that are not tied to a user gesture.
     tg.onEvent?.("viewportChanged", syncViewport);
     tg.onEvent?.("fullscreenChanged", updateFullscreenButton);
     updateFullscreenButton();
