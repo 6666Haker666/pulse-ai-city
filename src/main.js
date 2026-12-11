@@ -98,12 +98,8 @@ window.addEventListener("resize", syncOrientation);
 window.addEventListener("orientationchange", syncOrientation);
 syncOrientation();
 
-// Try to start the menu soundtrack as soon as the game opens.
-// Mobile browsers may block unmuted autoplay; retry on the first player interaction.
-startMenuMusic();
-document.addEventListener("pointerdown", () => {
-  if(menuMusicEnabled && menuAudio?.paused) startMenuMusic();
-}, {once:true});
+// Music starts only when show("main-menu") displays the actual main menu.
+// Do not start it on the orientation/loading screen or on arbitrary early touches.
 
 $("music-toggle")?.addEventListener("click",async()=>{
   menuMusicEnabled=!menuMusicEnabled;
