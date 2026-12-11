@@ -8,7 +8,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>PULSE AI CITY</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-21">
+  <link rel="stylesheet" href="./style.css?v=20261211-22">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -42,6 +42,17 @@
         <p class="muted">Войдите через Telegram, чтобы продолжить.</p>
         <button id="telegram-login" class="primary-button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button>
         <div id="auth-status" class="status" role="status">Ожидается вход в аккаунт.</div>
+        <button id="launch-gta-test" class="primary-button hidden" type="button">ЗАПУСТИТЬ ТЕСТ GTA SAN ANDREAS</button>
+        <p id="gta-test-note" class="muted hidden">Тестовый браузерный движок. Он загружается с отдельного сайта; меню PULSE и музыка остаются частью нашего приложения.</p>
+      </div>
+    </section>
+
+    <section id="game-test" class="screen game-test-screen hidden" aria-label="Тест браузерного движка">
+      <iframe id="gta-browser-frame" title="Тест браузерной игры San Andreas" src="about:blank" data-src="https://sir-teo.github.io/web-gta/?touch=1" allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" allowfullscreen referrerpolicy="no-referrer"></iframe>
+      <div id="game-test-loading" class="game-test-loading">ЗАПУСК БРАУЗЕРНОГО ДВИЖКА…</div>
+      <div class="game-test-topbar">
+        <button id="close-game-test" type="button">← ВЕРНУТЬСЯ В PULSE</button>
+        <a href="https://sir-teo.github.io/web-gta/?touch=1" target="_blank" rel="noopener noreferrer">ОТКРЫТЬ ОТДЕЛЬНО</a>
       </div>
     </section>
 
@@ -58,6 +69,6 @@
       <div class="panel"><p class="eyebrow">CITY GUIDELINES</p><h2>Правила игры</h2><p class="muted">Уважайте других игроков и жителей города. Не используйте запрещённые программы, не мешайте игровому процессу других участников и соблюдайте правила сообщества.</p></div>
     </section>
   </main>
-  <script type="module" src="./src/main.js?v=20261211-62"></script>
+  <script type="module" src="./src/main.js?v=20261211-63"></script>
 </body>
 </html>
