@@ -1,7 +1,5 @@
-import { startCityGame, stopCityGame } from "./city-game.js?v=20261211-61";
-
 const $ = (id) => document.getElementById(id);
-const screens = ["orientation","main-menu","login","settings","about","rules","city-intro","city-game"];
+const screens = ["orientation","main-menu","login","settings","about","rules"];
 const tg = window.Telegram?.WebApp;
 let authenticated = false;
 let telegramUser = null;
@@ -39,17 +37,9 @@ document.addEventListener("pointerdown", (event) => {
 
 function isLandscape(){ return window.matchMedia("(orientation: landscape)").matches; }
 function show(id){
-  if(currentScreen === "city-game" && id !== "city-game") stopCityGame();
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
-  if(id === "city-game"){
-    stopMenuMusic();
-    try { startCityGame($("city-game")); }
-    catch(error) {
-      console.error("City game failed to start", error);
-      $("city-game").innerHTML = '<div class="game-loading">НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГОРОД. ПЕРЕЗАПУСТИТЕ ИГРУ.</div>';
-    }
-  } else if(id === "main-menu" && menuMusicEnabled) startMenuMusic();
+  if(id === "main-menu" && menuMusicEnabled) startMenuMusic();
 }
 function supportsTelegramFullscreen(){
   return !!(tg && typeof tg.requestFullscreen === "function" && typeof tg.exitFullscreen === "function" && (!tg.isVersionAtLeast || tg.isVersionAtLeast("8.0")));
@@ -110,12 +100,6 @@ menuAudio?.addEventListener("pause",updateMusicButton);
 $("continue-orientation").addEventListener("click", () => {
   if(!isLandscape()) return;
   continuedPastOrientation = true;
-  show("main-menu");
-});
-$("quick-city-test")?.addEventListener("click", () => show("city-game"));
-$("enter-city")?.addEventListener("click", () => show("city-game"));
-window.addEventListener("pulse-city-exit", () => {
-  stopCityGame();
   show("main-menu");
 });
 document.querySelectorAll("[data-screen]").forEach(button => {
@@ -192,8 +176,7 @@ $("telegram-login").addEventListener("click", async () => {
     }
     authenticated = true;
     telegramUser = data.user || data.profile || null;
-    status.textContent = "Вход подтверждён. Добро пожаловать в город!";
-    show("city-intro");
+    status.textContent = "Вход подтверждён. Игровой мир временно отключён.";
   } catch(error) {
     status.textContent = error.message || "Не удалось подтвердить вход.";
   } finally {
