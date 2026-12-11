@@ -8,7 +8,7 @@
   <meta http-equiv="Pragma" content="no-cache">
   <meta http-equiv="Expires" content="0">
   <title>PULSE AI CITY</title>
-  <link rel="stylesheet" href="./style.css?v=20261211-14">
+  <link rel="stylesheet" href="./style.css?v=20261211-15">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
@@ -38,7 +38,7 @@
         <p class="eyebrow">PULSE ACCOUNT</p>
         <h2>Вход в игру</h2>
         <p class="muted">Войдите через Telegram. Ваш игровой профиль будет связан с Telegram ID, чтобы сохранять персонажа и прогресс.</p>
-        <button id="telegram-login" class="primary-button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button>
+        <button id="telegram-login" class="primary-button">ВОЙТИ ЧЕРЕЗ TELEGRAM</button><button id="quick-city-test" class="secondary-button">ТЕСТ ГОРОДА БЕЗ ВХОДА</button>
         <div id="auth-status" class="status" role="status">Ожидается вход в аккаунт.</div>
       </div>
     </section>
@@ -74,9 +74,10 @@
     <section id="city-intro" class="screen city-entry hidden">
       <div class="station-label">PULSE AI CITY <span>• НОВАЯ ИСТОРИЯ</span></div>
       <div class="station-scene"><div class="station-sky"></div><div class="station-building"><span>ВОКЗАЛ</span></div><div class="station-platform"></div><div class="player-silhouette"></div></div>
-      <div class="arrival-copy"><p class="eyebrow">ГОРОД ЖДЁТ ТЕБЯ</p><h2>Добро пожаловать.</h2><p class="muted">Твоя история в PULSE AI CITY начинается у вокзала.</p></div>
+      <div class="arrival-copy"><p class="eyebrow">ГОРОД ЖДЁТ ТЕБЯ</p><h2>Добро пожаловать.</h2><p class="muted">Твоя история в PULSE AI CITY начинается у вокзала.</p><button id="enter-city" class="primary-button">НАЧАТЬ ПРОГУЛКУ</button></div>
     </section>
+    <section id="city-game" class="screen city-game-screen hidden" aria-label="Игровой город"></section>
   </main>
-  <script type="module" src="./src/main.js?v=20261211-37"></script>
+  <script type="module" src="./src/main.js?v=20261211-38"></script>
 </body>
 </html>
