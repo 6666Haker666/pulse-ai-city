@@ -22,9 +22,9 @@ Candidate: https://github.com/Avatarchik/opensa
 
 ## PULSE integration decision
 
-Keep this work isolated on `engine/opensa-integration`. Do not modify `main`, do not delete the existing scene, and do not claim a playable OpenSA integration until the engine actually loads a compatible game manifest and renders a world in Telegram's iOS WebView.
+Keep this work isolated on `engine/opensa-integration`. Do not modify `main`. The old Three.js scene and custom character creator have been removed from this branch. Do not claim a playable OpenSA integration until the engine actually loads a compatible game manifest and renders a world in Telegram's iOS WebView.
 
-Preserve the existing PULSE orientation screen, menu, music toggle, character selection, and Telegram navigation. The intended integration is to mount the OpenSA game surface after the existing PULSE entry flow, not to replace the PULSE shell. Until then, the gameplay screen displays an honest integration notice rather than the retired prototype.
+Preserve the existing PULSE orientation screen, menu, music toggle, and Telegram navigation. The intended integration is to mount the OpenSA game surface after the existing PULSE entry flow, not to replace the PULSE shell. Until then, the gameplay screen displays an honest integration notice rather than the retired prototype.
 
 ## Remaining work
 
