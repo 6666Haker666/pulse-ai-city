@@ -167,7 +167,7 @@ export async function initCityGame(root, selection = {}) {
   let character=null, animator=null, fallback=null;
   const loader=new GLTFLoader();
   const modelUrl=selection.model || (selection.gender==="female" ? "https://models.vinish.dev/people/casual-woman.glb" : "https://models.vinish.dev/people/casual-man.glb");
-  const loading=$("game-loading");
+  const loading=root.querySelector("#game-loading");
   try {
     const gltf=await loader.loadAsync(modelUrl);
     character=gltf.scene;
@@ -223,9 +223,9 @@ export async function initCityGame(root, selection = {}) {
   });
   const stopLook=e=>{if(lookPointer===e.pointerId)lookPointer=null;};
   root.addEventListener("pointerup",stopLook);root.addEventListener("pointercancel",stopLook);
-  window.addEventListener("keydown",e=>{if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Shift"," "].includes(e.key)){keys.add(e.key.toLowerCase());if(e.key===" ")jumpVelocity=5.8;}});
-  window.addEventListener("keyup",e=>keys.delete(e.key.toLowerCase()));
-  runButton.addEventListener("click",()=>{running=!running;runButton.classList.toggle("active",running);});
+  const onKeyDown=e=>{if(["w","a","s","d","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Shift"," "].includes(e.key)){keys.add(e.key.toLowerCase());if(e.key===" ")jumpVelocity=5.8;}};
+  const onKeyUp=e=>keys.delete(e.key.toLowerCase());
+  window.addEventListener("keydown",onKeyDown);window.addEventListener("keyup",onKeyUp);
   root.querySelector("#game-exit").addEventListener("click",()=>window.dispatchEvent(new CustomEvent("pulse-city-exit")));
   root.querySelector("#game-map-toggle").addEventListener("click",()=>root.classList.toggle("map-large"));
 
@@ -273,7 +273,6 @@ export async function initCityGame(root, selection = {}) {
       jumpVelocity-=15*dt;
       if(jumpHeight===0)jumpVelocity=0;
       player.position.y=jumpHeight;
-      if(character)character.position.y=-new THREE_NS.Box3().setFromObject(character).min.y;
     }
     if(animator){
       const state=!moving?"idle":sprint&&animator.has("run")?"run":"walk";
@@ -293,7 +292,6 @@ export async function initCityGame(root, selection = {}) {
   function resize(){const w=Math.max(1,root.clientWidth),h=Math.max(1,root.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
   const observer=new ResizeObserver(resize);observer.observe(root);resize();
   animate();
-  root._pulseCityCleanup=()=>{active=false;observer.disconnect();renderer.dispose();if(animator)animator.dispose();window.removeEventListener("keydown",keyDown);};
-  function keyDown(e){keys.delete(e.key.toLowerCase());}
+  root._pulseCityCleanup=()=>{active=false;observer.disconnect();renderer.dispose();if(animator)animator.dispose();window.removeEventListener("keydown",onKeyDown);window.removeEventListener("keyup",onKeyUp);};
   loading.textContent=loading.textContent||"ГОРОД ГОТОВ";
 }
