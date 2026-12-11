@@ -1,4 +1,4 @@
-import { startCityGame, stopCityGame } from "./city-game.js?v=20261211-60";
+import { startCityGame, stopCityGame } from "./city-game.js?v=20261211-61";
 
 const $ = (id) => document.getElementById(id);
 const screens = ["orientation","main-menu","login","settings","about","rules","city-intro","city-game"];
