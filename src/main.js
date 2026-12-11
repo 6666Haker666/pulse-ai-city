@@ -1,5 +1,5 @@
 const $ = (id) => document.getElementById(id);
-const screens = ["orientation","main-menu","login","settings","about","rules"];
+const screens = ["orientation","main-menu","login","game-test","settings","about","rules"];
 const tg = window.Telegram?.WebApp;
 let authenticated = false;
 let telegramUser = null;
@@ -40,6 +40,7 @@ function show(id){
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
   if(id === "main-menu" && menuMusicEnabled) startMenuMusic();
+  else stopMenuMusic();
 }
 function supportsTelegramFullscreen(){
   return !!(tg && typeof tg.requestFullscreen === "function" && typeof tg.exitFullscreen === "function" && (!tg.isVersionAtLeast || tg.isVersionAtLeast("8.0")));
@@ -86,9 +87,7 @@ window.addEventListener("resize", syncOrientation);
 window.addEventListener("orientationchange", syncOrientation);
 syncOrientation();
 
-// Music starts only when show("main-menu") displays the actual main menu.
-// Do not start it on the orientation/loading screen or on arbitrary early touches.
-
+// Music starts only when the actual main menu is displayed.
 $("music-toggle")?.addEventListener("click",async()=>{
   menuMusicEnabled=!menuMusicEnabled;
   localStorage.setItem("pulse-menu-music",menuMusicEnabled?"on":"off");
@@ -117,7 +116,6 @@ if(tg){
     tg.setBackgroundColor("#080b12");
     tg.disableVerticalSwipes?.();
     // Fullscreen is entered only after the player taps the in-game button.
-    // Telegram may reject automatic requests that are not tied to a user gesture.
     tg.onEvent?.("viewportChanged", syncViewport);
     tg.onEvent?.("fullscreenChanged", updateFullscreenButton);
     tg.onEvent?.("fullscreenFailed", (event) => {
@@ -156,6 +154,29 @@ $("fullscreen-toggle").addEventListener("click", () => {
   }
 });
 
+const gtaFrame = $("gta-browser-frame");
+const gtaLoading = $("game-test-loading");
+gtaFrame?.addEventListener("load", () => {
+  if(gtaFrame.dataset.started === "true") gtaLoading?.classList.add("hidden");
+});
+$("launch-gta-test")?.addEventListener("click", () => {
+  if(!authenticated) return;
+  if(gtaFrame && gtaFrame.dataset.started !== "true"){
+    gtaFrame.dataset.started = "true";
+    gtaLoading?.classList.remove("hidden");
+    gtaFrame.src = gtaFrame.dataset.src;
+  }
+  show("game-test");
+});
+$("close-game-test")?.addEventListener("click", () => {
+  if(gtaFrame){
+    gtaFrame.src = "about:blank";
+    gtaFrame.dataset.started = "false";
+  }
+  gtaLoading?.classList.remove("hidden");
+  show("login");
+});
+
 $("telegram-login").addEventListener("click", async () => {
   const status = $("auth-status");
   if(!tg || !tg.initData){
@@ -176,11 +197,12 @@ $("telegram-login").addEventListener("click", async () => {
     }
     authenticated = true;
     telegramUser = data.user || data.profile || null;
-    status.textContent = "Вход подтверждён. Игровой мир временно отключён.";
+    status.textContent = "Вход подтверждён. Тестовый игровой движок готов к запуску.";
+    $("launch-gta-test")?.classList.remove("hidden");
+    $("gta-test-note")?.classList.remove("hidden");
   } catch(error) {
     status.textContent = error.message || "Не удалось подтвердить вход.";
   } finally {
     $("telegram-login").disabled = false;
   }
 });
-
