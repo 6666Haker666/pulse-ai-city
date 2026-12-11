@@ -30,12 +30,12 @@ OpenSA is a from-scratch browser engine compatible with RenderWare assets. It us
 2. Identify a legally hostable fetch-based game/content pack compatible with OpenSA.
 3. Build a separate HTTPS test deployment for Telegram while keeping the PULSE shell intact.
 4. Test the actual iPhone Telegram WebView: startup, touch, camera, movement, collisions, vehicles, memory and frame rate.
-5. Replace the old Three.js gameplay runtime only after the new runtime passes those tests.
+5. The old Three.js gameplay runtime has been removed from this branch. Mount OpenSA after the new runtime passes those tests.
 
 See `ENGINE_OPENSA_STATUS.md` for current findings and blockers.
 
 ## Safety / rollback
 
 - `main` remains untouched.
-- The existing Three.js gameplay stays available until OpenSA is proven on-device.
+- The previous Three.js prototype remains only in Git history / its separate prototype branch; it is no longer part of this branch.
 - Do not claim the new engine is playable until it has been tested inside Telegram on the user's iPhone.
