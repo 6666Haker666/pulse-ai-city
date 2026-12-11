@@ -224,7 +224,7 @@ async function initCharacterCreator(){
     const box=new THREE.Box3().setFromObject(model);
     const size=box.getSize(new THREE.Vector3());
     const center=box.getCenter(new THREE.Vector3());
-    const scale=1.55/Math.max(size.y,.01);
+    const scale=1.25/Math.max(size.y,.01);
     model.scale.setScalar(scale);
     model.position.set(-center.x*scale,-box.min.y*scale,-center.z*scale);
     avatarRoot.add(model);
