@@ -107,6 +107,13 @@ $("continue-orientation").addEventListener("click", () => {
   show("main-menu");
 });
 $("enter-city")?.addEventListener("click", () => show("city-game"));
+// Preview-only guest entry lets the owner test the world before production auth is ready.
+$("preview-guest")?.addEventListener("click", () => {
+  authenticated = false;
+  telegramUser = null;
+  $("auth-status").textContent = "Тестовый режим: вход без аккаунта. Прогресс не сохраняется.";
+  show("city-intro");
+});
 window.addEventListener("pulse-city-exit", () => {
   show("main-menu");
 });
