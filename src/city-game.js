@@ -120,7 +120,12 @@ export async function initCityGame(root, selection = {}) {
   box(station,0,10.1,7.2,20,.14,.08,mat(0xe8e5d7));
   // Sign and clock.
   box(station,-.2,7.9,6.95,12,1.3,.22,mat(0x1d3444));
-  box(station,-.2,7.9,7.09,11.3,.08,.04,mat(0xf1dfb7));
+  const signCanvas=document.createElement("canvas");signCanvas.width=1024;signCanvas.height=128;
+  const signCtx=signCanvas.getContext("2d");signCtx.fillStyle="#1d3444";signCtx.fillRect(0,0,1024,128);
+  signCtx.fillStyle="#f1dfb7";signCtx.font="bold 66px Arial";signCtx.textAlign="center";signCtx.fillText("ЦЕНТРАЛЬНЫЙ ВОКЗАЛ",512,86);
+  const signTexture=new THREE_NS.CanvasTexture(signCanvas);signTexture.colorSpace=THREE_NS.SRGBColorSpace;
+  const signFace=new THREE_NS.Mesh(new THREE_NS.PlaneGeometry(11.5,1.15),new THREE_NS.MeshBasicMaterial({map:signTexture}));
+  signFace.position.set(-.2,7.9,7.105);station.add(signFace);
   const clockFace = new THREE_NS.Mesh(new THREE_NS.CircleGeometry(.72,32),mat(0xe5e0d1));
   clockFace.position.set(15,7.3,6.9); station.add(clockFace);
   box(station,15,7.3,7.02,.06,.5,.06,mat(0x29343b));
