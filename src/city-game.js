@@ -282,7 +282,7 @@ export async function initCityGame(root, selection = {}) {
   joystick.addEventListener("pointerup",stopJoy);joystick.addEventListener("pointercancel",stopJoy);
   runButton.addEventListener("pointerdown",e=>{e.preventDefault();runButton.setPointerCapture(e.pointerId);running=true;runButton.classList.add("active");});
   ["pointerup","pointercancel","pointerleave"].forEach(type=>runButton.addEventListener(type,()=>{running=false;runButton.classList.remove("active");}));
-  jumpButton.addEventListener("pointerdown",e=>{e.preventDefault();jumpButton.setPointerCapture(e.pointerId);if(jumpHeight<=.02)jumpVelocity=5.8;jumpButton.classList.add("active");});
+  jumpButton.addEventListener("pointerdown",e=>{e.preventDefault();jumpButton.setPointerCapture(e.pointerId);if(!drivingVehicle && jumpHeight<=.02)jumpVelocity=5.8;jumpButton.classList.add("active");});
   ["pointerup","pointercancel","pointerleave"].forEach(type=>jumpButton.addEventListener(type,()=>jumpButton.classList.remove("active")));
   root.addEventListener("pointerdown",e=>{
     if(e.target.closest(".game-controls,.game-world-actions,#city-minimap,#game-vehicle"))return;
