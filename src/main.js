@@ -1,3 +1,5 @@
+import { startCityGame, stopCityGame } from "./city-game.js?v=20261211-57";
+
 const $ = (id) => document.getElementById(id);
 const screens = ["orientation","main-menu","login","character","settings","about","rules","city-intro","city-game"];
 const tg = window.Telegram?.WebApp;
@@ -6,7 +8,6 @@ let telegramUser = null;
 let continuedPastOrientation = false;
 let currentScreen = "main-menu";
 let fullscreenActive = false;
-let cityGamePromise = null;
 
 const menuAudio = $("menu-music");
 let menuMusicEnabled = localStorage.getItem("pulse-menu-music") !== "off";
@@ -38,20 +39,17 @@ document.addEventListener("pointerdown", (event) => {
 
 function isLandscape(){ return window.matchMedia("(orientation: landscape)").matches; }
 function show(id){
+  if(currentScreen === "city-game" && id !== "city-game") stopCityGame();
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
-  if(id === "city-game"){ stopMenuMusic(); openCityGame(); }
-  else if(id === "main-menu" && menuMusicEnabled) startMenuMusic();
-}
-function openCityGame(){
-  const target = $("city-game");
-  if(target.dataset.started === "true" || cityGamePromise) return;
-  cityGamePromise = import("./city-game.js?v=20261211-45").then(({initCityGame}) => initCityGame(target, window.pulseCharacterSelection?.() || {})).catch(error => {
-    console.error("City game failed to start", error);
-    target.dataset.started = "false";
-    target.innerHTML = '<div class="game-loading">НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГОРОД. ПЕРЕЗАПУСТИТЕ ИГРУ.</div>';
-    cityGamePromise = null;
-  });
+  if(id === "city-game"){
+    stopMenuMusic();
+    try { startCityGame($("city-game")); }
+    catch(error) {
+      console.error("City game failed to start", error);
+      $("city-game").innerHTML = '<div class="game-loading">НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГОРОД. ПЕРЕЗАПУСТИТЕ ИГРУ.</div>';
+    }
+  } else if(id === "main-menu" && menuMusicEnabled) startMenuMusic();
 }
 function supportsTelegramFullscreen(){
   return !!(tg && typeof tg.requestFullscreen === "function" && typeof tg.exitFullscreen === "function" && (!tg.isVersionAtLeast || tg.isVersionAtLeast("8.0")));
@@ -117,11 +115,7 @@ $("continue-orientation").addEventListener("click", () => {
 $("quick-city-test")?.addEventListener("click", () => show("city-game"));
 $("enter-city")?.addEventListener("click", () => show("city-game"));
 window.addEventListener("pulse-city-exit", () => {
-  const game = $("city-game");
-  game._pulseCityCleanup?.();
-  game._pulseCityCleanup = null;
-  game.dataset.started = "false";
-  cityGamePromise = null;
+  stopCityGame();
   show("main-menu");
 });
 document.querySelectorAll("[data-screen]").forEach(button => {
