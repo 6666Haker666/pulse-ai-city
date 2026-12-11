@@ -154,9 +154,31 @@ $("fullscreen-toggle").addEventListener("click", () => {
   }
 });
 
+
+$("telegram-login").addEventListener("click", async () => {
+  const status = $("auth-status");
+  if(!tg || !tg.initData){
+    status.textContent = "Откройте игру через Telegram, чтобы выполнить безопасный вход.";
+    return;
+  }
+  status.textContent = "Проверяем Telegram ID…";
+  $("telegram-login").disabled = true;
+  try {
+    const response = await fetch("https://pskczvgjvbkmhldenmxe.supabase.co/functions/v1/pulse-api", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({action:"telegram_login",initData:tg.initData})
+    });
+    const data = await response.json().catch(() => ({}));
+    if(!response.ok || data.ok !== true){
+      throw new Error(data.message || "Сервер авторизации пока не подключён. Попробуйте позже.");
+    }
+    authenticated = true;
+    telegramUser = data.user || data.profile || null;
+    status.textContent = "Вход подтверждён. Загружаем игровой мир…";
+    window.location.assign("https://sir-teo.github.io/web-gta/?touch=1");
   } catch(error) {
     status.textContent = error.message || "Не удалось подтвердить вход.";
-  } finally {
     $("telegram-login").disabled = false;
   }
 });
