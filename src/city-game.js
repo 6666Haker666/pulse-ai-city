@@ -40,7 +40,7 @@ function makeWorld(){
  cube(8,1.1,.18,mat(0xe4d6b7),0,7.3,-24.78);
  const colorsCar=[0x263e58,0x7e2725,0xaaa9a1,0x222629,0x7e765e,0x263e32,0x9a6b35];
  for(let i=0;i<10;i++){
-  let x=-45+(i%4)*30,z=-16+Math.floor(i/4)*24;
+  let x=i===0?6:-45+(i%4)*30,z=i===0?-8:-16+Math.floor(i/4)*24;
   if(Math.abs(x)<8&&Math.abs(z)<10)continue;
   const car=new T.Group(),wheelMeshes=[];
   cube(2.05,.72,4.1,mat(colorsCar[i%colorsCar.length]),0,.88,0,car);
