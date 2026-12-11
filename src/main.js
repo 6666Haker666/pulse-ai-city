@@ -1,11 +1,12 @@
 const $ = (id) => document.getElementById(id);
-const screens = ["orientation","main-menu","login","character","settings","about","rules","city-intro"];
+const screens = ["orientation","main-menu","login","character","settings","about","rules","city-intro","city-game"];
 const tg = window.Telegram?.WebApp;
 let authenticated = false;
 let telegramUser = null;
 let continuedPastOrientation = false;
 let currentScreen = "main-menu";
 let fullscreenActive = false;
+let cityGamePromise = null;
 
 // Close the mobile keyboard when the player taps anywhere outside the active field.
 document.addEventListener("pointerdown", (event) => {
@@ -19,6 +20,16 @@ function isLandscape(){ return window.matchMedia("(orientation: landscape)").mat
 function show(id){
   currentScreen = id;
   screens.forEach(name => $(name)?.classList.toggle("hidden", name !== id));
+  if(id === "city-game") openCityGame();
+}
+function openCityGame(){
+  const target = $("city-game");
+  if(target.dataset.started === "true" || cityGamePromise) return;
+  cityGamePromise = import("./city-game.js").then(({initCityGame}) => initCityGame(target, window.pulseCharacterSelection?.() || {})).catch(error => {
+    console.error("City game failed to start", error);
+    target.innerHTML = '<div class="game-loading">НЕ УДАЛОСЬ ЗАГРУЗИТЬ ГОРОД. ПЕРЕЗАПУСТИТЕ ИГРУ.</div>';
+    cityGamePromise = null;
+  });
 }
 function supportsTelegramFullscreen(){
   return !!(tg && typeof tg.requestFullscreen === "function" && typeof tg.exitFullscreen === "function" && (!tg.isVersionAtLeast || tg.isVersionAtLeast("8.0")));
@@ -70,6 +81,9 @@ $("continue-orientation").addEventListener("click", () => {
   continuedPastOrientation = true;
   show("main-menu");
 });
+$("quick-city-test")?.addEventListener("click", () => show("city-game"));
+$("enter-city")?.addEventListener("click", () => show("city-game"));
+window.addEventListener("pulse-city-exit", () => show("main-menu"));
 document.querySelectorAll("[data-screen]").forEach(button => {
   button.addEventListener("click", () => {
     const target = button.dataset.screen;
