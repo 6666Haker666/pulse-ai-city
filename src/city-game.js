@@ -169,7 +169,7 @@ export async function initCityGame(root, selection = {}) {
 
   // Player spawn point is directly outside the central station entrance.
   const player = new THREE_NS.Group(); player.position.set(0,0,-22); player.rotation.y=Math.PI; scene.add(player);
-  let character=null, animator=null, fallback=null;
+  let character=null, animator=null, fallback=null, characterBaseY=0;
   const loader=new GLTFLoader();
   const modelUrl=selection.model || (selection.gender==="female" ? "https://models.vinish.dev/people/casual-woman.glb" : "https://models.vinish.dev/people/casual-man.glb");
   const loading=root.querySelector("#game-loading");
@@ -181,7 +181,8 @@ export async function initCityGame(root, selection = {}) {
     const height=Math.max(.01,bounds.getSize(new THREE_NS.Vector3()).y);
     const scale=1.106/height; // 30% smaller than the previous 1.58 m target
     character.scale.setScalar(scale);
-    character.position.y=-bounds.min.y*scale;\n    characterBaseY=character.position.y;
+    character.position.y=-bounds.min.y*scale;
+    characterBaseY=character.position.y;
     player.add(character);
     if(gltf.animations?.length){
       animator=new CharacterAnimationController(THREE_NS,character,gltf.animations);
@@ -198,7 +199,9 @@ export async function initCityGame(root, selection = {}) {
 
   const joystick=root.querySelector("#game-joystick"), stick=root.querySelector("#game-stick");
   const runButton=root.querySelector("#game-run"), jumpButton=root.querySelector("#game-jump");
-  let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0,wasAirborne=false;\n  const characterBaseScale=character?.scale.y || 1;\n  let proceduralWalkTime=0;
+  let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0,wasAirborne=false;
+  const characterBaseScale=character?.scale.y || 1;
+  let proceduralWalkTime=0;
   let cameraYaw=Math.PI,cameraPitch=.22,cameraDistance=9.5,lookPointer=null,lastLookX=0,lastLookY=0;
   const keys=new Set();
   function setJoy(x,y){
