@@ -130,3 +130,22 @@ button,input,select{font:inherit}button{cursor:pointer}
 /* Drivable vehicle interaction */
 #game-vehicle{position:absolute;right:21%;bottom:27%;z-index:7;pointer-events:auto;width:clamp(54px,8vh,68px);height:clamp(54px,8vh,68px);background:radial-gradient(circle at 35% 25%,#6ab5a5,#174a43);font-size:8px;}
 @media(max-height:430px){#game-vehicle{right:22%;bottom:25%;width:54px;height:54px}}
+
+
+/* Integrated mobile third-person city engine controls */
+#city-game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.game-hud{position:absolute;inset:0;z-index:5;pointer-events:none;color:#fff;text-shadow:0 2px 6px #101820}
+.game-hud .game-brand,.game-hud .game-stats{position:absolute;top:14px;background:#101820aa;padding:8px 11px;border-radius:4px;font-size:9px;font-weight:900;letter-spacing:.12em}
+.game-hud .game-brand{left:16px}.game-hud .game-stats{left:50%;transform:translateX(-50%);white-space:nowrap}
+.game-hud .game-back{pointer-events:auto;position:absolute;right:14px;top:14px;border:1px solid #ffffff70;background:#101820bb;color:white;padding:9px 13px;border-radius:4px;font-size:9px;font-weight:800}
+.game-hud .joy-base{pointer-events:auto;position:absolute;left:22px;bottom:22px;width:112px;height:112px;border:2px solid #ffffff88;border-radius:50%;background:#10182055;touch-action:none;display:grid;place-items:center}
+.game-hud .joy-stick{width:46px;height:46px;border-radius:50%;background:#f3f5f6df;border:2px solid white;box-shadow:0 2px 12px #0006;pointer-events:none}
+.game-hud .game-actions{pointer-events:auto;position:absolute;right:24px;bottom:22px;display:grid;grid-template-columns:repeat(2,58px);align-items:end;gap:8px}
+.game-hud .game-action{border:1px solid #ffffffa8;color:white;background:#101820c9;border-radius:50%;font-size:8px;font-weight:900;width:58px;height:58px;padding:0;touch-action:none}
+.game-hud .jump-action{width:64px;height:64px;background:#b72e37df}
+.game-hud .run-action{background:#a86a25df}
+.game-hud .gas-action{background:#246b43df}
+.game-hud .brake-action{background:#8c3030df}
+.game-hud .vehicle-action{background:#28577adf}
+.game-hud .game-hint{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:7px;letter-spacing:.08em;background:#10182080;padding:5px 8px;white-space:nowrap}
+@media(max-height:430px){.game-hud .joy-base{width:94px;height:94px;left:16px;bottom:13px}.game-hud .joy-stick{width:40px;height:40px}.game-hud .game-actions{right:17px;bottom:13px;grid-template-columns:repeat(2,52px);gap:6px}.game-hud .game-action{width:52px;height:52px;font-size:7px}.game-hud .jump-action{width:58px;height:58px}.game-hud .game-hint{display:none}}
