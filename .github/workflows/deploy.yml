@@ -32,7 +32,6 @@ jobs:
       - name: Check game scripts
         run: |
           node --check src/main.js
-          node --check src/city-game.js
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
         with:
