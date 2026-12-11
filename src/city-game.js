@@ -112,7 +112,7 @@ function hud(){
  root.onpointerdown=e=>{if(e.clientX<innerWidth*.42||e.target.closest(".game-actions,.joy-base,.game-back"))return;look={id:e.pointerId,x:e.clientX,y:e.clientY};};
  root.onpointermove=e=>{if(!look||look.id!==e.pointerId)return;camYaw-=(e.clientX-look.x)*.006;pitch=T.MathUtils.clamp(pitch+(e.clientY-look.y)*.003,-.05,.62);look.x=e.clientX;look.y=e.clientY;};
  root.onpointerup=root.onpointercancel=e=>{if(look?.id===e.pointerId)look=null;};
- window.addEventListener("keydown",e=>{keys.add(e.code);if(e.code==="Space"&&onGround&&!driving){vy=8.2;onGround=false;} if(e.code==="KeyE"){const nearest=vehicles.map(v=>({v,d:v.group.position.distanceTo(actor.position)})).sort((a,b)=>a.d-b.d)[0];if(driving){actor.visible=true;actor.position.copy(driving.group.position);actor.position.x+=2.8;driving=null;vehicleSpeed=0;}else if(nearest&&nearest.d<5){driving=nearest.v;actor.visible=false;vehicleSpeed=driving.speed;}}});
+ window.addEventListener("keydown",e=>{keys.add(e.code);if(e.code==="Space"&&onGround&&!driving){vy=8.2;onGround=false;} if(e.code==="KeyE"){const nearest=vehicles.map(v=>({v,d:v.group.position.distanceTo(actor.position)})).sort((a,b)=>a.d-b.d)[0];if(driving){actor.visible=true;actor.position.copy(driving.group.position);actor.position.x+=2.8;driving=null;vehicleSpeed=0;}else if(nearest&&nearest.d<5.5){driving=nearest.v;actor.visible=false;vehicleSpeed=driving.speed;}}});
  window.addEventListener("keyup",e=>keys.delete(e.code));return status;
 }
 function tick(dt){
