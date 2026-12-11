@@ -65,3 +65,15 @@ button,input,select{font:inherit}button{cursor:pointer}
 @media(max-height:430px){.menu-hotspot{height:9%}.menu-hotspot.play{top:53%}.menu-hotspot.settings{top:63%}.menu-hotspot.about{top:73%}.menu-hotspot.rules{top:83%}.panel{padding:18px 22px}.panel-screen{padding-top:22px;padding-bottom:22px}}
 
 
+
+
+/* Isolated browser-engine integration test. The original PULSE menu remains unchanged. */
+.game-test-screen{z-index:30;background:#000;touch-action:none;overscroll-behavior:none}
+#gta-browser-frame{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;touch-action:none;overscroll-behavior:none}
+.game-test-topbar{position:absolute;z-index:8;top:calc(env(safe-area-inset-top,0px) + 8px);left:calc(env(safe-area-inset-left,0px) + 10px);display:flex;gap:8px;align-items:center;max-width:calc(100% - 20px);pointer-events:none}
+.game-test-topbar button,.game-test-topbar a{pointer-events:auto;display:inline-flex;align-items:center;justify-content:center;min-height:34px;padding:8px 11px;border:1px solid rgba(255,66,209,.55);border-radius:999px;background:rgba(7,8,14,.82);color:#fff;text-decoration:none;font-size:8px;font-weight:800;letter-spacing:.08em;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);white-space:nowrap}
+.game-test-topbar button:active,.game-test-topbar a:active{transform:scale(.97)}
+.game-test-loading{position:absolute;z-index:7;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;border:1px solid rgba(255,66,209,.5);border-radius:12px;background:rgba(7,8,14,.88);color:#fff;font-size:10px;font-weight:800;letter-spacing:.12em;text-align:center;pointer-events:none}
+#launch-gta-test{width:100%;min-width:0;margin-top:16px}
+#gta-test-note{margin-top:10px}
+@media(max-width:520px){.game-test-topbar{gap:5px}.game-test-topbar button,.game-test-topbar a{font-size:7px;padding:7px 9px;min-height:31px}}
