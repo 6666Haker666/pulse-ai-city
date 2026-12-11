@@ -24,7 +24,8 @@
     </section>
 
     <section id="main-menu" class="screen city-backdrop hidden" aria-label="Главное меню">
-      <button id="music-toggle" class="music-toggle" type="button" aria-pressed="false"><span class="music-icon" aria-hidden="true">♫</span><span class="music-label">МУЗЫКА: ВЫКЛ</span></button>
+      <button id="music-toggle" class="music-toggle" type="button" aria-label="Включить музыку" aria-pressed="false"><span class="music-icon" aria-hidden="true">♫</span></button>
+      <audio id="menu-music" src="./music/menu.mp3" loop preload="none"></audio>
       <nav class="menu-hotspots" aria-label="Главное меню">
         <button class="menu-hotspot play" data-screen="login" aria-label="Играть"><span>Играть</span></button>
         <button class="menu-hotspot settings" data-screen="settings" aria-label="Настройки"><span>Настройки</span></button>
