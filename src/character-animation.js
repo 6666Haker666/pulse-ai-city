@@ -83,6 +83,13 @@ export class CharacterAnimationController {
     return true;
   }
 
+  stop(fade = 0.12) {
+    if (this.disposed) return;
+    if (this.currentAction) this.currentAction.fadeOut(fade);
+    this.currentAction = null;
+    this.currentState = null;
+  }
+
   update(deltaSeconds) {
     if (!this.disposed) this.mixer.update(Math.min(Math.max(deltaSeconds, 0), 0.05));
   }
