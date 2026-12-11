@@ -51,7 +51,7 @@
     </section>
     <section id="about" class="screen panel-screen hidden">
       <button class="back-button" data-screen="main-menu">← НАЗАД</button>
-      <div class="panel"><p class="eyebrow">ABOUT THE WORLD</p><h2>Об игре</h2><p class="muted">PULSE AI CITY — виртуальный город, в котором можно исследовать улицы, встречать жителей, общаться и создавать собственную историю.</p><p class="creator-hint">3D-модели персонажей: Casual Man, Casual Woman, Business Man и Business Woman — vinish.dev, лицензия CC BY 4.0.</p></div>
+      <div class="panel"><p class="eyebrow">ABOUT THE WORLD</p><h2>Об игре</h2><p class="muted">PULSE AI CITY — виртуальный город, в котором можно исследовать улицы, встречать жителей, общаться и создавать собственную историю.</p><p class="creator-hint">Персонажи и жители города: Gobkit (CC0). Автомобили: Kenney Car Kit (CC0).</p></div>
     </section>
     <section id="rules" class="screen panel-screen hidden">
       <button class="back-button" data-screen="main-menu">← НАЗАД</button>
@@ -64,6 +64,9 @@
     </section>
     <section id="city-game" class="screen city-game-screen hidden" aria-label="Игровой город"></section>
   </main>
-  <script type="module" src="./src/main.js?v=20261211-59"></script>
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"}}
+  </script>
+  <script type="module" src="./src/main.js?v=20261211-60"></script>
 </body>
 </html>
