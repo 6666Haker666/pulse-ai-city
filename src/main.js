@@ -237,7 +237,7 @@ async function initCharacterCreator(){
     activeModel=model;
     if(gltf.animations&&gltf.animations.length){
       animationController=new CharacterAnimationController(THREE,model,gltf.animations);
-      animationController.setState("idle");
+      animationController.setState(animationController.has("walk")?"walk":"idle");
     }
     const clips=animationController?.availableStates()||[];
     $("avatar-loading").textContent=clips.length?"ПЕРСОНАЖ • АНИМАЦИИ: "+clips.join(" / ").toUpperCase():"ПЕРСОНАЖ • 3D-ПРОСМОТР";
@@ -256,10 +256,15 @@ async function initCharacterCreator(){
   renderer.domElement.addEventListener("pointerup",stop);renderer.domElement.addEventListener("pointercancel",stop);renderer.domElement.addEventListener("lostpointercapture",stop);
   renderer.domElement.addEventListener("wheel",e=>{e.preventDefault();zoomDistance=THREE.MathUtils.clamp(zoomDistance+Math.sign(e.deltaY)*.12,2.2,9);camera.position.z=zoomDistance;},{passive:false});
   let previous=performance.now();
-  let previewStateTime=0;
-  let previewWalking=false;
   function animate(now){
    requestAnimationFrame(animate);
+   const delta=Math.min((now-previous)/1000,.05);previous=now;
+   if(!dragging)avatarRoot.rotation.y+=(targetRotation-avatarRoot.rotation.y)*.08;
+   if(animationController)animationController.update(delta);
+   ring.rotation.z+=.0013;
+   renderer.render(scene,camera);
+  }
+  requestAnimationFrame(animate);
    const delta=Math.min((now-previous)/1000,.05);previous=now;
    if(!dragging)avatarRoot.rotation.y+=(targetRotation-avatarRoot.rotation.y)*.08;
    if(animationController){
