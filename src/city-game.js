@@ -94,7 +94,7 @@ function hud(){
 }
 function tick(dt){
  if(driving){
-  const forward=throttle-(brake||keys.has("KeyS")?1:0);
+  const forward=(throttle||keys.has("KeyW")||keys.has("ArrowUp")?1:0)-(brake||keys.has("KeyS")||keys.has("ArrowDown")?1:0);
   vehicleSpeed+=forward*13*dt;
   if(!throttle&&!brake)vehicleSpeed*=Math.pow(.985,dt*60);
   vehicleSpeed=T.MathUtils.clamp(vehicleSpeed,-8,24);
