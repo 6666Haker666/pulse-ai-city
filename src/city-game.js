@@ -179,13 +179,13 @@ export async function initCityGame(root, selection = {}) {
     character.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
     const bounds=new THREE_NS.Box3().setFromObject(character);
     const height=Math.max(.01,bounds.getSize(new THREE_NS.Vector3()).y);
-    const scale=1.78/height;
+    const scale=1.58/height;
     character.scale.setScalar(scale);
     character.position.y=-bounds.min.y*scale;
     player.add(character);
     if(gltf.animations?.length){
       animator=new CharacterAnimationController(THREE_NS,character,gltf.animations);
-      animator.setState(animator.has("idle")?"idle":animator.availableStates()[0]);
+      if(animator.has("idle")) animator.setState("idle");
     }
     loading.textContent="ВОКЗАЛ • ГОРОД ЗАГРУЖЕН";
   } catch(err) {
@@ -198,8 +198,8 @@ export async function initCityGame(root, selection = {}) {
 
   const joystick=root.querySelector("#game-joystick"), stick=root.querySelector("#game-stick");
   const runButton=root.querySelector("#game-run"), jumpButton=root.querySelector("#game-jump");
-  let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0;
-  let cameraYaw=Math.PI,cameraPitch=.22,cameraDistance=8,lookPointer=null,lastLookX=0,lastLookY=0;
+  let joyX=0,joyY=0,joyActive=false,running=false,jumpVelocity=0,jumpHeight=0,wasAirborne=false;
+  let cameraYaw=Math.PI,cameraPitch=.22,cameraDistance=9.5,lookPointer=null,lastLookX=0,lastLookY=0;
   const keys=new Set();
   function setJoy(x,y){
     const r=joystick.getBoundingClientRect(), dx=(x-(r.left+r.width/2))/(r.width*.42), dy=(y-(r.top+r.height/2))/(r.height*.42);
@@ -262,7 +262,7 @@ export async function initCityGame(root, selection = {}) {
     const sprint=running||keys.has("shift");
     if(moving){
       const forwardX=Math.sin(cameraYaw),forwardZ=Math.cos(cameraYaw);
-      const rightX=Math.cos(cameraYaw),rightZ=-Math.sin(cameraYaw);
+      const rightX=-Math.cos(cameraYaw),rightZ=Math.sin(cameraYaw);
       const dx=rightX*x+forwardX*y,dz=rightZ*x+forwardZ*y;
       const speed=sprint?7.2:3.5;
       player.position.x+=dx*speed*dt;
@@ -279,11 +279,19 @@ export async function initCityGame(root, selection = {}) {
       if(jumpHeight===0)jumpVelocity=0;
       player.position.y=jumpHeight;
     }
+    const airborne=jumpHeight>.025;
     if(animator){
-      const state=!moving?"idle":sprint&&animator.has("run")?"run":"walk";
-      if(animator.has(state)&&animator.currentState!==state)animator.setState(state);
+      let state;
+      if(airborne){
+        state=jumpVelocity>0&&animator.has("jump")?"jump":animator.has("fall")?"fall":(animator.has("jump")?"jump":null);
+      } else {
+        state=!moving?"idle":sprint&&animator.has("run")?"run":"walk";
+      }
+      if(state&&animator.has(state)&&animator.currentState!==state)animator.setState(state,{restart:state==="jump"&&!wasAirborne});
+      if(!state&&animator.currentState)animator.stop();
       animator.update(dt);
     } else if(fallback && moving) fallback.rotation.z=Math.sin(performance.now()*.012)*.06;
+    wasAirborne=airborne;
     const desired=new THREE_NS.Vector3(
       player.position.x+Math.sin(cameraYaw)*cameraDistance*Math.cos(cameraPitch),
       player.position.y+2.6+cameraDistance*Math.sin(cameraPitch),
