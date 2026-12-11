@@ -206,7 +206,7 @@ async function initCharacterCreator(){
   let gender="male",outfit="casual",dragging=false,lastX=0,targetRotation=0,activeModel=null,animationController=null,loadToken=0;
   const models={
    male:{casual:"https://models.vinish.dev/people/casual-man.glb",business:"https://models.vinish.dev/people/business-man.glb"},
-   female:{casual:"https://models.vinish.dev/people/casual-woman.glb",business:new URL("../models/business-woman-rigged.glb",import.meta.url).href}
+   female:{casual:"https://models.vinish.dev/people/casual-woman.glb",business:new URL("../public/models/business-woman-rigged.glb",import.meta.url).href}
   };
   function disposeModel(){
    if(animationController){animationController.dispose();animationController=null;}
