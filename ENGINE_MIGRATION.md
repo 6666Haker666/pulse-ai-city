@@ -1,25 +1,17 @@
-# PULSE AI CITY — game engine migration
+# PULSE AI CITY — gameplay direction
 
 ## Protected PULSE shell
+Preserve the landscape orientation gate, main menu artwork and navigation, menu music toggle, Telegram login, Telegram navigation and intro scene.
 
-Preserve:
-- device-orientation gate and landscape-only flow;
-- main menu, artwork, hotspot positions and navigation;
-- menu music and its on/off toggle;
-- Telegram login and Telegram navigation.
+## Original GTA SA-inspired gameplay prototype
+A first browser-based 3D gameplay slice now lives in `src/city-game.js`. It uses original procedural geometry and Three.js; it does not use Rockstar's GTA SA engine, code, models, textures, sounds or game files.
 
-The legacy Three.js gameplay prototype, its custom character model, and the character creator have been removed from `engine/opensa-integration`.
+Implemented: third-person follow camera, basic character walk/run/jump animation, touch joystick, camera drag, jump/run buttons, procedural city blocks, roads, a station landmark and parked vehicles.
 
-## OpenSA: closed, not a deployment target
+Not implemented yet: driving/vehicle entry, NPC AI, interactions, interiors, combat, missions, save system or multiplayer.
 
-The official notice at https://opensa.cc/ says OpenSA ran from 4 June 2026 to 25 August 2026 and that its source and demo are no longer available. Do not rely on stale demo endpoints, unofficial mirrors, or unlicensed GTA assets. A surviving third-party source snapshot does not constitute a maintained official runtime.
+## OpenSA
+OpenSA's official project notice says the project and demo are closed. Do not rely on stale demo endpoints, unofficial mirrors, or unlicensed GTA assets.
 
-## Replacement direction
-
-Evaluate Babylon.js as a maintained browser-native engine for an original PULSE world. This is not the GTA San Andreas engine and will not load proprietary GTA assets. Build a minimal isolated WebGL scene first, then verify Telegram iOS WebView startup, touch controls, camera, memory and frame rate.
-
-## Safety / rollback
-
-- `main` remains untouched.
-- No Rockstar game files or unlicensed mod packs are to be added.
-- Do not claim a playable world until it is deployed and tested inside Telegram on the user's iPhone.
+## Testing and rollout
+The gameplay code is committed only to `engine/opensa-integration`; `main` remains untouched. It has not yet been verified on the user's iPhone inside Telegram. Before calling it ready, test WebGL startup, touch controls, frame rate, memory use and orientation in Telegram iOS WebView.
