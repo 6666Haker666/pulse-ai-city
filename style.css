@@ -96,3 +96,28 @@ button,input,select{font:inherit}button{cursor:pointer}
 
 .creator-hint{font-size:8px;line-height:1.5;color:#b9a9c2;margin:2px 0}
 .avatar-stage{background:radial-gradient(ellipse at 50% 46%,rgba(126,65,125,.3),rgba(9,7,15,.08) 57%,transparent 76%)}
+
+
+/* Playable PULSE city */
+.city-game-screen{position:absolute;inset:0;overflow:hidden;background:#9ab5c5;touch-action:none;color:#fff;isolation:isolate}
+.city-game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;touch-action:none}
+.game-world-top{position:absolute;z-index:4;top:12px;left:16px;right:16px;display:flex;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.game-brand{font-size:13px;font-weight:1000;letter-spacing:.2em;text-shadow:0 2px 8px #101820}.game-brand span{color:#ff72d6}.game-brand small{display:block;font-size:7px;letter-spacing:.22em;color:#e5edf1;margin-top:4px}
+.game-world-actions{display:flex;gap:7px;pointer-events:auto}.game-world-actions button{border:1px solid #ffffff55;background:#101b28b8;color:#fff;border-radius:7px;padding:8px 12px;font-size:8px;font-weight:900;letter-spacing:.1em;backdrop-filter:blur(8px)}
+.game-loading{position:absolute;z-index:5;top:54px;left:50%;transform:translateX(-50%);font-size:8px;letter-spacing:.15em;color:#fff;text-shadow:0 2px 8px #000;white-space:nowrap;pointer-events:none}
+#city-minimap{position:absolute;z-index:3;top:58px;right:14px;width:126px;height:91px;border:1px solid #ffffff88;border-radius:8px;background:#18242b;box-shadow:0 3px 14px #0005;transition:width .2s,height .2s}
+.city-game-screen.map-large #city-minimap{width:210px;height:152px}
+.game-controls{position:absolute;z-index:5;left:0;right:0;bottom:0;height:39%;pointer-events:none}
+.game-joystick{position:absolute;left:4.5%;bottom:12%;width:clamp(92px,17vh,142px);height:clamp(92px,17vh,142px);border:2px solid #ffffff70;border-radius:50%;background:radial-gradient(circle,#ffffff1b 0 42%,#111b2b66 44% 100%);box-shadow:0 3px 18px #0004,inset 0 0 22px #ffffff18;pointer-events:auto;touch-action:none}
+.game-stick{position:absolute;left:50%;top:50%;width:47%;height:47%;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(145deg,#ffffffd9,#9aa9b9b8);border:2px solid #ffffffa8;box-shadow:0 3px 12px #0006;pointer-events:none}
+.game-actions{position:absolute;right:4.5%;bottom:12%;display:flex;align-items:flex-end;gap:13px;pointer-events:auto}
+.game-action{width:clamp(64px,11vh,88px);height:clamp(64px,11vh,88px);border-radius:50%;border:2px solid #ffffffa8;color:#fff;font-size:9px;font-weight:1000;letter-spacing:.08em;text-shadow:0 1px 5px #000;background:radial-gradient(circle at 35% 25%,#657e92e8,#172838e8 70%);box-shadow:0 4px 15px #0006;touch-action:none}
+.game-action.run{width:clamp(55px,9vh,74px);height:clamp(55px,9vh,74px);background:radial-gradient(circle at 35% 25%,#e0a54b,#67401f)}
+.game-action.jump{background:radial-gradient(circle at 35% 25%,#e75b9f,#64264d)}
+.game-action.active{filter:brightness(1.35);transform:scale(.96);box-shadow:0 0 18px #ffffff8a}
+.game-help{position:absolute;z-index:4;left:50%;bottom:9px;transform:translateX(-50%);font-size:7px;letter-spacing:.12em;color:#ffffffd9;text-shadow:0 1px 5px #000;white-space:nowrap;pointer-events:none}
+.game-crosshair{position:absolute;z-index:2;left:50%;top:50%;width:4px;height:4px;border-radius:50%;background:#ffffff88;box-shadow:0 0 4px #000;pointer-events:none}
+.secondary-button{display:block;width:100%;margin-top:10px;padding:11px 16px;border:1px solid #ffffff38;border-radius:999px;background:#18202dcc;color:#f4eafa;font-size:9px;font-weight:900;letter-spacing:.1em}
+.arrival-copy .primary-button{margin-top:13px;padding:13px 22px}
+@media(max-height:430px){.game-world-top{top:8px;left:12px;right:12px}.game-loading{top:40px}#city-minimap{top:44px;width:108px;height:78px}.game-controls{height:42%}.game-joystick{left:3%;bottom:10%;width:94px;height:94px}.game-actions{right:3%;bottom:10%;gap:8px}.game-action{width:66px;height:66px}.game-action.run{width:54px;height:54px}.game-help{bottom:4px;font-size:6px}}
+@media(orientation:portrait){.city-game-screen{display:none!important}}
