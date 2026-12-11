@@ -8,6 +8,8 @@ A first browser-based 3D gameplay slice now lives in `src/city-game.js`. It uses
 
 Implemented: third-person follow camera, basic character walk/run/jump animation, touch joystick, camera drag, jump/run buttons, procedural city blocks, roads, a station landmark and parked vehicles.
 
+Graphics update (2026-12-11): added procedural CanvasTexture materials for asphalt, concrete, wall/brick surfaces and glass; added tiled surface detail, deterministic texture noise, crack/line detail, anisotropic texture filtering and ACES filmic tone mapping. These are generated original textures, not GTA SA assets.
+
 Not implemented yet: driving/vehicle entry, NPC AI, interactions, interiors, combat, missions, save system or multiplayer.
 
 ## OpenSA
