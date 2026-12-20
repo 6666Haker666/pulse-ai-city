@@ -9,6 +9,12 @@ Personal AI assistant for its owner. Current deployment uses a static PWA fronte
 - `.github/workflows/deploy-pages.yml`: automatic GitHub Pages deployment on pushes to `main`.
 - Supabase Edge Function `pulse-ai`: validates Telegram Mini App init data, restricts access to the owner, and proxies chat requests to a configured model provider.
 
+## Собственная модель PULSE (экспериментальная основа)
+
+В `training/` добавлен отдельный конвейер для обучения небольшой языковой модели с нуля: собственный токенизатор и случайно инициализируемые веса GPT-style модели. Он не загружает веса Gemini, Llama или другой готовой модели. Минимальный `seed.jsonl` проверяет только работоспособность конвейера и не создаёт полноценный интеллект. Для реального обучения нужны большой лицензированный корпус, GPU-время, длительное обучение и оценка качества. Память приложения и база знаний не меняют веса модели автоматически.
+
+**Важно:** текущая Edge Function `pulse-ai` пока остаётся прежним шлюзом к внешнему провайдеру, если он настроен. Новый scratch-training pipeline ещё не подключён к чату и сам по себе не создаёт готовую нейросеть.
+
 ## Model provider secrets
 
 Add exactly one provider key in Supabase Dashboard → Edge Functions → Secrets. Never put provider keys in this repository or frontend.
