@@ -1,4 +1,4 @@
-const $=s=>document.querySelector(s), log=(s)=>{$("#log").textContent+="\n"+s;$("#log").scrollTop=$("#log").scrollHeight};
+const $=s=>document.querySelector(s), toast=s=>{$("#progress").textContent=s}, log=(s)=>{$("#log").textContent+="\n"+s;$("#log").scrollTop=$("#log").scrollHeight};
 const KEYS={docs:"pulse_local_knowledge_v1",memory:"pulse_local_memory_v1",examples:"pulse_reviewed_examples_v1"};
 const read=(k,fallback)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??fallback}catch{return fallback}};
 const write=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
