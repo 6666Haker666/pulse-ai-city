@@ -36,7 +36,9 @@ jobs:
           json.loads(Path("manifest.webmanifest").read_text())
           PY
           node --check /tmp/pulse-inline.js
+          node --check knowledge.js
           node --check sw.js
+          test -f local-core.html
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
