@@ -1,0 +1,12 @@
+{
+  "name": "PULSE AI",
+  "short_name": "PULSE",
+  "description": "Личный ИИ-помощник PULSE",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#090a12",
+  "theme_color": "#090a12",
+  "icons": []
+}
