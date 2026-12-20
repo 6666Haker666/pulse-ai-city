@@ -23,6 +23,20 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate app files
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, re
+          html = Path("index.html").read_text()
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          if not scripts:
+              raise SystemExit("No inline application script found")
+          Path("/tmp/pulse-inline.js").write_text("\n".join(scripts))
+          json.loads(Path("manifest.webmanifest").read_text())
+          PY
+          node --check /tmp/pulse-inline.js
+          node --check sw.js
       - name: Configure Pages
         uses: actions/configure-pages@v5
       - name: Upload site
