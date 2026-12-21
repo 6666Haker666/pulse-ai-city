@@ -71,6 +71,10 @@ jobs:
               raise SystemExit("Original PULSE icon is missing from web manifest")
           if 'id="fatal-error"' not in html:
               raise SystemExit("Startup error panel is missing")
+          if re.search(r'\\$\\([^)]*\\)\\.forEach', scripts[0]):
+              raise SystemExit("A single-element querySelector result is incorrectly used as a collection")
+          if 'all("[data-setting]").forEach' not in scripts[0]:
+              raise SystemExit("Admin settings collection handler is missing")
           PY
           node --check /tmp/pulse-inline.js
           node --check www/capacitor-plugins.js
@@ -219,19 +223,31 @@ jobs:
           }
           var bright = 0
           var maximum = 0.0
+          var errorOverlay = 0
+          var sampled = 0
           for y in stride(from: 0, to: bitmap.pixelsHigh, by: 8) {
               for x in stride(from: 0, to: bitmap.pixelsWide, by: 8) {
                   guard let c = bitmap.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { continue }
                   let l = 0.2126 * c.redComponent + 0.7152 * c.greenComponent + 0.0722 * c.blueComponent
                   maximum = max(maximum, l)
+                  sampled += 1
                   if l > 0.25 { bright += 1 }
+                  if c.redComponent > 0.12 &&
+                     c.redComponent > c.greenComponent * 1.35 &&
+                     c.blueComponent < c.redComponent * 0.90 {
+                      errorOverlay += 1
+                  }
               }
           }
-          print("Simulator screen pixels brighter than 25%: \(bright); maximum luminance: \(maximum)")
+          let errorRatio = Double(errorOverlay) / Double(max(sampled, 1))
+          print("Simulator bright pixels: \\(bright); max luminance: \\(maximum); startup-error overlay ratio: \\(errorRatio)")
           if bright < 10 || maximum < 0.25 {
               fatalError("PULSE appears to have launched to a black or blank screen")
           }
-          print("PULSE simulator screen smoke test passed")
+          if errorRatio > 0.03 {
+              fatalError("PULSE shows a JavaScript startup-error overlay in the iOS Simulator")
+          }
+          print("PULSE simulator visible-screen and no-startup-error test passed")
           SWIFT
           swift /tmp/check-pulse-screen.swift "$SCREEN"
 
