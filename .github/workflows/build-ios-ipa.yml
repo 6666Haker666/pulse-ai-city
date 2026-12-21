@@ -6,7 +6,7 @@ on:
       source_branch:
         description: "Branch with the PULSE AI iOS wrapper"
         required: true
-        default: "ios-app-wrapper"
+        default: "pulse-ios-ready"
 
 permissions:
   contents: read
@@ -14,7 +14,7 @@ permissions:
 jobs:
   build-ios:
     name: Build unsigned iOS package
-    runs-on: macos-26
+    runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,7 +24,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
