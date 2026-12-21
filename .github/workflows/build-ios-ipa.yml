@@ -104,8 +104,11 @@ jobs:
               print("WARNING: AI chat will report MODEL_NOT_CONFIGURED until an AI provider secret or PULSE Core is configured.")
           PY
 
-      - name: Generate the iOS project
-        run: npx cap add ios
+      - name: Install CocoaPods for the native llama.cpp plugin
+        run: sudo gem install cocoapods --no-document
+
+      - name: Generate the iOS project with CocoaPods
+        run: npx cap add ios --packagemanager CocoaPods
 
       - name: Sync the web app into the iOS project
         run: npx cap sync ios
@@ -165,7 +168,7 @@ jobs:
       - name: Build unsigned iOS app
         run: |
           xcodebuild \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Release \
             -sdk iphoneos \
@@ -191,7 +194,7 @@ jobs:
           set -euo pipefail
           SIM_DERIVED_DATA="$RUNNER_TEMP/pulse-ai-simulator-build"
           xcodebuild \
-            -project ios/App/App.xcodeproj \
+            -workspace ios/App/App.xcworkspace \
             -scheme App \
             -configuration Debug \
             -sdk iphonesimulator \
