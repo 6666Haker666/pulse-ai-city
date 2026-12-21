@@ -46,9 +46,10 @@ Configure keys only in Supabase Dashboard → Edge Functions → Secrets. If no 
 
 ## Current interface
 
-- `index.html`: chat UI, local chat history, local owner memory, Telegram Mini App support, standalone owner sign-in.
+- `index.html`: chat UI, local chat history, local owner memory, Telegram Mini App support, standalone owner sign-in, Russian push-to-talk and speech playback.
 - `manifest.webmanifest`, `assets/pulse-brain-icon.jpg.b64`, `sw.js`: PWA shell, original brain artwork, and cache.
 - `local-core.html`, `knowledge.js`: experimental local WebGPU model loader, knowledge search, owner memory, and approved-example export.
+- `scripts/capacitor-plugins.js`: native iOS speech-recognition bridge, bundled into the Capacitor app with esbuild.
 - `training/`: an experimental from-scratch training pipeline.
 - Supabase Edge Function `pulse-ai`: owner authentication, native Telegram-code login, and model inference gateway.
 - Supabase Edge Function `pulse-api`: the existing PULSE AI CITY Telegram player authentication endpoint; kept separate from assistant chat.
@@ -59,5 +60,5 @@ Configure keys only in Supabase Dashboard → Edge Functions → Secrets. If no 
 - The PULSE chat can use a configured remote model provider or a separately deployed private PULSE Core. It does not automatically train model weights from user conversations.
 - Web search, file reading/writing, external app connectors, and autonomous task execution still require separate tools and permissioned integrations.
 - iOS apps run inside Apple's application sandbox. PULSE cannot gain unrestricted control of iPhone settings or other apps. Supported actions must use approved iOS APIs, user permissions, App Intents, or Shortcuts.
-- Browser speech recognition support differs between Safari and WKWebView. Microphone and speech usage descriptions are included in the iOS build, but native voice capture still needs a device test and, if required, a native speech-recognition plugin.
+- Native voice capture uses the Capacitor community Speech Recognition plugin (v8 for Capacitor 8), requests microphone/speech permissions, and uses Russian hold-to-talk. Actual microphone behaviour still requires a real-device test.
 - No claim is made that the IPA has been installed or tested on a physical iPhone until that test is actually performed.
