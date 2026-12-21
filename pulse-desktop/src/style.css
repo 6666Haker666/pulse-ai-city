@@ -195,3 +195,8 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 @media(max-width:1100px){
   .chatWorkspace .composer{margin:14px auto 0!important}
 }
+
+
+/* Beta 1.9 — blend the menu into the native overlay title bar, like ChatGPT/Codex. */
+.customMenuBar{padding-right:144px;-webkit-app-region:drag;}
+.customMenuBar .menuEntry,.customMenuBar .menuTrigger,.customMenuBar .menuDropdown,.customMenuBar .menuDropdown button{-webkit-app-region:no-drag;}
