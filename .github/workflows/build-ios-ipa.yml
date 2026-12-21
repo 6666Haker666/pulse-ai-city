@@ -1,6 +1,8 @@
 name: Build PULSE AI iOS IPA
 
 on:
+  push:
+    branches: [pulse-ios-ready]
   workflow_dispatch:
     inputs:
       source_branch:
