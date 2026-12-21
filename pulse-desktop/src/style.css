@@ -112,3 +112,5 @@ footer{height:28px;background:#212121;border:0;color:#777;font-size:10px}
 .settingRow{border-color:#3a3a3a}
 .saveSettings,.primaryAction,.saveFile,.terminalRun button{background:#eee;color:#171717;border-radius:20px}
 @media(max-width:1100px){.inspector{display:none}}
+
+.tools .send.stop{background:#ef4444;color:#fff}.tools .send.stop:hover{background:#dc2626}
