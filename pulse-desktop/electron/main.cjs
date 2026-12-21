@@ -3,9 +3,9 @@ const path=require("node:path");
 const fs=require("node:fs/promises");
 const {spawn}=require("node:child_process");
 let projectRoot=null;
-let modelConfig={provider:"ollama",baseUrl:"http://127.0.0.1:11434",model:"hf.co/ggufvault/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M",apiKey:""};
+let modelConfig={provider:"ollama",baseUrl:"http://127.0.0.1:11434",model:"hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M",apiKey:""};
 const configFile=()=>path.join(app.getPath("userData"),"model-config.json");
-async function loadModelConfig(){try{const saved=JSON.parse(await fs.readFile(configFile(),"utf8"));modelConfig={...modelConfig,...saved,apiKey:saved.encryptedKey&&safeStorage.isEncryptionAvailable()?safeStorage.decryptString(Buffer.from(saved.encryptedKey,"base64")):""};if(modelConfig.model==="hf.co/richardyoung/Qwen3-8B-Abliterated-GGUF:Q4_K_M")modelConfig.model="hf.co/ggufvault/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M";}catch{}}
+async function loadModelConfig(){try{const saved=JSON.parse(await fs.readFile(configFile(),"utf8"));modelConfig={...modelConfig,...saved,apiKey:saved.encryptedKey&&safeStorage.isEncryptionAvailable()?safeStorage.decryptString(Buffer.from(saved.encryptedKey,"base64")):""};if(modelConfig.model==="hf.co/richardyoung/Qwen3-8B-Abliterated-GGUF:Q4_K_M")modelConfig.model="hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M";}catch{}}
 async function saveModelConfig(next){modelConfig={...modelConfig,...next};const encryptedKey=modelConfig.apiKey&&safeStorage.isEncryptionAvailable()?safeStorage.encryptString(modelConfig.apiKey).toString("base64"):"";await fs.mkdir(app.getPath("userData"),{recursive:true});await fs.writeFile(configFile(),JSON.stringify({provider:modelConfig.provider,baseUrl:modelConfig.baseUrl,model:modelConfig.model,encryptedKey}),"utf8");}
 const dev=!app.isPackaged;
 function safePath(relative){
