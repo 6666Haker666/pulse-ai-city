@@ -101,6 +101,13 @@ $("#loadLocalCore").onclick=loadPulseLocalCore;
 async function submit(){
   const val=prompt.value.trim();
   if(!val)return;
+  const hasTelegramAccess=Boolean(window.Telegram?.WebApp?.initData);
+  const hasNativeAccess=Boolean(getNativeAccessToken());
+  if(!hasTelegramAccess&&!hasNativeAccess&&!pulseLocalEngine){
+    updateNativeLoginPanel();
+    $("#nativeLoginStatus").textContent="Сначала выполни вход: получи код от бота PULSE в Telegram и введи его выше.";
+    return;
+  }
   $("#welcome").classList.add("hidden");
   $("#messages").classList.remove("hidden");
   addMessage("user",val);
