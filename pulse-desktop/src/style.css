@@ -167,3 +167,7 @@ main>header span{color:#a79caf}
 .modalShade{background:#09070dbb}
 footer{border-top:1px solid #2e2938;color:#93899e}
 @media(max-width:1100px){.inspector{display:none}}
+
+.search input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#e8e0f2;font:12px Arial,sans-serif}
+.search input::placeholder{color:#a49aaa}
+.search:focus-within{background:#282331;border-radius:9px}
