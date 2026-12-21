@@ -143,8 +143,11 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 .chatWorkspace .chatTranscript::-webkit-scrollbar-thumb:hover{background:#777984}
 .chatWorkspace .composer{
   flex:0 0 auto!important;
-  width:auto!important;
-  margin:14px 24px 0!important;
+  width:calc(100% - 48px)!important;
+  max-width:760px!important;
+  align-self:center!important;
+  box-sizing:border-box!important;
+  margin:14px auto 0!important;
 }
 .chatWorkspace .composer textarea{height:52px!important;min-height:52px!important;max-height:52px!important;overflow-y:auto!important;resize:none!important}
 /* Beta 1.8 fix — lock the recent-task composer input against intrinsic/flex growth. */
