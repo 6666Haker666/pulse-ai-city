@@ -29,13 +29,13 @@ async function saveFile(){
 }
 async function runTerminal(){
  const raw=terminalCommand.trim();if(!raw)return;
- const parts=raw.match(/(?:[^\\s"]+|"[^"]*")+/g)||[];
+ const parts=raw.match(/(?:[^\s"]+|"[^"]*")+/g)||[];
  const cmd=parts.shift();const args=parts.map(x=>x.replace(/^"|"$/g,""));
- if(!window.confirm(t.confirmCommand+"\\n\\n"+raw))return;
+ if(!window.confirm(t.confirmCommand+"\n\n"+raw))return;
  try{
-  setBusy(true);setTerminalOutput("$ "+raw+"\\nВыполняется…");
+  setBusy(true);setTerminalOutput("$ "+raw+"\nВыполняется…");
   const r=await window.pulseDesktop.runCommand(cmd,args);
-  setTerminalOutput("$ "+raw+"\\n"+(r.stdout||"")+(r.stderr?"\\n"+r.stderr:"")+"\\nКод завершения: "+r.code)
+  setTerminalOutput("$ "+raw+"\n"+(r.stdout||"")+(r.stderr?"\n"+r.stderr:"")+"\nКод завершения: "+r.code)
  }catch(e){setTerminalOutput(t.error+": "+((e&&e.message)||String(e)))}
  finally{setBusy(false)}
 }
