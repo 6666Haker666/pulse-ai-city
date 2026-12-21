@@ -60,8 +60,8 @@ return <div className={showInspector?"app showInspector":"app"}><div className="
   <div className="topTitle"><b>{task||"Новый чат"}</b><span className="projectCrumb">{project?.name||"Локальная рабочая среда"}</span></div>
   <nav className="workspaceTabs" aria-label="Рабочая область">
     <button className={page==="tasks"?"topTab active":"topTab"} onClick={()=>setPage("tasks")}><MessageSquare size={15}/>Чат</button>
-    <button className={showInspector&&tab==="files"?"topTab active":"topTab"} onClick={()=>{setTab("files");setShowInspector(true);if(!project)openProject()}}><FolderOpen size={15}/>Файлы</button>
-    <button className={showInspector&&tab==="terminal"?"topTab active":"topTab"} onClick={()=>{setTab("terminal");setShowInspector(true);if(!project)openProject()}}><SquareTerminal size={15}/>Терминал</button>
+    <button className={showInspector&&tab==="files"?"topTab active":"topTab"} onClick={()=>{setTab("files");if(showInspector&&tab==="files")setShowInspector(false);else{setShowInspector(true);if(!project)openProject()}}}><FolderOpen size={15}/>Файлы</button>
+    <button className={showInspector&&tab==="terminal"?"topTab active":"topTab"} onClick={()=>{setTab("terminal");if(showInspector&&tab==="terminal")setShowInspector(false);else{setShowInspector(true);if(!project)openProject()}}}><SquareTerminal size={15}/>Терминал</button>
     <button className={page==="changes"?"topTab active":"topTab"} onClick={()=>{setPage("changes");setShowInspector(false)}}><GitBranch size={15}/>Изменения</button>
     <button className={page==="projects"?"topTab active":"topTab"} onClick={()=>{setPage("projects");setShowInspector(false)}}><Folder size={15}/>Проект</button>
   </nav>
