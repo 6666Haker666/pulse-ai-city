@@ -15,11 +15,28 @@ async function insideRoot(target){
  if(real!==root&&!real.startsWith(root+path.sep))throw new Error("Доступ за пределы проекта запрещён");
  return real;
 }
+
+function setNativeMenu(language="ru"){
+ const {Menu}=require("electron");
+ const ru=language==="ru";
+ const labels=ru
+  ?{file:"Файл",edit:"Правка",view:"Вид",window:"Окно",help:"Справка",quit:"Выход",undo:"Отменить",redo:"Повторить",cut:"Вырезать",copy:"Копировать",paste:"Вставить",selectAll:"Выделить всё",reload:"Перезагрузить",devtools:"Инструменты разработчика",zoomIn:"Увеличить",zoomOut:"Уменьшить",resetZoom:"Сбросить масштаб",fullscreen:"Полный экран",minimize:"Свернуть",close:"Закрыть",about:"О программе PULSE AI"}
+  :{file:"File",edit:"Edit",view:"View",window:"Window",help:"Help",quit:"Quit",undo:"Undo",redo:"Redo",cut:"Cut",copy:"Copy",paste:"Paste",selectAll:"Select All",reload:"Reload",devtools:"Toggle Developer Tools",zoomIn:"Zoom In",zoomOut:"Zoom Out",resetZoom:"Reset Zoom",fullscreen:"Toggle Full Screen",minimize:"Minimize",close:"Close",about:"About PULSE AI"};
+ const template=[
+  {label:labels.file,submenu:[{label:labels.quit,role:"quit"}]},
+  {label:labels.edit,submenu:[{label:labels.undo,role:"undo"},{label:labels.redo,role:"redo"},{type:"separator"},{label:labels.cut,role:"cut"},{label:labels.copy,role:"copy"},{label:labels.paste,role:"paste"},{type:"separator"},{label:labels.selectAll,role:"selectAll"}]},
+  {label:labels.view,submenu:[{label:labels.reload,role:"reload"},{label:labels.devtools,role:"toggleDevTools"},{type:"separator"},{label:labels.zoomIn,role:"zoomIn"},{label:labels.zoomOut,role:"zoomOut"},{label:labels.resetZoom,role:"resetZoom"},{type:"separator"},{label:labels.fullscreen,role:"togglefullscreen"}]},
+  {label:labels.window,submenu:[{label:labels.minimize,role:"minimize"},{label:labels.close,role:"close"}]},
+  {label:labels.help,submenu:[{label:labels.about,click:()=>dialog.showMessageBox({type:"info",title:"PULSE AI",message:"PULSE AI Desktop",detail:"Рабочая среда PULSE AI"})}]}
+ ];
+ Menu.setApplicationMenu(Menu.buildFromTemplate(template));
+}
+
 function create(){
  const w=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:680,backgroundColor:"#101114",title:"PULSE AI",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  if(dev)w.loadURL("http://127.0.0.1:5173");else w.loadFile(path.join(__dirname,"../dist/index.html"));
 }
-app.whenReady().then(()=>{create();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)create();});});
+app.whenReady().then(()=>{setNativeMenu("ru");create();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)create();});});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
 ipcMain.handle("project:open",async()=>{
  const r=await dialog.showOpenDialog({properties:["openDirectory"]});
@@ -54,4 +71,5 @@ ipcMain.handle("terminal:run",async(_,command,args)=>{
  });
 });
 ipcMain.handle("app:version",()=>app.getVersion());
+ipcMain.handle("app:set-language",(_,language)=>{setNativeMenu(language==="en"?"en":"ru");return true;});
 ipcMain.handle("external:open",async(_,url)=>{if(typeof url==="string"&&/^https:\/\//.test(url))await shell.openExternal(url);});
