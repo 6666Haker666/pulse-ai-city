@@ -1,3 +1,4 @@
+# Beta 2.1 build: automatic local Ollama startup.
 name: Build PULSE AI Desktop Beta 2.1 for Windows
 
 on:
