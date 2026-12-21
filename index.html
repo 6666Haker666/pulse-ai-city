@@ -109,7 +109,7 @@ button:active{transform:scale(.97)}
  <button class="newchat" id="newChat">＋ Новый чат</button>
  <div class="section">РАБОЧЕЕ ПРОСТРАНСТВО</div>
  <button class="navbtn active" data-view="chat">✧　Чат с PULSE</button>
- <button class="navbtn" id="loadLocalCore">⚡　Запустить WebGPU-ядро</button>
+ <button class="navbtn" id="loadLocalCore">⚡　Запустить локальное ядро</button>
  <a class="navbtn" href="./local-core.html" style="text-decoration:none">⚙　Настройки ядра и обучение</a>
  <button class="navbtn" data-view="admin">⚙　Админ-панель</button>
  <button class="navbtn" data-view="memory">◈　Память</button>
@@ -121,7 +121,7 @@ button:active{transform:scale(.97)}
 <main class="main">
  <header class="top"><div class="topleft"><button class="iconbtn" id="menu">☰</button><div><div class="modelname" id="viewTitle">PULSE</div><div class="status" id="viewStatus">Локальное ядро не запущено</div></div></div><div class="topright"><button class="iconbtn" id="voiceTop" title="Голосовой режим">◖</button></div></header>
  <section class="content" id="content">
-  <div class="welcome" id="welcome"><div class="orb"><img src="./assets/pulse-brain-icon.jpg" alt="Неоновый мозг PULSE AI"></div><h1>Привет. Я <span class="gradient">PULSE</span></h1><p class="sub">Твой личный интеллектуальный помощник. Здесь будет единое пространство для общения, голоса, проектов и автономных задач.</p><div class="notice"><b>PULSE AI подключается к облачному ядру. Доступ защищён входом владельца через Telegram.</b></div>
+  <div class="welcome" id="welcome"><div class="orb"><img src="./assets/pulse-brain-icon.jpg" alt="Неоновый мозг PULSE AI"></div><h1>Привет. Я <span class="gradient">PULSE</span></h1><p class="sub">Твой личный интеллектуальный помощник. Здесь будет единое пространство для общения, голоса, проектов и автономных задач.</p><div class="notice"><b>На iPhone PULSE работает на локальной нейросети. Модель загружается один раз, затем ответы создаются без облачного AI и VPN.</b></div>
   <div class="authbox" id="nativeLogin">
    <h3>Вход владельца PULSE</h3>
    <p>Нажми кнопку. Бот отправит одноразовый код в твой личный Telegram-чат. Введи этот код здесь, чтобы включить облачный ИИ в приложении iPhone.</p>
@@ -141,10 +141,10 @@ button:active{transform:scale(.97)}
    <div class="setting"><div><b>Автономное выполнение</b><small>Переключатель интерфейса; исполнитель автономных задач ещё не подключён</small></div><input class="toggle" type="checkbox" data-setting="autonomy"></div>
    <div class="setting"><div><b>Подтверждение опасных действий</b><small>Правило интерфейса; применяется после подключения исполнительных инструментов</small></div><input class="toggle" type="checkbox" data-setting="approval" checked></div>
    <div class="setting"><div><b>Саморазвитие PULSE</b><small>Разрешить накопление одобренных примеров и подготовку новых обучающих наборов. Облачное обучение пока не запущено.</small></div><input class="toggle" type="checkbox" data-setting="self_improvement"></div>
-  </div><div class="panel"><b>Саморазвитие</b><p id="selfImprovementState">Проверка настройки...</p><p>Выключение запрещает будущий сбор обучающих примеров этим интерфейсом. Уже сохранённые данные не удаляются. Переключатель пока хранится на этом устройстве и ещё не управляет облачным обучающим сервером.</p></div><div class="panel"><b>Статус подключения</b><p>Интерфейс: <span style="color:#7ee0b1">работает</span><br>Облачный API: <span id="apiState" style="color:#e6c982">проверка...</span><br>Модель нейросети: <span id="modelState" style="color:#e6c982">проверка...</span><br>Telegram авторизация: <span id="tgState" style="color:#e6c982">проверка...</span></p></div><div class="panel"><b>Локальная модель и Telegram</b><p>Главный чат может использовать локальную WebGPU-модель после её запуска. Это предварительно обученная Qwen 0.5B, а не модель, обученная с нуля проектом PULSE. На сервере сейчас нет подключённого провайдера ИИ.</p><p><a href="./local-core.html" style="color:#9e8cff">Открыть настройки локальной модели, памяти и знаний ↗</a></p><p>Для работы локальной модели держи страницу открытой. Модель загружается на устройство и отвечает без внешнего AI API. Для запуска внутри Telegram настрой Menu Button бота @PulseAICityBot на адрес:<br><code>https://6666haker666.github.io/pulse-ai-city/</code></p><a href="https://t.me/BotFather" target="_blank" rel="noopener" style="color:#9e8cff">Открыть BotFather ↗</a></div><div class="panel"><b>Режим работы PULSE</b><p>Смешанный: самостоятельные безопасные действия + подтверждение критических операций.</p></div></div>
+  </div><div class="panel"><b>Саморазвитие</b><p id="selfImprovementState">Проверка настройки...</p><p>Выключение запрещает будущий сбор обучающих примеров этим интерфейсом. Уже сохранённые данные не удаляются. Переключатель пока хранится на этом устройстве и ещё не управляет облачным обучающим сервером.</p></div><div class="panel"><b>Статус подключения</b><p>Интерфейс: <span style="color:#7ee0b1">работает</span><br>Облачный API: <span id="apiState" style="color:#e6c982">проверка...</span><br>Модель нейросети: <span id="modelState" style="color:#e6c982">проверка...</span><br>Telegram авторизация: <span id="tgState" style="color:#e6c982">проверка...</span></p></div><div class="panel"><b>Локальная модель и Telegram</b><p>Главный чат использует нативную Qwen3-1.7B через llama.cpp и Metal. Модель хранится в памяти приложения и после первой загрузки работает локально. Это готовая предварительно обученная модель; локальная база знаний и память дополняют контекст, но не изменяют веса модели.</p><p><a href="./local-core.html" style="color:#9e8cff">Открыть настройки локальной модели, памяти и знаний ↗</a></p><p>Для работы локальной модели держи страницу открытой. Модель загружается на устройство и отвечает без внешнего AI API. Для запуска внутри Telegram настрой Menu Button бота @PulseAICityBot на адрес:<br><code>https://6666haker666.github.io/pulse-ai-city/</code></p><a href="https://t.me/BotFather" target="_blank" rel="noopener" style="color:#9e8cff">Открыть BotFather ↗</a></div><div class="panel"><b>Режим работы PULSE</b><p>Смешанный: самостоятельные безопасные действия + подтверждение критических операций.</p></div></div>
   <div class="admin" id="other"><h2 id="otherTitle">Память</h2><p id="otherText">Память проектов и задач PULSE.</p><div id="memoryEditor" class="panel hidden"><b>Личная память PULSE</b><p>Заметки сохраняются на этом устройстве и передаются модели как контекст при отправке сообщений. Облачная синхронизация будет добавлена после восстановления доступа к базе данных.</p><textarea id="memoryText" placeholder="Например: мои цели, проекты, предпочтения, важные решения..."></textarea><button id="saveMemory">Сохранить память</button></div></div>
  </section>
- <div class="composerwrap" id="composerWrap"><div class="composer"><textarea id="prompt" rows="1" placeholder="Напиши сообщение PULSE..."></textarea><div class="compbottom"><span class="hint">PULSE AI · Локальная модель на этом устройстве</span><div class="actions"><button class="round" id="mic" title="Голосовой ввод">🎙</button><button class="round send" id="send" disabled>↑</button></div></div></div><div class="footnote">Проверяй важные решения. PULSE пока находится в стадии настройки.</div></div>
+ <div class="composerwrap" id="composerWrap"><div class="composer"><textarea id="prompt" rows="1" placeholder="Напиши сообщение PULSE..."></textarea><div class="compbottom"><span class="hint">PULSE AI · Локальная нейросеть</span><div class="actions"><button class="round" id="mic" title="Голосовой ввод">🎙</button><button class="round send" id="send" disabled>↑</button></div></div></div><div class="footnote">Проверяй важные решения. PULSE пока находится в стадии настройки.</div></div>
 <nav class="tabbar" id="tabbar" aria-label="Основная навигация">
  <button class="tabbtn active" data-tab-view="chat" type="button" aria-label="Чат">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg><span>Чат</span>
@@ -209,32 +209,23 @@ async function checkApi(){
     $("#viewStatus").textContent="Нет соединения с облачным API";
   }
 }
-let pulseLocalEngine=null,pulseLocalLoading=false;
-const PULSE_LOCAL_MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
-function pulseLocalContext(question){const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??f}catch{return f}};const memory=localStorage.getItem("pulse_local_memory_v1")||localStorage.getItem("pulse_owner_memory")||"";const docs=read("pulse_local_knowledge_v1",[]);const words=question.toLowerCase().split(/[^а-яёa-z0-9]+/).filter(w=>w.length>3);const relevant=docs.map(d=>({...d,score:words.reduce((n,w)=>n+((d.title+" "+d.extract).toLowerCase().includes(w)?1:0),0)})).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,3);const examples=read("pulse_reviewed_examples_v1",[]).filter(x=>x.approved).slice(-3);return ["Ты — PULSE, личный ИИ-помощник. Отвечай по-русски, точно и честно. Не выдумывай факты.","ПАМЯТЬ:\n"+memory.slice(0,2500),"ПРОВЕРЕННЫЕ ПРИМЕРЫ:\n"+examples.map(x=>"Вопрос: "+x.prompt+"\nОтвет: "+x.answer).join("\n\n"),"ЛОКАЛЬНЫЕ ЗНАНИЯ:\n"+relevant.map(x=>x.title+": "+x.extract.slice(0,1000)+" (источник: "+x.url+")").join("\n\n"),"ВОПРОС ПОЛЬЗОВАТЕЛЯ:\n"+question].join("\n\n")}
-async function loadPulseLocalCore(){if(pulseLocalEngine||pulseLocalLoading)return;const b=$("#loadLocalCore");pulseLocalLoading=true;if(b){b.disabled=true;b.textContent="⏳ Загрузка ядра…"}$("#viewStatus").textContent="Загружаем локальную модель…";try{const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");pulseLocalEngine=await CreateMLCEngine(PULSE_LOCAL_MODEL,{initProgressCallback:p=>{$("#viewStatus").textContent=p.text||"Загрузка модели…";if(b)b.textContent="⏳ "+(p.text||"Загрузка…").slice(0,30)}});$("#viewStatus").textContent="WebGPU-ядро запущено · "+PULSE_LOCAL_MODEL;if(b)b.textContent="✓ WebGPU-ядро запущено";toast("PULSE Core готов к общению")}catch(e){pulseLocalEngine=null;$("#viewStatus").textContent="Не удалось запустить WebGPU-ядро";if(b){b.disabled=false;b.textContent="⚡ Повторить запуск"}toast("Ошибка загрузки модели: "+e.message)}finally{pulseLocalLoading=false}}
-$("#loadLocalCore").onclick=loadPulseLocalCore;
-async function askLocalPulse(question){
-  if(!pulseLocalEngine)throw new Error("Локальная модель ещё не загружена.");
-  const messages=[
-    {role:"system",content:"Ты — PULSE. Отвечай на русском языке. Будь полезным, точным и не выдумывай."},
-    {role:"user",content:pulseLocalContext(question)}
-  ];
-  const result=await pulseLocalEngine.chat.completions.create({messages,temperature:0.7,max_tokens:420});
-  const answer=result.choices?.[0]?.message?.content?.trim();
-  if(!answer)throw new Error("Локальная модель не сформировала ответ.");
-  return answer;
-}
+let pulseNativeContext=null,pulseNativeLoading=false;
+const PULSE_NATIVE_MODEL={name:"Qwen3-1.7B-Q4_K_M.gguf",url:"https://huggingface.co/ggml-org/Qwen3-1.7B-GGUF/resolve/main/Qwen3-1.7B-Q4_K_M.gguf",relativePath:"models/Qwen3-1.7B-Q4_K_M.gguf",minimumBytes:1200000000};
+function isPulseNativeApp(){return Boolean(window.PULSENativeAI?.Capacitor?.isNativePlatform?.())}
+function pulseLocalContext(question){const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??f}catch{return f}};const memory=localStorage.getItem("pulse_local_memory_v1")||localStorage.getItem("pulse_owner_memory")||"";const docs=read("pulse_local_knowledge_v1",[]);const words=question.toLowerCase().split(/[^а-яёa-z0-9]+/).filter(w=>w.length>3);const relevant=docs.map(d=>({...d,score:words.reduce((n,w)=>n+((d.title+" "+d.extract).toLowerCase().includes(w)?1:0),0)})).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,3);const examples=read("pulse_reviewed_examples_v1",[]).filter(x=>x.approved).slice(-3);return ["Ты — PULSE, личный многоязычный ИИ-помощник. Отвечай на языке пользователя: по-русски на русском, по-китайски на китайском и аналогично для других языков. Понимай разговорные фразы. Будь точным, естественным и честным; если не знаешь — прямо скажи.","ПАМЯТЬ ПОЛЬЗОВАТЕЛЯ:\n"+memory.slice(0,2500),"ПРОВЕРЕННЫЕ ПРИМЕРЫ:\n"+examples.map(x=>"Вопрос: "+x.prompt+"\nОтвет: "+x.answer).join("\n\n"),"СОХРАНЁННЫЕ ЗНАНИЯ (используй только если релевантны):\n"+relevant.map(x=>x.title+": "+x.extract.slice(0,1000)+" (источник: "+x.url+")").join("\n\n")].join("\n\n")}
+function pulseNativeUriToPath(uri){const parsed=new URL(uri);if(parsed.protocol!=="file:")throw new Error("Файловая система вернула неподдерживаемый путь модели.");return decodeURIComponent(parsed.pathname)}
+async function getPulseNativeModelPath(){const {Filesystem,Directory,FileTransfer}=window.PULSENativeAI;const relativePath=PULSE_NATIVE_MODEL.relativePath;await Filesystem.mkdir({directory:Directory.Data,path:"models",recursive:true}).catch(()=>{});const file=await Filesystem.getUri({directory:Directory.Data,path:relativePath});let stat=null;try{stat=await Filesystem.stat({directory:Directory.Data,path:relativePath})}catch(_){}if(stat&&Number(stat.size)>=PULSE_NATIVE_MODEL.minimumBytes)return pulseNativeUriToPath(file.uri);if(stat)await Filesystem.deleteFile({directory:Directory.Data,path:relativePath}).catch(()=>{});$("#viewStatus").textContent="Скачиваем Qwen3 · 1,28 ГБ";const progress=await FileTransfer.addListener("progress",event=>{const bytes=Number(event.bytes)||0;const total=Number(event.contentLength)||1280000000;const percent=Math.min(100,Math.round(bytes/total*100));$("#viewStatus").textContent="Загрузка Qwen3 · "+percent+"% · "+(bytes/1073741824).toFixed(2)+" ГБ"});try{await FileTransfer.downloadFile({url:PULSE_NATIVE_MODEL.url,path:file.uri,progress:true,connectTimeout:120000,readTimeout:120000});}catch(error){await Filesystem.deleteFile({directory:Directory.Data,path:relativePath}).catch(()=>{});throw new Error("Не удалось скачать модель. Проверь интернет и свободное место: "+(error?.message||"ошибка загрузки"))}finally{try{await progress.remove()}catch(_){}}const downloaded=await Filesystem.stat({directory:Directory.Data,path:relativePath});if(Number(downloaded.size)<PULSE_NATIVE_MODEL.minimumBytes){await Filesystem.deleteFile({directory:Directory.Data,path:relativePath}).catch(()=>{});throw new Error("Файл модели скачан не полностью. Повтори загрузку.")}return pulseNativeUriToPath(file.uri)}
+async function loadPulseLocalCore(){if(pulseNativeContext||pulseNativeLoading)return;if(!isPulseNativeApp()){toast("Нативное ядро llama.cpp запускается внутри приложения PULSE на iPhone.");return}const api=window.PULSENativeAI;if(!api?.Llama||!api?.Filesystem||!api?.FileTransfer)throw new Error("Нативные модули PULSE не подключены к сборке.");const b=$("#loadLocalCore");pulseNativeLoading=true;if(b){b.disabled=true;b.textContent="⏳ Подготовка ядра…"}try{const modelPath=await getPulseNativeModelPath();$("#viewStatus").textContent="Загружаем Qwen3 в Metal…";const info=await api.Llama.initContext({id:1,model:modelPath,n_ctx:4096,n_batch:256,n_threads:4,n_gpu_layers:99,use_mmap:true});pulseNativeContext={id:1,model:info?.model||null,gpu:Boolean(info?.gpu)};$("#viewStatus").textContent="PULSE Core · Qwen3 1.7B · "+(pulseNativeContext.gpu?"Metal":"CPU");if(b)b.textContent="✓ Локальное ядро запущено";toast("PULSE готов. Ответы работают локально без AI API.")}catch(e){pulseNativeContext=null;$("#viewStatus").textContent="Не удалось запустить локальное ядро";if(b){b.disabled=false;b.textContent="⚡ Повторить запуск"}toast(e?.message||"Ошибка запуска локальной модели");throw e}finally{pulseNativeLoading=false}}
+$("#loadLocalCore").onclick=()=>loadPulseLocalCore().catch(()=>{});
+async function askLocalPulse(question){if(!pulseNativeContext)throw new Error("Локальное ядро ещё загружается.");const messages=[{role:"system",content:pulseLocalContext(question)},...conversation.slice(-14).map(item=>({role:item.role,content:item.content}))];const result=await window.PULSENativeAI.Llama.completion({id:pulseNativeContext.id,params:{messages,n_predict:320,temperature:0.65,top_k:40,top_p:0.85,penalty_repeat:1.08,emit_partial_completion:false}});const answer=String(result?.content||result?.text||"").trim();if(!answer)throw new Error("Qwen3 не сформировала ответ.");return answer;}
 async function submit(){
   const val=prompt.value.trim();
   if(!val)return;
   const hasTelegramAccess=Boolean(window.Telegram?.WebApp?.initData);
   const hasNativeAccess=Boolean(getNativeAccessToken());
-  if(!hasTelegramAccess&&!hasNativeAccess&&!pulseLocalEngine){
-    updateNativeLoginPanel();
-    $("#nativeLoginStatus").textContent="Сначала выполни вход: получи код от бота PULSE в Telegram и введи его выше.";
-    return;
-  }
+  const nativeApp=isPulseNativeApp();
+  if(nativeApp&&!pulseNativeContext){toast(pulseNativeLoading?"PULSE ещё загружает нейросеть. Подожди завершения.":"Запускаю локальное ядро PULSE.");if(!pulseNativeLoading)loadPulseLocalCore().catch(()=>{});return}
+  if(!nativeApp&&!hasTelegramAccess&&!hasNativeAccess){updateNativeLoginPanel();$("#nativeLoginStatus").textContent="Для облачных функций выполни вход через Telegram. Локальный чат доступен в приложении iPhone.";return;}
   $("#welcome").classList.add("hidden");
   $("#messages").classList.remove("hidden");
   addMessage("user",val);
@@ -243,6 +234,7 @@ async function submit(){
   send.disabled=true;
   send.textContent="…";
   try{
+    if(nativeApp){const localAnswer=await askLocalPulse(val);addMessage("assistant",localAnswer);speakReply(localAnswer);$("#viewStatus").textContent="PULSE Core работает локально · "+(pulseNativeContext.gpu?"Metal":"CPU");return;}
     const telegramInitData=window.Telegram?.WebApp?.initData||"";
     const nativeToken=getNativeAccessToken();
     if(telegramInitData||nativeToken){
@@ -268,26 +260,14 @@ async function submit(){
           updateNativeLoginPanel();
           throw new Error("Сеанс истёк. Получи новый код через Telegram.");
         }
-        if(pulseLocalEngine&&(data.error==="MODEL_NOT_CONFIGURED"||response.status>=500)){
-          const localAnswer=await askLocalPulse(val);
-          addMessage("assistant",localAnswer);
-          speakReply(localAnswer);
-          $("#viewStatus").textContent="Локальное ядро работает · WebGPU (резерв)";
-          return;
-        }
         throw new Error(data.message||data.error||("HTTP "+response.status));
       }
       addMessage("assistant",data.message);
       speakReply(data.message);
       $("#viewStatus").textContent="Облачное ядро PULSE работает · "+(data.provider||"AI");
-    }else if(pulseLocalEngine){
-      const answer=await askLocalPulse(val);
-      addMessage("assistant",answer);
-      speakReply(answer);
-      $("#viewStatus").textContent="Локальное ядро работает · WebGPU";
     }else{
       updateNativeLoginPanel();
-      throw new Error("Сначала выполни вход: получи код в Telegram и введи его в блоке «Вход владельца PULSE».");
+      throw new Error("Облачная функция недоступна. Для полностью автономного общения открой нативное приложение PULSE.");
     }
   }catch(e){
     addMessage("assistant","Не удалось получить ответ: "+(e?.message||"неизвестная ошибка"));
@@ -310,7 +290,7 @@ function updateNativeLoginPanel(){
   if(!panel)return;
   const hasTelegram=Boolean(window.Telegram?.WebApp?.initData);
   const hasNative=Boolean(getNativeAccessToken());
-  panel.classList.toggle("hidden",hasTelegram||hasNative);
+  panel.classList.toggle("hidden",hasTelegram||hasNative||isPulseNativeApp());
   if(hasTelegram) $("#viewStatus").textContent="Вход подтверждён через Telegram";
   else if(hasNative) $("#viewStatus").textContent="Вход владельца сохранён на этом устройстве";
 }
@@ -378,7 +358,7 @@ $("#nativeRequestCode").onclick=requestNativeCode;
 $("#nativeVerifyCode").onclick=verifyNativeCode;
 $("#nativeCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyNativeCode()});
 updateNativeLoginPanel();
-checkApi();
+if(isPulseNativeApp()){$("#apiState").textContent="не используется";$("#modelState").textContent="локальная Qwen3";$("#tgState").textContent="не требуется для локального чата";$("#viewStatus").textContent="PULSE Core · подготовка локальной модели…";setTimeout(()=>loadPulseLocalCore().catch(()=>{}),900)}else{checkApi();}
 send.onclick=submit;prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit()}});
 let nativeSpeechListener=null;
 let nativeSpeechPressed=false;
