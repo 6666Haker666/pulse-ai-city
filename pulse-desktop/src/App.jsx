@@ -44,7 +44,7 @@ async function runTerminal(){
  }catch(e){setTerminalOutput(t.error+": "+((e&&e.message)||String(e)))}
  finally{setBusy(false)}
 }
-function cleanAssistantOutput(value){return String(value||"").replace(/<think\b[^>]*>[\s\S]*?<\/think\s*>/gi,"").replace(/<\/?think\b[^>]*>/gi,"").trim()}
+function cleanAssistantOutput(value){return String(value||"").replace(/<think\b[^>]*>[\s\S]*?(?:<\/think\s*>|$)/gi,"").replace(/<\/think\b[^>]*>/gi,"").trim()}
 async function send(){if(!prompt.trim()||chatBusy)return;const content=prompt.trim();const title=task||content.slice(0,72);if(!task){setTask(title);setTasks(old=>[{title,id:Date.now()},...old]);}setPage("tasks");setPrompt("");const next=[...messages,{role:"user",content}];setMessages(next);setChatBusy(true);try{const result=await window.pulseDesktop.sendChat([{role:"system",content:"Ты PULSE AI — русскоязычный ИИ-помощник по программированию и работе с проектами. Отвечай точно, честно и по делу. Не показывай внутренние рассуждения, скрытые заметки или содержимое тегов <think> в финальном ответе. Не утверждай, что изменил файлы или запустил команды, если этого не было сделано."},...next]);const clean=cleanAssistantOutput(result.content);setMessages(v=>[...v,{role:"assistant",content:clean||"Модель не вернула видимый ответ."}]);}catch(e){setMessages(v=>[...v,{role:"assistant",content:"Ошибка: "+((e&&e.message)||t.chatError)}]);}finally{setChatBusy(false)}}
 async function saveModelSettings(){try{const result=await window.pulseDesktop.setModelConfig(modelSettings);setModelSettings(v=>({...v,apiKey:"",configured:result.configured}));await refreshModelStatus();setNotice(t.modelSaved);}catch(e){setNotice((e&&e.message)||t.error)}}
 function chooseTask(x){setTask(x.title);setPage("tasks")}
