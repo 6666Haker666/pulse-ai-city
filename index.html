@@ -206,7 +206,7 @@ async function verifyNativeCode(){
   const status=$("#nativeLoginStatus");
   const code=$("#nativeCode").value.trim();
   if(!nativeAuthNonce||!nativeAuthExpiry){status.textContent="Сначала запроси новый код.";return}
-  if(!/^\\d{6}$/.test(code)){status.textContent="Введи 6 цифр из Telegram.";return}
+  if(!/^\d{6}$/.test(code)){status.textContent="Введи 6 цифр из Telegram.";return}
   button.disabled=true;
   button.textContent="Проверяю…";
   try{
