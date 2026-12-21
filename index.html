@@ -98,6 +98,17 @@ const PULSE_LOCAL_MODEL="Qwen2.5-0.5B-Instruct-q4f16_1-MLC";
 function pulseLocalContext(question){const read=(k,f)=>{try{return JSON.parse(localStorage.getItem(k)||"null")??f}catch{return f}};const memory=localStorage.getItem("pulse_local_memory_v1")||localStorage.getItem("pulse_owner_memory")||"";const docs=read("pulse_local_knowledge_v1",[]);const words=question.toLowerCase().split(/[^а-яёa-z0-9]+/).filter(w=>w.length>3);const relevant=docs.map(d=>({...d,score:words.reduce((n,w)=>n+((d.title+" "+d.extract).toLowerCase().includes(w)?1:0),0)})).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,3);const examples=read("pulse_reviewed_examples_v1",[]).filter(x=>x.approved).slice(-3);return ["Ты — PULSE, личный ИИ-помощник. Отвечай по-русски, точно и честно. Не выдумывай факты.","ПАМЯТЬ:\n"+memory.slice(0,2500),"ПРОВЕРЕННЫЕ ПРИМЕРЫ:\n"+examples.map(x=>"Вопрос: "+x.prompt+"\nОтвет: "+x.answer).join("\n\n"),"ЛОКАЛЬНЫЕ ЗНАНИЯ:\n"+relevant.map(x=>x.title+": "+x.extract.slice(0,1000)+" (источник: "+x.url+")").join("\n\n"),"ВОПРОС ПОЛЬЗОВАТЕЛЯ:\n"+question].join("\n\n")}
 async function loadPulseLocalCore(){if(pulseLocalEngine||pulseLocalLoading)return;const b=$("#loadLocalCore");pulseLocalLoading=true;if(b){b.disabled=true;b.textContent="⏳ Загрузка ядра…"}$("#viewStatus").textContent="Загружаем локальную модель…";try{const {CreateMLCEngine}=await import("https://esm.run/@mlc-ai/web-llm");pulseLocalEngine=await CreateMLCEngine(PULSE_LOCAL_MODEL,{initProgressCallback:p=>{$("#viewStatus").textContent=p.text||"Загрузка модели…";if(b)b.textContent="⏳ "+(p.text||"Загрузка…").slice(0,30)}});$("#viewStatus").textContent="WebGPU-ядро запущено · "+PULSE_LOCAL_MODEL;if(b)b.textContent="✓ WebGPU-ядро запущено";toast("PULSE Core готов к общению")}catch(e){pulseLocalEngine=null;$("#viewStatus").textContent="Не удалось запустить WebGPU-ядро";if(b){b.disabled=false;b.textContent="⚡ Повторить запуск"}toast("Ошибка загрузки модели: "+e.message)}finally{pulseLocalLoading=false}}
 $("#loadLocalCore").onclick=loadPulseLocalCore;
+async function askLocalPulse(question){
+  if(!pulseLocalEngine)throw new Error("Локальная модель ещё не загружена.");
+  const messages=[
+    {role:"system",content:"Ты — PULSE. Отвечай на русском языке. Будь полезным, точным и не выдумывай."},
+    {role:"user",content:pulseLocalContext(question)}
+  ];
+  const result=await pulseLocalEngine.chat.completions.create({messages,temperature:0.7,max_tokens:420});
+  const answer=result.choices?.[0]?.message?.content?.trim();
+  if(!answer)throw new Error("Локальная модель не сформировала ответ.");
+  return answer;
+}
 async function submit(){
   const val=prompt.value.trim();
   if(!val)return;
@@ -141,18 +152,20 @@ async function submit(){
           updateNativeLoginPanel();
           throw new Error("Сеанс истёк. Получи новый код через Telegram.");
         }
+        if(pulseLocalEngine&&(data.error==="MODEL_NOT_CONFIGURED"||response.status>=500)){
+          const localAnswer=await askLocalPulse(val);
+          addMessage("assistant",localAnswer);
+          speakReply(localAnswer);
+          $("#viewStatus").textContent="Локальное ядро работает · WebGPU (резерв)";
+          return;
+        }
         throw new Error(data.message||data.error||("HTTP "+response.status));
       }
       addMessage("assistant",data.message);
       speakReply(data.message);
       $("#viewStatus").textContent="Облачное ядро PULSE работает · "+(data.provider||"AI");
     }else if(pulseLocalEngine){
-      const messages=[
-        {role:"system",content:"Ты — PULSE. Отвечай на русском языке. Будь полезным, точным и не выдумывай."},
-        {role:"user",content:pulseLocalContext(val)}
-      ];
-      const result=await pulseLocalEngine.chat.completions.create({messages,temperature:0.7,max_tokens:420});
-      const answer=result.choices?.[0]?.message?.content?.trim()||"Не удалось сформировать ответ.";
+      const answer=await askLocalPulse(val);
       addMessage("assistant",answer);
       speakReply(answer);
       $("#viewStatus").textContent="Локальное ядро работает · WebGPU";
