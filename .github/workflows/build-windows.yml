@@ -35,8 +35,8 @@ jobs:
       - name: Publish installer to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v0.1.4
-          name: PULSE AI Desktop v0.1.4
+          tag_name: v1.1.0
+          name: PULSE AI Desktop v1.1.0
           target_commitish: pulse-windows-desktop
           generate_release_notes: true
           files: |
