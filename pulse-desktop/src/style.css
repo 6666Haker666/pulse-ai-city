@@ -114,3 +114,56 @@ footer{height:28px;background:#212121;border:0;color:#777;font-size:10px}
 @media(max-width:1100px){.inspector{display:none}}
 
 .tools .send.stop{background:#ef4444;color:#fff}.tools .send.stop:hover{background:#dc2626}
+
+
+/* PULSE 1.1 — сохранить фирменный фиолетовый цвет, сохранив лаконичную компоновку чата */
+:root{--pulse-accent:#a98af7;--pulse-accent-soft:#302741;--pulse-accent-border:#514267}
+body,.app,main,main>header,footer{background:#19171f;color:#eeeaf5}
+.sidebar,.inspector{background:#15131b}
+.sidebar{border-right:1px solid #2e2938}
+.inspector{border-left:1px solid #2e2938}
+.new:hover,.search:hover,.nav:hover,.task:hover,.user:hover{background:#282331}
+.nav.active{background:#30283d!important;color:#f0e9ff!important}
+.nav.active svg,.brand .dim{color:#c3a7ff!important}
+.logo{background:linear-gradient(145deg,#b99cff,#7652ce);border:0;color:#17121f}
+.avatar{background:#40334f;color:#e3d3ff}
+main>header{border-bottom:1px solid #2e2938;color:#b9b1c6}
+main>header b{color:#f0eafa}
+main>header span{color:#a79caf}
+.composer{background:#24212b;border:1px solid #4a4057;border-radius:22px}
+.composer:focus-within{background:#282330;border-color:#a98af7;box-shadow:0 0 0 2px #a98af71c}
+.composer textarea{color:#f4efff}
+.composer textarea::placeholder{color:#a69caf}
+.tools button{background:#2d2935;border-color:#4b4357;color:#d4c9e6}
+.tools button:hover{background:#393146;border-color:#76628f}
+.tools .send,.primaryAction,.saveFile,.terminalRun button,.saveSettings{background:#ad91f8;color:#1b1525}
+.tools .send:hover,.primaryAction:hover,.saveFile:hover,.terminalRun button:hover,.saveSettings:hover{background:#bea8ff}
+.tools .send:disabled{background:#665b76;color:#d1c6e0}
+.tools .send.stop{background:#e05d75;color:white}
+.suggestions button{background:#211e29;border-color:#393142}
+.suggestions button:hover{background:#2c2537;border-color:#8068a8}
+.suggestions b{color:#e6dcf4}
+.model{color:#aaa0b5}
+.model b{color:#d8c9ee}
+.taskview h2,.inspecttitle,.settingCopy b{color:#f0eafa}
+.taskview>p,.project small,.user small{color:#a59bad}
+.chatMessage.user{background:#332a41;border-color:#514267}
+.chatMessage.user b,.chatMessage b{color:#d9c4ff}
+.chatMessage p{color:#eee8f6}
+.project{background:#211d2a;border-color:#3e344c;color:#c5a9ff}
+.project b{color:#f0eafa}
+.tabs{border-color:#3b3345}
+.tabs button.on{color:#e3d2ff;border-color:#b69aff}
+.file{color:#c7bdd2}
+.fileButton:hover{background:#2b2535}
+.fileEditor textarea,.terminalRun input{background:#19171f;border-color:#4b4057;color:#f1eafa}
+.terminalOutput{background:#111016;border-color:#3b3345;color:#ded4ea}
+.settingsModal{background:#211e29;border-color:#4a4057}
+.settingRow{border-color:#3b3345}
+.settingIcon{background:#352b44;color:#c9afff}
+.settingValue{color:#d2c5e1}
+.modelSettings input{background:#19171f;border-color:#4a4057;color:#f1eafa}
+.modelSettings code{color:#ddcaff;overflow-wrap:anywhere}
+.modalShade{background:#09070dbb}
+footer{border-top:1px solid #2e2938;color:#93899e}
+@media(max-width:1100px){.inspector{display:none}}
