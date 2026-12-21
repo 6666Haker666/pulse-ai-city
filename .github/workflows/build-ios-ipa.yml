@@ -51,6 +51,7 @@ jobs:
           npm run build
           test -s www/index.html
           test -s www/assets/pulse-brain-icon.jpg
+          test -s www/capacitor-plugins.js
           python3 - <<'PY'
           from pathlib import Path
           import json, re
@@ -66,6 +67,7 @@ jobs:
               raise SystemExit("Startup error panel is missing")
           PY
           node --check /tmp/pulse-inline.js
+          node --check www/capacitor-plugins.js
           node --check www/sw.js
 
       - name: Check PULSE cloud API configuration
