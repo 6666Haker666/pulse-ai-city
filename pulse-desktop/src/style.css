@@ -186,3 +186,82 @@ footer{display:none}
 @media(max-width:850px){.sidebar{width:230px;min-width:230px}.composerDock{width:calc(100% - 36px)}.modelNotice{min-height:70px}}
 
 .app.showInspector .inspector{display:block!important;position:absolute;z-index:8;right:0;top:48px;bottom:0;width:285px;box-shadow:-18px 0 45px #0007}.app.showInspector main{padding-right:285px}.app.showInspector .center{padding-right:20px}
+
+
+/* Workspace layout refinement: fixed composer and visible tool navigation */
+.app{height:100vh;min-height:600px;overflow:hidden}
+main{height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+main>header.workspaceHeader{height:68px!important;min-height:68px;flex:none;padding:0 22px!important;display:flex;align-items:center;gap:18px;border-bottom:1px solid #333;background:#212121}
+.topTitle{min-width:120px;max-width:210px;display:flex;flex-direction:column;gap:4px;overflow:hidden}
+.topTitle>b{font-size:13px;font-weight:600;color:#f0f0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.projectCrumb{font-size:10px;color:#858585;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.workspaceTabs{display:flex;align-items:center;gap:4px;min-width:0;flex:1}
+.workspaceTabs .topTab{height:36px;display:flex;align-items:center;gap:8px;padding:0 11px;border:0;border-radius:8px;background:transparent;color:#aaa;font:12px Arial,sans-serif;white-space:nowrap;cursor:pointer}
+.workspaceTabs .topTab:hover{background:#303030;color:#eee}
+.workspaceTabs .topTab.active{background:#343434;color:#fff}
+.workspaceTabs .topTab svg{color:#aaa}
+.workspaceTabs .topTab.active svg{color:#eee}
+.headerActions{display:flex;align-items:center;gap:10px;margin-left:auto;white-space:nowrap}
+.headerActions .modelPill{display:flex;align-items:center;gap:6px;color:#aaa;font-size:10px}
+.headerActions>button{display:flex;align-items:center;gap:7px;background:#303030;border:1px solid #414141;color:#ddd;border-radius:8px;padding:8px 10px;font-size:11px;cursor:pointer}
+.center{position:relative;display:flex;flex:1;min-height:0;min-width:0;align-items:stretch;justify-content:stretch;overflow:hidden;padding:0!important}
+.chatCanvas{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.welcome{width:min(820px,calc(100% - 64px));margin:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 0}
+.welcomeMark{width:46px;height:46px;border-radius:14px;background:#303030;border:1px solid #494949;display:grid;place-items:center;color:#e5e5e5;margin-bottom:20px}
+.welcome h1{font:600 29px/1.25 Arial,sans-serif;letter-spacing:-.6px;margin:0 0 10px;color:#f1f1f1}
+.welcome>p{display:block!important;font-size:13px;color:#999;margin:0 0 22px}
+.quickPrompts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.quickPrompts button{background:#292929;border:1px solid #414141;color:#c9c9c9;border-radius:20px;padding:9px 13px;font-size:11px;cursor:pointer}
+.quickPrompts button:hover{background:#373737;color:#fff}
+.chatTranscript{width:min(850px,calc(100% - 64px));max-width:850px;flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;margin:0 auto;padding:32px 4px 26px;gap:25px}
+.chatMessage{max-width:100%;width:100%;padding:0 2px}
+.chatMessage.user{max-width:78%;width:fit-content;padding:12px 17px}
+.chatMessage p{font-size:14px;line-height:1.75;white-space:pre-wrap}
+.chatMessage.assistant p{margin-top:8px}
+.thinking p{color:#aaa!important;display:flex;align-items:center;gap:9px}
+.thinkingDot,.statusDot{width:7px;height:7px;display:inline-block;flex:none;border-radius:50%;background:#83c99c}
+.thinkingDot{animation:pulseThinking 1.2s ease-in-out infinite}
+@keyframes pulseThinking{0%,100%{opacity:.35}50%{opacity:1}}
+.composerDock{position:relative;left:auto;bottom:auto;transform:none;flex:none;width:min(850px,calc(100% - 64px));margin:0 auto;padding:12px 0 10px;display:flex;flex-direction:column;gap:8px;background:#212121}
+.composerDock .composer{width:100%;flex:none;border-radius:19px;background:#303030;border-color:#494949;padding:11px 13px 9px}
+.composerDock .composer textarea{display:block;width:100%;min-height:50px;max-height:180px;resize:vertical;font-size:14px}
+.composerDock .tools{min-height:34px}
+.composerDock .tools>div{flex-wrap:wrap}
+.composerDock .tools button{font-size:11px}
+.composerHint{display:flex;justify-content:space-between;gap:12px;color:#777;font-size:10px;padding:0 8px}
+.composerHint span{max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#888}
+.modelNotice{width:100%;min-height:62px;padding:11px 15px;border-radius:13px;display:flex;align-items:center;gap:11px;background:#292929;border:1px solid #414141}
+.modelNotice>div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
+.modelNotice b{font-size:11px;color:#e5e5e5}
+.modelNotice small{font-size:10px;color:#999}
+.modelNotice button{position:static;grid-column:auto;grid-row:auto;background:#3b3b3b;border:1px solid #505050;color:#ddd;border-radius:8px;padding:8px 11px;font-size:10px;cursor:pointer}
+.statusDot.offline{background:#c78d69}
+.emptyWorkspace{width:min(720px,calc(100% - 64px));margin:auto;padding:30px 0}
+.emptyWorkspace h2{font-size:23px;color:#eee}
+.emptyWorkspace p{font-size:13px;color:#999;margin-bottom:20px}
+.emptyWorkspace .primaryAction{background:#eee;color:#171717}
+.composerDock .send.stop{background:#e5484d;color:#fff}
+.app.showInspector main{padding-right:285px}
+.app.showInspector .center{padding-right:0}
+.app.showInspector .inspector{top:68px;bottom:0;width:285px;padding:18px 14px}
+.inspector .tabs button{cursor:pointer}
+@media(max-width:1180px){
+  .topTitle{display:none}
+  .workspaceTabs{gap:2px}
+  .workspaceTabs .topTab{padding:0 9px}
+  .headerActions .modelPill{display:none}
+}
+@media(max-width:900px){
+  .sidebar{width:220px;min-width:220px}
+  main>header.workspaceHeader{gap:8px;padding:0 10px!important}
+  .workspaceTabs .topTab{gap:5px;padding:0 7px;font-size:10px}
+  .composerDock,.chatTranscript{width:calc(100% - 32px)}
+  .app.showInspector main{padding-right:0}
+  .app.showInspector .inspector{width:260px;box-shadow:-15px 0 35px #0009}
+}
+@media(max-height:700px){
+  .composerDock{padding-top:7px;padding-bottom:6px}
+  .modelNotice{min-height:48px;padding:7px 12px}
+  .chatTranscript{padding-top:18px;padding-bottom:16px}
+  .welcome{padding:15px 0}
+}
