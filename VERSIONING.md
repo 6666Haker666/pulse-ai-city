@@ -11,11 +11,15 @@
 - Base commit: `fc59c2f7fc6869b370a7971cfb909d00c05ea77d`
 - This branch is preserved unchanged as the rollback point.
 
-## Current work: Beta 1.5
+## Preserved release: Beta 1.5
 - Working branch: `pulse-ai-desktop-beta-1.5-work`
-- Base: Beta 1.4
-- Change: make all interface text consistently readable in a soft light-gray tone, including controls that previously inherited dark text.
-- Build/test status: pending GitHub Actions.
+- Commit: `2e81113d6e6d32ebd2afea3be2fabba57d799c23`
+- Windows x64 build: successful; artifact `PULSE-AI-Beta-1.5-Windows-x64` created.
+
+## Current work: Beta 1.6
+- Working branch: `pulse-ai-desktop-beta-1.6-work`
+- Base: Beta 1.5
+- Changes: remove the four welcome suggestion cards and keep the message composer anchored at the bottom of the chat area, with the conversation above it.
 
 ## Rules
 - Preserve each beta in its own immutable archive branch and release artifact.
