@@ -146,7 +146,7 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
   width:auto!important;
   margin:14px 24px 0!important;
 }
-.chatWorkspace .composer textarea{max-height:180px}
+.chatWorkspace .composer textarea{height:52px!important;min-height:52px!important;max-height:52px!important;overflow-y:auto!important;resize:none!important}
 @media(max-width:1100px){
   .chatWorkspace{padding-top:18px!important}
   .chatWorkspace .chatTranscript{padding-left:18px!important;padding-right:18px!important}
