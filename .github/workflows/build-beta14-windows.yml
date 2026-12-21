@@ -6,7 +6,7 @@ on:
       - pulse-ai-desktop-beta-1.5-work
     paths:
       - "pulse-desktop/**"
-      - ".github/workflows/build-beta15-windows.yml"
+      - ".github/workflows/build-beta14-windows.yml"
   workflow_dispatch:
 
 permissions:
