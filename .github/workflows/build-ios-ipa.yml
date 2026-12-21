@@ -15,13 +15,13 @@ permissions:
 
 jobs:
   build-ios:
-    name: Build unsigned iOS package
+    name: Build and verify PULSE AI iOS package
     runs-on: macos-15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
         with:
-          ref: ${{ inputs.source_branch }}
+          ref: ${{ inputs.source_branch || github.ref_name }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -31,14 +31,94 @@ jobs:
       - name: Install dependencies
         run: npm install --no-audit --no-fund
 
-      - name: Prepare the existing PULSE AI interface
-        run: npm run build
+      - name: Restore original PULSE brain icon
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import base64
+          from pathlib import Path
+          source = Path("assets/pulse-brain-icon.jpg.b64").read_text().strip()
+          image = base64.b64decode(source, validate=True)
+          if not image.startswith(bytes.fromhex("ffd8ff")):
+              raise SystemExit("The PULSE icon asset is not a valid JPEG")
+          Path("assets/pulse-brain-icon.jpg").write_bytes(image)
+          print(f"Restored original PULSE icon: {len(image)} bytes")
+          PY
+
+      - name: Build and validate web app
+        shell: bash
+        run: |
+          npm run build
+          test -s www/index.html
+          test -s www/assets/pulse-brain-icon.jpg
+          python3 - <<'PY'
+          from pathlib import Path
+          import json, re
+          html = Path("www/index.html").read_text()
+          scripts = re.findall(r"<script>(.*?)</script>", html, re.S)
+          if not scripts:
+              raise SystemExit("No inline app script found")
+          Path("/tmp/pulse-inline.js").write_text("\n".join(scripts))
+          manifest = json.loads(Path("www/manifest.webmanifest").read_text())
+          if not any(icon.get("src") == "./assets/pulse-brain-icon.jpg" for icon in manifest.get("icons", [])):
+              raise SystemExit("Original PULSE icon is missing from web manifest")
+          if 'id="fatal-error"' not in html:
+              raise SystemExit("Startup error panel is missing")
+          PY
+          node --check /tmp/pulse-inline.js
+          node --check www/sw.js
 
       - name: Generate the iOS project
         run: npx cap add ios
 
       - name: Sync the web app into the iOS project
         run: npx cap sync ios
+
+      - name: Generate native iOS app icons from the original PULSE artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          ICON_DIR="ios/App/App/Assets.xcassets/AppIcon.appiconset"
+          mkdir -p "$ICON_DIR"
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          entries = []
+          specs = [
+            ("iphone","20x20","2x",40,"Icon-20@2x.png"),
+            ("iphone","20x20","3x",60,"Icon-20@3x.png"),
+            ("iphone","29x29","2x",58,"Icon-29@2x.png"),
+            ("iphone","29x29","3x",87,"Icon-29@3x.png"),
+            ("iphone","40x40","2x",80,"Icon-40@2x.png"),
+            ("iphone","40x40","3x",120,"Icon-40@3x.png"),
+            ("iphone","60x60","2x",120,"Icon-60@2x.png"),
+            ("iphone","60x60","3x",180,"Icon-60@3x.png"),
+            ("ipad","20x20","1x",20,"Icon-iPad-20.png"),
+            ("ipad","20x20","2x",40,"Icon-iPad-20@2x.png"),
+            ("ipad","29x29","1x",29,"Icon-iPad-29.png"),
+            ("ipad","29x29","2x",58,"Icon-iPad-29@2x.png"),
+            ("ipad","40x40","1x",40,"Icon-iPad-40.png"),
+            ("ipad","40x40","2x",80,"Icon-iPad-40@2x.png"),
+            ("ipad","76x76","1x",76,"Icon-iPad-76.png"),
+            ("ipad","76x76","2x",152,"Icon-iPad-76@2x.png"),
+            ("ipad","83.5x83.5","2x",167,"Icon-iPad-83.5@2x.png"),
+            ("ios-marketing","1024x1024","1x",1024,"Icon-1024.png"),
+          ]
+          for idiom, size, scale, pixels, filename in specs:
+              entries.append({"filename":filename,"idiom":idiom,"scale":scale,"size":size})
+          Path("ios/App/App/Assets.xcassets/AppIcon.appiconset/Contents.json").write_text(
+              json.dumps({"images":entries,"info":{"author":"xcode","version":1}},indent=2)+"\n"
+          )
+          Path("/tmp/pulse-icon-sizes.txt").write_text("\n".join(
+              f"{pixels} {filename}" for _,_,_,pixels,filename in specs
+          ))
+          PY
+          while read -r pixels filename; do
+            sips -s format png -z "$pixels" "$pixels" assets/pulse-brain-icon.jpg --out "$ICON_DIR/$filename" >/dev/null
+            test -s "$ICON_DIR/$filename"
+          done < /tmp/pulse-icon-sizes.txt
+          test -s "$ICON_DIR/Contents.json"
+          echo "Generated native iOS icon set from the user's original brain artwork."
 
       - name: Add iOS voice permission descriptions
         shell: bash
@@ -58,15 +138,28 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             build
 
+      - name: Verify native app and packaged icon
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP_PATH="$RUNNER_TEMP/pulse-ai-build/Build/Products/Release-iphoneos/App.app"
+          test -d "$APP_PATH"
+          test -s "$APP_PATH/Assets.car"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP_PATH/Info.plist"
+          /usr/libexec/PlistBuddy -c 'Print :CFBundleDisplayName' "$APP_PATH/Info.plist"
+          echo "Compiled app contains the native Asset Catalog."
+
       - name: Package unsigned IPA
         shell: bash
         run: |
+          set -euo pipefail
           APP_PATH="$RUNNER_TEMP/pulse-ai-build/Build/Products/Release-iphoneos/App.app"
-          test -d "$APP_PATH"
           mkdir -p "$RUNNER_TEMP/ipa/Payload"
           cp -R "$APP_PATH" "$RUNNER_TEMP/ipa/Payload/App.app"
           cd "$RUNNER_TEMP/ipa"
           /usr/bin/zip -qr "$GITHUB_WORKSPACE/PULSE-AI-unsigned.ipa" Payload
+          test -s "$GITHUB_WORKSPACE/PULSE-AI-unsigned.ipa"
+          unzip -t "$GITHUB_WORKSPACE/PULSE-AI-unsigned.ipa"
 
       - name: Upload IPA artifact
         uses: actions/upload-artifact@v4
