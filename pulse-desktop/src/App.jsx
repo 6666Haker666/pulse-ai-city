@@ -10,8 +10,10 @@ const[lang,setLang]=useState(()=>localStorage.getItem("pulse-language")||"ru");
 const[tasks,setTasks]=useState(()=>{try{return JSON.parse(localStorage.getItem("pulse-tasks")||"[]")}catch{return[]}});
 const[project,setProject]=useState(null),[prompt,setPrompt]=useState(""),[task,setTask]=useState(""),[tab,setTab]=useState("files"),[page,setPage]=useState("tasks"),[settings,setSettings]=useState(false),[selectedFile,setSelectedFile]=useState(""),[fileContent,setFileContent]=useState(""),[terminalCommand,setTerminalCommand]=useState(""),[terminalOutput,setTerminalOutput]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
 const[messages,setMessages]=useState([]),[chatBusy,setChatBusy]=useState(false);
-const[modelSettings,setModelSettings]=useState({baseUrl:"https://dashscope-intl.aliyuncs.com/compatible-mode/v1",model:"qwen3-32b",apiKey:"",configured:false});\nconst t=dict[lang]||dict.ru;
-const[openMenu,setOpenMenu]=useState("");\nfunction runMenuAction(action){setOpenMenu("");if(action==="open-project")openProject();else if(action==="save-file")saveFile();else if(["undo","redo","cut","copy","paste","selectAll"].includes(action))document.execCommand(action);else if(action==="about")setSettings(true);else window.pulseDesktop?.menuAction?.(action)}
+const[modelSettings,setModelSettings]=useState({baseUrl:"https://dashscope-intl.aliyuncs.com/compatible-mode/v1",model:"qwen3-32b",apiKey:"",configured:false});
+const t=dict[lang]||dict.ru;
+const[openMenu,setOpenMenu]=useState("");
+function runMenuAction(action){setOpenMenu("");if(action==="open-project")openProject();else if(action==="save-file")saveFile();else if(["undo","redo","cut","copy","paste","selectAll"].includes(action))document.execCommand(action);else if(action==="about")setSettings(true);else window.pulseDesktop?.menuAction?.(action)}
 useEffect(()=>{localStorage.setItem("pulse-language",lang);window.pulseDesktop?.setLanguage?.(lang)},[lang]);
 useEffect(()=>{window.pulseDesktop?.getModelConfig?.().then(x=>setModelSettings(v=>({...v,...x,apiKey:""}))).catch(()=>{})},[]);
 useEffect(()=>{localStorage.setItem("pulse-tasks",JSON.stringify(tasks.slice(0,40)))},[tasks]);
