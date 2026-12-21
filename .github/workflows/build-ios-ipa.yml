@@ -2,6 +2,11 @@ name: Build PULSE AI iOS IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      source_branch:
+        description: "Branch with the PULSE AI iOS wrapper"
+        required: true
+        default: "ios-app-wrapper"
 
 permissions:
   contents: read
@@ -13,6 +18,8 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_branch }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
