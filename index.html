@@ -6,7 +6,7 @@
 <meta name="description" content="PULSE AI — личный интеллектуальный помощник">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/pulse-brain-icon.jpg" type="image/jpeg"><link rel="apple-touch-icon" href="./assets/pulse-brain-icon.jpg"><meta name="apple-mobile-web-app-title" content="PULSE">
 <title>PULSE AI</title>
-<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script async id="telegram-web-app-script" src="https://telegram.org/js/telegram-web-app.js"></script>
 <script src="./capacitor-plugins.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090a12;--panel:#111321;--panel2:#171a2b;--line:#ffffff13;--muted:#9297ae;--text:#f4f5ff;--violet:#8b78ff;--cyan:#54d9e8;--safe:env(safe-area-inset-bottom,0px)}
@@ -353,6 +353,14 @@ function updateSelfImprovementState(){const enabled=localStorage.getItem("pulse_
 all("[data-setting]").forEach(el=>{const key="pulse_"+el.dataset.setting;const saved=localStorage.getItem(key);if(saved!==null)el.checked=saved==="true";else localStorage.setItem(key,String(el.checked));el.addEventListener("change",()=>{localStorage.setItem(key,String(el.checked));if(el.dataset.setting==="self_improvement")updateSelfImprovementState();toast("Настройка сохранена на этом устройстве")})});
 updateSelfImprovementState();
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
-if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
+function initializeTelegramWebApp(){
+ const app=window.Telegram?.WebApp;
+ if(!app)return;
+ try{app.ready();app.expand()}catch(_){}
+ updateNativeLoginPanel();
+}
+const telegramScript=document.getElementById("telegram-web-app-script");
+if(telegramScript)telegramScript.addEventListener("load",initializeTelegramWebApp,{once:true});
+if(window.Telegram?.WebApp)initializeTelegramWebApp();
 </script>
 </body></html>
