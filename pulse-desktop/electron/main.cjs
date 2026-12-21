@@ -17,7 +17,8 @@ async function isOllamaReady(){
  }catch{return false;}
 }
 async function startOllamaIfNeeded(){
- if(modelConfig.provider!=="ollama"||await isOllamaReady())return await isOllamaReady();
+ if(modelConfig.provider!=="ollama")return false;
+ if(await isOllamaReady())return true;
  if(ollamaStartAttempt)return await ollamaStartAttempt;
  ollamaStartAttempt=(async()=>{
   const candidates=[
