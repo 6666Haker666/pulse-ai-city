@@ -71,7 +71,7 @@ jobs:
               raise SystemExit("Original PULSE icon is missing from web manifest")
           if 'id="fatal-error"' not in html:
               raise SystemExit("Startup error panel is missing")
-          if re.search(r'\\$\\([^)]*\\)\\.forEach', scripts[0]):
+          if re.search(r'\$\([^)]*\)\.forEach', scripts[0]):
               raise SystemExit("A single-element querySelector result is incorrectly used as a collection")
           if 'all("[data-setting]").forEach' not in scripts[0]:
               raise SystemExit("Admin settings collection handler is missing")
