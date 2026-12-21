@@ -8,6 +8,39 @@ const configFile=()=>path.join(app.getPath("userData"),"model-config.json");
 async function loadModelConfig(){try{const saved=JSON.parse(await fs.readFile(configFile(),"utf8"));modelConfig={...modelConfig,...saved,apiKey:saved.encryptedKey&&safeStorage.isEncryptionAvailable()?safeStorage.decryptString(Buffer.from(saved.encryptedKey,"base64")):""};if(modelConfig.model==="hf.co/richardyoung/Qwen3-8B-Abliterated-GGUF:Q4_K_M")modelConfig.model="hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M";}catch{}}
 async function saveModelConfig(next){modelConfig={...modelConfig,...next};const encryptedKey=modelConfig.apiKey&&safeStorage.isEncryptionAvailable()?safeStorage.encryptString(modelConfig.apiKey).toString("base64"):"";await fs.mkdir(app.getPath("userData"),{recursive:true});await fs.writeFile(configFile(),JSON.stringify({provider:modelConfig.provider,baseUrl:modelConfig.baseUrl,model:modelConfig.model,encryptedKey}),"utf8");}
 const dev=!app.isPackaged;
+let ollamaProcess=null;
+let ollamaStartAttempt=null;
+async function isOllamaReady(){
+ try{
+  const response=await fetch(modelConfig.baseUrl+"/api/tags",{signal:AbortSignal.timeout(1200)});
+  return response.ok;
+ }catch{return false;}
+}
+async function startOllamaIfNeeded(){
+ if(modelConfig.provider!=="ollama"||await isOllamaReady())return await isOllamaReady();
+ if(ollamaStartAttempt)return await ollamaStartAttempt;
+ ollamaStartAttempt=(async()=>{
+  const candidates=[
+   process.env.LOCALAPPDATA&&path.join(process.env.LOCALAPPDATA,"Programs","Ollama","ollama.exe"),
+   path.join(app.getPath("home"),"AppData","Local","Programs","Ollama","ollama.exe")
+  ].filter(Boolean);
+  let executable="ollama";
+  for(const candidate of candidates){try{await fs.access(candidate);executable=candidate;break;}catch{}}
+  try{
+   const child=spawn(executable,["serve"],{windowsHide:true,stdio:"ignore"});
+   ollamaProcess=child;
+   child.once("error",()=>{if(ollamaProcess===child)ollamaProcess=null;});
+   child.once("close",()=>{if(ollamaProcess===child)ollamaProcess=null;});
+  }catch{return false;}
+  for(let i=0;i<24;i++){
+   if(await isOllamaReady())return true;
+   await new Promise(resolve=>setTimeout(resolve,500));
+   if(!ollamaProcess)break;
+  }
+  return await isOllamaReady();
+ })();
+ try{return await ollamaStartAttempt;}finally{ollamaStartAttempt=null;}
+}
 function safePath(relative){
  if(!projectRoot||typeof relative!=="string")throw new Error("Сначала выберите проект");
  const target=path.resolve(projectRoot,relative);
@@ -42,7 +75,8 @@ function create(){
  const w=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:680,backgroundColor:"#101114",title:"",titleBarStyle:"hidden",titleBarOverlay:{color:"#17181d",symbolColor:"#d6d6dc",height:30},webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  if(dev)w.loadURL("http://127.0.0.1:5173");else w.loadFile(path.join(__dirname,"../dist/index.html"));
 }
-app.whenReady().then(async()=>{await loadModelConfig();setNativeMenu("ru");create();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)create();});});
+app.whenReady().then(async()=>{await loadModelConfig();if(modelConfig.provider==="ollama")await startOllamaIfNeeded();setNativeMenu("ru");create();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)create();});});
+app.on("before-quit",()=>{if(ollamaProcess&&!ollamaProcess.killed){try{ollamaProcess.kill();}catch{}}});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
 ipcMain.handle("project:open",async()=>{
  const r=await dialog.showOpenDialog({properties:["openDirectory"]});
