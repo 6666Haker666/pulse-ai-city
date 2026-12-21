@@ -6,5 +6,5 @@ contextBridge.exposeInMainWorld("pulseDesktop",{
  runCommand:(command,args)=>ipcRenderer.invoke("terminal:run",command,args),
  getVersion:()=>ipcRenderer.invoke("app:version"),
  setLanguage:language=>ipcRenderer.invoke("app:set-language",language),
- openExternal:url=>ipcRenderer.invoke("external:open",url)
+ openExternal:url=>ipcRenderer.invoke("external:open",url),\n getModelConfig:()=>ipcRenderer.invoke("model:get-config"),\n setModelConfig:config=>ipcRenderer.invoke("model:set-config",config),\n sendChat:messages=>ipcRenderer.invoke("model:chat",messages)
 });
