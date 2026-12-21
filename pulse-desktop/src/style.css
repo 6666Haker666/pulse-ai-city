@@ -38,3 +38,6 @@ button.nav:hover,.task:hover{background:#24232b}
 body{color:#d6d6dc}
 button,input,textarea,select,option{color:#d6d6dc !important}
 button.primaryAction,button.saveSettings,button.saveFile,button.send,button.terminalRun{color:#eeeaf5 !important}
+
+/* Apply the same soft light-gray tone to every text-bearing UI element. */
+.app :where(h1,h2,h3,h4,p,span,b,strong,small,label,button,input,textarea,select,a,code,kbd,pre){color:#d6d6dc !important}
