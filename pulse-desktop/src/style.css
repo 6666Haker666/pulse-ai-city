@@ -147,6 +147,21 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
   margin:14px 24px 0!important;
 }
 .chatWorkspace .composer textarea{height:52px!important;min-height:52px!important;max-height:52px!important;overflow-y:auto!important;resize:none!important}
+/* Beta 1.8 fix — lock the recent-task composer input against intrinsic/flex growth. */
+.chatWorkspace .composer textarea,
+.taskview.chatWorkspace .composer textarea{
+  display:block!important;
+  box-sizing:border-box!important;
+  flex:0 0 52px!important;
+  width:100%!important;
+  height:52px!important;
+  min-height:52px!important;
+  max-height:52px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  resize:none!important;
+}
+.taskview.chatWorkspace .composer{flex:0 0 auto!important;min-height:0!important;}
 @media(max-width:1100px){
   .chatWorkspace{padding-top:18px!important}
   .chatWorkspace .chatTranscript{padding-left:18px!important;padding-right:18px!important}
