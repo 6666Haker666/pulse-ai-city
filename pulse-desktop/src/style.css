@@ -184,3 +184,5 @@ main>header>div{display:none}
 footer{display:none}
 @media(max-height:700px){.welcome{padding-bottom:160px}.composerDock{width:min(700px,calc(100% - 40px))}.modelNotice{min-height:70px;padding:12px 17px}}
 @media(max-width:850px){.sidebar{width:230px;min-width:230px}.composerDock{width:calc(100% - 36px)}.modelNotice{min-height:70px}}
+
+.app.showInspector .inspector{display:block!important;position:absolute;z-index:8;right:0;top:48px;bottom:0;width:285px;box-shadow:-18px 0 45px #0007}.app.showInspector main{padding-right:285px}.app.showInspector .center{padding-right:20px}
