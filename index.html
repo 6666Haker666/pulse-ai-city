@@ -9,7 +9,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
 :root{color-scheme:dark;--bg:#090a12;--panel:#111321;--panel2:#171a2b;--line:#ffffff13;--muted:#9297ae;--text:#f4f5ff;--violet:#8b78ff;--cyan:#54d9e8;--safe:env(safe-area-inset-bottom,0px)}
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 60% -20%,#29204d 0,transparent 45%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}#app{min-height:100dvh;display:flex;overflow:hidden}.sidebar{width:278px;flex-shrink:0;background:#0d0f19eF;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:14px;transition:transform .28s;z-index:5}.brand{display:flex;align-items:center;gap:10px;padding:8px 7px 18px}.logo{width:37px;height:37px;border-radius:13px;background:linear-gradient(140deg,#9b75ff,#4bcde4);display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 0 28px #8b78ff55;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}.brand b{letter-spacing:2px;font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;margin-top:3px}.newchat,.navbtn,.history button{border:1px solid var(--line);background:#ffffff08;border-radius:13px;padding:12px;text-align:left;width:100%;display:flex;align-items:center;gap:10px}.newchat{background:linear-gradient(100deg,#8b78ff25,#54d9e815);border-color:#9c8bff35}.section{font-size:10px;color:#777e99;letter-spacing:1.5px;padding:12px 9px 3px}.navbtn{border-color:transparent;background:transparent;color:#c5c8d8}.navbtn.active,.navbtn:hover,.history button:hover{background:#ffffff0b;border-color:var(--line)}.history{display:grid;gap:5px}.history button{border:0;background:transparent;color:#aeb3c9;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding-top:13px}.profile{display:flex;align-items:center;gap:10px;padding:10px}.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#a17cff,#36c9d8);display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted);margin-top:3px}.main{min-width:0;flex:1;display:flex;flex-direction:column;height:100dvh}.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#090a1280;backdrop-filter:blur(20px)}.topleft{display:flex;align-items:center;gap:13px}.iconbtn{width:39px;height:39px;border:1px solid var(--line);background:#ffffff08;border-radius:12px;font-size:18px}.modelname{font-weight:650}.status{font-size:11px;color:#e8c77c;margin-top:3px}.topright{display:flex;gap:8px}.content{flex:1;overflow:auto;padding:28px 18px 18px;display:flex;flex-direction:column;align-items:center}.welcome{width:min(760px,100%);margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0}.orb{width:76px;height:76px;border-radius:26px;background:#0b0c18;box-shadow:0 0 70px #8b78ff55, inset 0 0 22px #ffffff50;display:grid;place-items:center;font-size:31px;margin-bottom:25px;animation:float 5s ease-in-out infinite;overflow:hidden}.orb img{width:100%;height:100%;object-fit:cover}@keyframes float{50%{transform:translateY(-7px);box-shadow:0 0 90px #8b78ff70,inset 0 0 22px #ffffff50}}h1{font-size:clamp(28px,5vw,43px);margin:0 0 10px;letter-spacing:-1.3px}.gradient{background:linear-gradient(90deg,#d9ceff,#8e82ff,#62dbe8);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);line-height:1.6;max-width:510px;margin:0 0 25px}.notice{width:min(620px,100%);border:1px solid #e8c77c35;background:#e8c77c0d;color:#d9c99e;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.5;text-align:left}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(620px,100%);margin-top:18px}.suggest{border:1px solid var(--line);background:#ffffff07;border-radius:15px;padding:14px;text-align:left;color:#cfd1e1;font-size:13px}.suggest span{display:block;color:#858ba7;font-size:11px;margin-top:5px}.messages{width:min(760px,100%);display:flex;flex-direction:column;gap:18px;margin:0 auto 20px}.msg{display:flex;gap:11px;align-items:flex-start;line-height:1.6;white-space:pre-wrap}.msg .bubble{max-width:calc(100% - 45px);padding:12px 15px;border-radius:17px;background:#ffffff0a;border:1px solid var(--line)}.msg.user{justify-content:flex-end}.msg.user .bubble{background:#8270ee20;border-color:#9c8bff35}.miniavatar{width:29px;height:29px;border-radius:10px;background:linear-gradient(140deg,#9b75ff,#4bcde4);display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:800}.composerwrap{padding:10px 18px calc(13px + var(--safe));background:linear-gradient(transparent,#090a12 22%)}.composer{width:min(760px,100%);margin:auto;border:1px solid #ffffff20;background:#151727ed;border-radius:22px;padding:10px;box-shadow:0 15px 50px #0007,0 0 25px #8b78ff10}.composer textarea{width:100%;resize:none;max-height:140px;min-height:43px;background:transparent;border:0;outline:0;color:var(--text);padding:9px 10px}.compbottom{display:flex;justify-content:space-between;align-items:center;padding:3px 4px 1px}.hint{font-size:10px;color:#737991}.actions{display:flex;gap:7px}.round{width:37px;height:37px;border-radius:13px;border:1px solid var(--line);background:#ffffff0a}.send{background:linear-gradient(135deg,#9b7bff,#5a72d9);border:0}.send:disabled{opacity:.35}.admin{width:min(820px,100%);display:none;margin:0 auto}.admin h2{font-size:26px;margin:8px 0}.admin p{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0}.setting{border:1px solid var(--line);background:#ffffff08;border-radius:16px;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:12px}.setting b{font-size:13px}.setting small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.4}.toggle{appearance:none;width:43px;height:25px;border-radius:20px;background:#42465a;position:relative;flex-shrink:0;transition:.2s}.toggle:after{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.toggle:checked{background:#8b78ff}.toggle:checked:after{transform:translateX(18px)}.panel{border:1px solid var(--line);background:#ffffff06;border-radius:16px;padding:16px;margin:12px 0}.panel label{font-size:12px;color:#b8bdd1}.panel input{width:100%;margin-top:10px;background:#090b15;border:1px solid var(--line);border-radius:10px;padding:11px;color:white}#memoryText{width:100%;min-height:180px;margin-top:12px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#090b15;color:var(--text);resize:vertical;line-height:1.5}#saveMemory{margin-top:10px;border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(135deg,#9b7bff,#5a72d9);color:white}.pill{display:inline-block;border:1px solid #e8c77c40;color:#e6c982;border-radius:20px;padding:5px 9px;font-size:10px}.hidden{display:none!important}.overlay{display:none}.toast{position:fixed;bottom:calc(95px + var(--safe));left:50%;transform:translateX(-50%);background:#25283a;border:1px solid var(--line);padding:11px 15px;border-radius:13px;font-size:12px;z-index:20;max-width:90%;text-align:center}.footnote{text-align:center;color:#656b83;font-size:10px;margin-top:10px}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 60% -20%,#29204d 0,transparent 45%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}#app{min-height:100dvh;display:flex;overflow:hidden}.sidebar{width:278px;flex-shrink:0;background:#0d0f19eF;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:14px;transition:transform .28s;z-index:5}.brand{display:flex;align-items:center;gap:10px;padding:8px 7px 18px}.logo{width:37px;height:37px;border-radius:13px;background:linear-gradient(140deg,#9b75ff,#4bcde4);display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 0 28px #8b78ff55;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}.brand b{letter-spacing:2px;font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;margin-top:3px}.newchat,.navbtn,.history button{border:1px solid var(--line);background:#ffffff08;border-radius:13px;padding:12px;text-align:left;width:100%;display:flex;align-items:center;gap:10px}.newchat{background:linear-gradient(100deg,#8b78ff25,#54d9e815);border-color:#9c8bff35}.section{font-size:10px;color:#777e99;letter-spacing:1.5px;padding:12px 9px 3px}.navbtn{border-color:transparent;background:transparent;color:#c5c8d8}.navbtn.active,.navbtn:hover,.history button:hover{background:#ffffff0b;border-color:var(--line)}.history{display:grid;gap:5px}.history button{border:0;background:transparent;color:#aeb3c9;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding-top:13px}.profile{display:flex;align-items:center;gap:10px;padding:10px}.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#a17cff,#36c9d8);display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted);margin-top:3px}.main{min-width:0;flex:1;display:flex;flex-direction:column;height:100dvh}.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#090a1280;backdrop-filter:blur(20px)}.topleft{display:flex;align-items:center;gap:13px}.iconbtn{width:39px;height:39px;border:1px solid var(--line);background:#ffffff08;border-radius:12px;font-size:18px}.modelname{font-weight:650}.status{font-size:11px;color:#e8c77c;margin-top:3px}.topright{display:flex;gap:8px}.content{flex:1;overflow:auto;padding:28px 18px 18px;display:flex;flex-direction:column;align-items:center}.welcome{width:min(760px,100%);margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0}.orb{width:76px;height:76px;border-radius:26px;background:#0b0c18;box-shadow:0 0 70px #8b78ff55, inset 0 0 22px #ffffff50;display:grid;place-items:center;font-size:31px;margin-bottom:25px;animation:float 5s ease-in-out infinite;overflow:hidden}.orb img{width:100%;height:100%;object-fit:cover}@keyframes float{50%{transform:translateY(-7px);box-shadow:0 0 90px #8b78ff70,inset 0 0 22px #ffffff50}}h1{font-size:clamp(28px,5vw,43px);margin:0 0 10px;letter-spacing:-1.3px}.gradient{background:linear-gradient(90deg,#d9ceff,#8e82ff,#62dbe8);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);line-height:1.6;max-width:510px;margin:0 0 25px}.notice{width:min(620px,100%);border:1px solid #e8c77c35;background:#e8c77c0d;color:#d9c99e;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.5;text-align:left}.authbox{width:min(620px,100%);margin-top:14px;padding:17px;border-radius:16px;border:1px solid #9b7bff44;background:linear-gradient(140deg,#8b78ff12,#54d9e80a);text-align:left}.authbox h3{font-size:15px;margin:0 0 7px}.authbox p{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 12px}.authbutton{border:1px solid #a798ff55;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#9b7bff,#5a72d9);color:white;font-weight:650}.authcode{width:100%;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#090b15;color:white;letter-spacing:7px;text-align:center;font-size:21px}.authstatus{font-size:11px;line-height:1.5;color:#b9c3d8;margin-top:8px;white-space:pre-wrap}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(620px,100%);margin-top:18px}.suggest{border:1px solid var(--line);background:#ffffff07;border-radius:15px;padding:14px;text-align:left;color:#cfd1e1;font-size:13px}.suggest span{display:block;color:#858ba7;font-size:11px;margin-top:5px}.messages{width:min(760px,100%);display:flex;flex-direction:column;gap:18px;margin:0 auto 20px}.msg{display:flex;gap:11px;align-items:flex-start;line-height:1.6;white-space:pre-wrap}.msg .bubble{max-width:calc(100% - 45px);padding:12px 15px;border-radius:17px;background:#ffffff0a;border:1px solid var(--line)}.msg.user{justify-content:flex-end}.msg.user .bubble{background:#8270ee20;border-color:#9c8bff35}.miniavatar{width:29px;height:29px;border-radius:10px;background:linear-gradient(140deg,#9b75ff,#4bcde4);display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:800}.composerwrap{padding:10px 18px calc(13px + var(--safe));background:linear-gradient(transparent,#090a12 22%)}.composer{width:min(760px,100%);margin:auto;border:1px solid #ffffff20;background:#151727ed;border-radius:22px;padding:10px;box-shadow:0 15px 50px #0007,0 0 25px #8b78ff10}.composer textarea{width:100%;resize:none;max-height:140px;min-height:43px;background:transparent;border:0;outline:0;color:var(--text);padding:9px 10px}.compbottom{display:flex;justify-content:space-between;align-items:center;padding:3px 4px 1px}.hint{font-size:10px;color:#737991}.actions{display:flex;gap:7px}.round{width:37px;height:37px;border-radius:13px;border:1px solid var(--line);background:#ffffff0a}.send{background:linear-gradient(135deg,#9b7bff,#5a72d9);border:0}.send:disabled{opacity:.35}.admin{width:min(820px,100%);display:none;margin:0 auto}.admin h2{font-size:26px;margin:8px 0}.admin p{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0}.setting{border:1px solid var(--line);background:#ffffff08;border-radius:16px;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:12px}.setting b{font-size:13px}.setting small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.4}.toggle{appearance:none;width:43px;height:25px;border-radius:20px;background:#42465a;position:relative;flex-shrink:0;transition:.2s}.toggle:after{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.toggle:checked{background:#8b78ff}.toggle:checked:after{transform:translateX(18px)}.panel{border:1px solid var(--line);background:#ffffff06;border-radius:16px;padding:16px;margin:12px 0}.panel label{font-size:12px;color:#b8bdd1}.panel input{width:100%;margin-top:10px;background:#090b15;border:1px solid var(--line);border-radius:10px;padding:11px;color:white}#memoryText{width:100%;min-height:180px;margin-top:12px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#090b15;color:var(--text);resize:vertical;line-height:1.5}#saveMemory{margin-top:10px;border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(135deg,#9b7bff,#5a72d9);color:white}.pill{display:inline-block;border:1px solid #e8c77c40;color:#e6c982;border-radius:20px;padding:5px 9px;font-size:10px}.hidden{display:none!important}.overlay{display:none}.toast{position:fixed;bottom:calc(95px + var(--safe));left:50%;transform:translateX(-50%);background:#25283a;border:1px solid var(--line);padding:11px 15px;border-radius:13px;font-size:12px;z-index:20;max-width:90%;text-align:center}.footnote{text-align:center;color:#656b83;font-size:10px;margin-top:10px}
 @media(max-width:720px){.sidebar{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);transform:translateX(-105%);box-shadow:20px 0 70px #0008}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:4}.top{padding:0 13px}.content{padding:18px 14px}.cards{grid-template-columns:1fr}.suggestions{grid-template-columns:1fr}.composerwrap{padding-left:12px;padding-right:12px}.hint{display:none}.welcome{margin:auto 0}.sub{font-size:13px}}
 </style>
 </head>
@@ -32,7 +32,17 @@
 <main class="main">
  <header class="top"><div class="topleft"><button class="iconbtn" id="menu">☰</button><div><div class="modelname" id="viewTitle">PULSE</div><div class="status" id="viewStatus">Локальное ядро не запущено</div></div></div><div class="topright"><button class="iconbtn" id="voiceTop" title="Голосовой режим">◖</button></div></header>
  <section class="content" id="content">
-  <div class="welcome" id="welcome"><div class="orb"><img src="./assets/pulse-brain-icon.jpg" alt="Неоновый мозг PULSE AI"></div><h1>Привет. Я <span class="gradient">PULSE</span></h1><p class="sub">Твой личный интеллектуальный помощник. Здесь будет единое пространство для общения, голоса, проектов и автономных задач.</p><div class="notice"><b>PULSE AI подключается к облачному ядру. Вход доступен только владельцу через Telegram Mini App.</div><div class="suggestions"><button class="suggest" data-prompt="Помоги спланировать мой проект">Спланировать проект<span>Планирование и задачи</span></button><button class="suggest" data-prompt="Объясни, как работает искусственный интеллект">Изучить тему<span>Объяснения и исследования</span></button><button class="suggest" data-prompt="Помоги написать код для сайта">Написать код<span>Разработка и отладка</span></button><button class="suggest" data-prompt="Какие возможности будут у PULSE?">Возможности PULSE<span>Память, инструменты и голос</span></button></div></div>
+  <div class="welcome" id="welcome"><div class="orb"><img src="./assets/pulse-brain-icon.jpg" alt="Неоновый мозг PULSE AI"></div><h1>Привет. Я <span class="gradient">PULSE</span></h1><p class="sub">Твой личный интеллектуальный помощник. Здесь будет единое пространство для общения, голоса, проектов и автономных задач.</p><div class="notice"><b>PULSE AI подключается к облачному ядру. Доступ защищён входом владельца через Telegram.</b></div>
+  <div class="authbox" id="nativeLogin">
+   <h3>Вход владельца PULSE</h3>
+   <p>Нажми кнопку. Бот отправит одноразовый код в твой личный Telegram-чат. Введи этот код здесь, чтобы включить облачный ИИ в приложении iPhone.</p>
+   <button class="authbutton" id="nativeRequestCode" type="button">Отправить код в Telegram</button>
+   <div id="nativeVerifyWrap" class="hidden">
+    <input class="authcode" id="nativeCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
+    <button class="authbutton" id="nativeVerifyCode" type="button">Подтвердить код</button>
+   </div>
+   <div class="authstatus" id="nativeLoginStatus"></div>
+  </div><div class="suggestions"><button class="suggest" data-prompt="Помоги спланировать мой проект">Спланировать проект<span>Планирование и задачи</span></button><button class="suggest" data-prompt="Объясни, как работает искусственный интеллект">Изучить тему<span>Объяснения и исследования</span></button><button class="suggest" data-prompt="Помоги написать код для сайта">Написать код<span>Разработка и отладка</span></button><button class="suggest" data-prompt="Какие возможности будут у PULSE?">Возможности PULSE<span>Память, инструменты и голос</span></button></div></div>
   <div class="messages hidden" id="messages"></div>
   <div class="admin" id="admin"><span class="pill">OWNER CONTROL</span><h2>Панель управления</h2><p>Настройки интерфейса сохраняются на этом устройстве. Серверные переключатели начнут действовать после подключения облачного ядра.</p><div class="cards">
    <div class="setting"><div><b>Голосовой режим</b><small>Распознавание и озвучивание в браузере</small></div><input class="toggle" type="checkbox" data-setting="voice" checked></div>
@@ -99,14 +109,17 @@ async function submit(){
   send.textContent="…";
   try{
     const telegramInitData=window.Telegram?.WebApp?.initData||"";
-    if(telegramInitData){
+    const nativeToken=getNativeAccessToken();
+    if(telegramInitData||nativeToken){
+      const headers={
+        "apikey":SUPABASE_PUBLIC_KEY,
+        "Content-Type":"application/json"
+      };
+      if(telegramInitData)headers["x-telegram-init-data"]=telegramInitData;
+      else headers["x-pulse-native-token"]=nativeToken;
       const response=await fetch(PULSE_API,{
         method:"POST",
-        headers:{
-          "apikey":SUPABASE_PUBLIC_KEY,
-          "Content-Type":"application/json",
-          "x-telegram-init-data":telegramInitData
-        },
+        headers,
         body:JSON.stringify({
           action:"chat",
           messages:conversation.slice(-20),
@@ -115,10 +128,15 @@ async function submit(){
       });
       const data=await response.json().catch(()=>({}));
       if(!response.ok||!data.ok||typeof data.message!=="string"){
+        if(response.status===401&&nativeToken){
+          localStorage.removeItem("pulse_native_access_token");
+          updateNativeLoginPanel();
+          throw new Error("Сеанс истёк. Получи новый код через Telegram.");
+        }
         throw new Error(data.message||data.error||("HTTP "+response.status));
       }
       addMessage("assistant",data.message);
-      $("#viewStatus").textContent="Облачное ядро PULSE работает";
+      $("#viewStatus").textContent="Облачное ядро PULSE работает · "+(data.provider||"AI");
     }else if(pulseLocalEngine){
       const messages=[
         {role:"system",content:"Ты — PULSE. Отвечай на русском языке. Будь полезным, точным и не выдумывай."},
@@ -129,7 +147,8 @@ async function submit(){
       addMessage("assistant",answer);
       $("#viewStatus").textContent="Локальное ядро работает · WebGPU";
     }else{
-      throw new Error("Для облачного ИИ открой PULSE через Telegram Mini App. В отдельном приложении запусти WebGPU-ядро в меню, если устройство его поддерживает.");
+      updateNativeLoginPanel();
+      throw new Error("Сначала выполни вход: получи код в Telegram и введи его в блоке «Вход владельца PULSE».");
     }
   }catch(e){
     addMessage("assistant","Не удалось получить ответ: "+(e?.message||"неизвестная ошибка"));
@@ -141,6 +160,85 @@ async function submit(){
 }
 $("#memoryText").value=localStorage.getItem("pulse_owner_memory")||"";$("#saveMemory").onclick=()=>{localStorage.setItem("pulse_owner_memory",$("#memoryText").value.slice(0,6000));toast("Память сохранена на этом устройстве")};
 renderSaved();
+
+let nativeAuthNonce="";
+let nativeAuthExpiry=0;
+function getNativeAccessToken(){
+  try{return localStorage.getItem("pulse_native_access_token")||""}catch(_){return ""}
+}
+function updateNativeLoginPanel(){
+  const panel=$("#nativeLogin");
+  if(!panel)return;
+  const hasTelegram=Boolean(window.Telegram?.WebApp?.initData);
+  const hasNative=Boolean(getNativeAccessToken());
+  panel.classList.toggle("hidden",hasTelegram||hasNative);
+  if(hasTelegram) $("#viewStatus").textContent="Вход подтверждён через Telegram";
+  else if(hasNative) $("#viewStatus").textContent="Вход владельца сохранён на этом устройстве";
+}
+async function requestNativeCode(){
+  const button=$("#nativeRequestCode");
+  const status=$("#nativeLoginStatus");
+  button.disabled=true;
+  button.textContent="Отправляю…";
+  status.textContent="Связываюсь с ботом PULSE.";
+  try{
+    const response=await fetch(PULSE_API,{
+      method:"POST",
+      headers:{"apikey":SUPABASE_PUBLIC_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({action:"native_auth_request"})
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok||!data.nonce||!data.expires)throw new Error(data.message||data.error||("HTTP "+response.status));
+    nativeAuthNonce=data.nonce;
+    nativeAuthExpiry=data.expires;
+    $("#nativeVerifyWrap").classList.remove("hidden");
+    $("#nativeCode").focus();
+    status.textContent="Код отправлен в Telegram. Он действует 3 минуты.";
+  }catch(e){
+    status.textContent=e?.message||"Не удалось отправить код.";
+  }finally{
+    button.disabled=false;
+    button.textContent="Отправить код в Telegram";
+  }
+}
+async function verifyNativeCode(){
+  const button=$("#nativeVerifyCode");
+  const status=$("#nativeLoginStatus");
+  const code=$("#nativeCode").value.trim();
+  if(!nativeAuthNonce||!nativeAuthExpiry){status.textContent="Сначала запроси новый код.";return}
+  if(!/^\\d{6}$/.test(code)){status.textContent="Введи 6 цифр из Telegram.";return}
+  button.disabled=true;
+  button.textContent="Проверяю…";
+  try{
+    const response=await fetch(PULSE_API,{
+      method:"POST",
+      headers:{"apikey":SUPABASE_PUBLIC_KEY,"Content-Type":"application/json"},
+      body:JSON.stringify({
+        action:"native_auth_verify",
+        nonce:nativeAuthNonce,
+        expires:nativeAuthExpiry,
+        code
+      })
+    });
+    const data=await response.json().catch(()=>({}));
+    if(!response.ok||!data.ok||typeof data.accessToken!=="string")throw new Error(data.message||data.error||("HTTP "+response.status));
+    localStorage.setItem("pulse_native_access_token",data.accessToken);
+    nativeAuthNonce="";
+    nativeAuthExpiry=0;
+    status.textContent="Вход подтверждён. PULSE готов к работе.";
+    updateNativeLoginPanel();
+    toast("Вход в PULSE выполнен");
+  }catch(e){
+    status.textContent=e?.message||"Не удалось подтвердить код.";
+  }finally{
+    button.disabled=false;
+    button.textContent="Подтвердить код";
+  }
+}
+$("#nativeRequestCode").onclick=requestNativeCode;
+$("#nativeVerifyCode").onclick=verifyNativeCode;
+$("#nativeCode").addEventListener("keydown",e=>{if(e.key==="Enter")verifyNativeCode()});
+updateNativeLoginPanel();
 checkApi();
 send.onclick=submit;prompt.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();submit()}});
 $("#mic").onclick=()=>{const S=window.SpeechRecognition||window.webkitSpeechRecognition;if(!S){toast("Голосовой ввод не поддерживается этим браузером. Открой PULSE в Safari.");return}if(!localStorage.getItem("pulse_voice")){toast("Включи голосовой режим в админ-панели");return}const r=new S();r.lang="ru-RU";r.interimResults=false;r.onresult=e=>{prompt.value=e.results[0][0].transcript;send.disabled=false};r.onerror=()=>toast("Не удалось распознать речь");r.start();toast("Слушаю...")};
