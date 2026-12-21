@@ -1,50 +1,63 @@
 # PULSE AI
 
-Personal AI assistant for its owner. Current deployment uses a static PWA frontend, a Supabase Edge Function as the private API gateway, and a model provider configured only on the server.
+PULSE AI is a private assistant interface for its owner. The iOS app is a Capacitor wrapper around the mobile web interface, with a Supabase Edge Function acting as the server-side authentication and AI gateway.
 
-## Current components
+## Current iOS build
 
-- `index.html`: mobile-first chat UI, local chat history, local owner memory, browser speech input/output.
-- `manifest.webmanifest`, `icon.svg`, `sw.js`: installable PWA shell and offline UI cache.
-- `.github/workflows/deploy-pages.yml`: automatic GitHub Pages deployment on pushes to `main`.
-- Supabase Edge Function `pulse-ai`: validates Telegram Mini App init data, restricts access to the owner, and proxies chat requests to a configured model provider.
+GitHub Actions workflow: `.github/workflows/build-ios-ipa.yml`
 
-## Собственная модель PULSE (экспериментальная основа)
+The workflow:
+- validates the web app JavaScript before packaging;
+- restores the original PULSE neon-brain artwork;
+- creates the native iOS AppIcon asset catalog at all required iPhone/iPad/App Store sizes;
+- syncs the web interface into the Capacitor iOS project;
+- builds an unsigned Release app with Xcode;
+- checks the built app bundle and icon asset catalog;
+- packages and uploads `PULSE-AI-unsigned.ipa`.
 
-В `training/` добавлен отдельный конвейер для обучения небольшой языковой модели с нуля: собственный токенизатор и случайно инициализируемые веса GPT-style модели. Он не загружает веса Gemini, Llama или другой готовой модели. Минимальный `seed.jsonl` проверяет только работоспособность конвейера и не создаёт полноценный интеллект. Для реального обучения нужны большой лицензированный корпус, GPU-время, длительное обучение и оценка качества. Память приложения и база знаний не меняют веса модели автоматически.
+The IPA is unsigned. It must be signed with a valid Apple development/distribution certificate before installation on a physical iPhone. A successful CI build is not the same as a real-device installation test.
 
-**Важно:** текущая Edge Function `pulse-ai` пока остаётся прежним шлюзом к внешнему провайдеру, если он настроен. Новый scratch-training pipeline ещё не подключён к чату и сам по себе не создаёт готовую нейросеть.
+## Owner sign-in
 
-## Model provider secrets
+The backend supports two owner-only sign-in methods:
 
-Add exactly one provider key in Supabase Dashboard → Edge Functions → Secrets. Never put provider keys in this repository or frontend.
+1. Telegram Mini App: validates Telegram's signed `initData`.
+2. Standalone iOS app: requests a short-lived six-digit code from the PULSE Telegram bot, verifies that code on the server, then receives a seven-day signed access token.
 
-Supported environment variables:
-- `GEMINI_API_KEY` (preferred first choice; Gemini API)
-- `GROQ_API_KEY`
-- `OPENROUTER_API_KEY`
+The owner Telegram ID is pinned server-side. The client cannot choose an arbitrary Telegram account. The bot sends the sign-in code only to the owner's Telegram chat.
 
-The function selects the first configured provider in that order. Without a provider key, the API reports `MODEL_NOT_CONFIGURED` and does not fabricate AI responses.
+Before using native sign-in, the owner must have opened the PULSE bot chat and pressed Start at least once. The server secret `PULSE_BOT_TOKEN` must be configured in Supabase Edge Function secrets. Bot tokens and AI provider keys must never be placed in this repository or in the mobile app.
 
-## Telegram Mini App
+## AI provider configuration
 
-The frontend loads the official Telegram Web Apps SDK and sends `Telegram.WebApp.initData` to the server. The server validates Telegram's HMAC signature and checks the owner ID. A bot menu button / Mini App URL still has to be configured in BotFather to launch this site inside Telegram.
+The server keeps model keys private and selects a configured provider in this order:
 
-Set the bot's Web App URL to:
+1. `PULSE_CORE_URL` + `PULSE_CORE_TOKEN` — private PULSE inference runtime.
+2. `GEMINI_API_KEY` — Gemini API.
+3. `GROQ_API_KEY` — Groq chat completions.
+4. `OPENROUTER_API_KEY` — OpenRouter chat completions (defaults to the free-model router).
 
-`https://6666haker666.github.io/pulse-ai-city/`
+Optional model overrides:
+- `PULSE_GEMINI_MODEL` (defaults to `gemini-3.8-flash`)
+- `PULSE_GROQ_MODEL` (defaults to `openai/gpt-oss-120b`)
+- `PULSE_OPENROUTER_MODEL` (defaults to `openrouter/free`)
 
-Do not paste the bot token into GitHub files or chat messages. The deployed function reads the existing `PULSE_BOT_TOKEN` secret from Supabase.
+Configure keys only in Supabase Dashboard → Edge Functions → Secrets. If no provider is configured, login can work but chat returns a visible `MODEL_NOT_CONFIGURED` error instead of inventing an AI response. Free-model providers can impose usage limits and availability restrictions.
 
-## Memory and privacy
+## Current interface
 
-- Current conversation history and owner notes are stored in the browser's local storage on the device.
-- The owner notes are sent to the model API as context with each chat request.
-- Cloud conversation storage is not enabled yet because database administration currently returns a PostgreSQL authentication error. No database tables were changed.
-- The frontend is public static content; access control is enforced by the Edge Function, not by hiding the page.
+- `index.html`: chat UI, local chat history, local owner memory, Telegram Mini App support, standalone owner sign-in.
+- `manifest.webmanifest`, `assets/pulse-brain-icon.jpg.b64`, `sw.js`: PWA shell, original brain artwork, and cache.
+- `local-core.html`, `knowledge.js`: experimental local WebGPU model loader, knowledge search, owner memory, and approved-example export.
+- `training/`: an experimental from-scratch training pipeline.
+- Supabase Edge Function `pulse-ai`: owner authentication, native Telegram-code login, and model inference gateway.
+- Supabase Edge Function `pulse-api`: the existing PULSE AI CITY Telegram player authentication endpoint; kept separate from assistant chat.
 
-## Important limitations
+## Honest limits
 
-- This is not a model trained from scratch. It uses a configured external inference provider through a private server-side proxy.
-- Web search, file analysis, autonomous computer use, and true realtime voice are not implemented yet.
-- Free model-provider quotas can change and are not unlimited.
+- The from-scratch training folder is a research pipeline, not a finished trained assistant. The included seed corpus is only a smoke test; it does not produce a capable model. Real pretraining needs a large licensed corpus, significant GPU compute, and quality/safety evaluation.
+- The PULSE chat can use a configured remote model provider or a separately deployed private PULSE Core. It does not automatically train model weights from user conversations.
+- Web search, file reading/writing, external app connectors, and autonomous task execution still require separate tools and permissioned integrations.
+- iOS apps run inside Apple's application sandbox. PULSE cannot gain unrestricted control of iPhone settings or other apps. Supported actions must use approved iOS APIs, user permissions, App Intents, or Shortcuts.
+- Browser speech recognition support differs between Safari and WKWebView. Microphone and speech usage descriptions are included in the iOS build, but native voice capture still needs a device test and, if required, a native speech-recognition plugin.
+- No claim is made that the IPA has been installed or tested on a physical iPhone until that test is actually performed.
