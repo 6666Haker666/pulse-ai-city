@@ -70,11 +70,9 @@ ipcMain.handle("terminal:run",async(_,command,args)=>{
   const child=spawn(command,args,{cwd:projectRoot,shell:false,windowsHide:true});
   let stdout="",stderr="",finished=false;
   const cap=s=>s.length>60000?s.slice(-60000):s;
-  const timer=setTimeout(()=>{child.kill();if(!finished){finished=true;resolve({code:-1,stdout,stderr:stderr+"
-Команда остановлена: превышено время 120 секунд."})}},120000);
+  const timer=setTimeout(()=>{child.kill();if(!finished){finished=true;resolve({code:-1,stdout,stderr:stderr+"\nКоманда остановлена: превышено время 120 секунд."})}},120000);
   child.stdout.on("data",d=>stdout=cap(stdout+d.toString()));child.stderr.on("data",d=>stderr=cap(stderr+d.toString()));
-  child.on("error",e=>{if(!finished){finished=true;clearTimeout(timer);resolve({code:-1,stdout,stderr:stderr+"
-"+e.message})}});
+  child.on("error",e=>{if(!finished){finished=true;clearTimeout(timer);resolve({code:-1,stdout,stderr:stderr+"\n"+e.message})}});
   child.on("close",code=>{if(!finished){finished=true;clearTimeout(timer);resolve({code,stdout,stderr})}});
  });
 });
