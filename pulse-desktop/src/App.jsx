@@ -10,7 +10,7 @@ const[lang,setLang]=useState(()=>localStorage.getItem("pulse-language")||"ru");
 const[tasks,setTasks]=useState(()=>{try{return JSON.parse(localStorage.getItem("pulse-tasks")||"[]")}catch{return[]}});
 const[project,setProject]=useState(null),[prompt,setPrompt]=useState(""),[task,setTask]=useState(""),[tab,setTab]=useState("files"),[page,setPage]=useState("tasks"),[settings,setSettings]=useState(false),[selectedFile,setSelectedFile]=useState(""),[fileContent,setFileContent]=useState(""),[terminalCommand,setTerminalCommand]=useState(""),[terminalOutput,setTerminalOutput]=useState(""),[busy,setBusy]=useState(false),[notice,setNotice]=useState("");
 const t=dict[lang]||dict.ru;
-useEffect(()=>{localStorage.setItem("pulse-language",lang)},[lang]);
+useEffect(()=>{localStorage.setItem("pulse-language",lang);window.pulseDesktop?.setLanguage?.(lang)},[lang]);
 useEffect(()=>{localStorage.setItem("pulse-tasks",JSON.stringify(tasks.slice(0,40)))},[tasks]);
 async function openProject(){
  if(!window.pulseDesktop)return;
