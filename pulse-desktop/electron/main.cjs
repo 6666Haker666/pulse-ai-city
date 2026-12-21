@@ -39,7 +39,7 @@ function setNativeMenu(language="ru"){
 }
 
 function create(){
- const w=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:680,backgroundColor:"#101114",title:"PULSE AI",webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
+ const w=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:680,backgroundColor:"#101114",title:"",titleBarStyle:"hidden",titleBarOverlay:{color:"#17181d",symbolColor:"#d6d6dc",height:30},webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  if(dev)w.loadURL("http://127.0.0.1:5173");else w.loadFile(path.join(__dirname,"../dist/index.html"));
 }
 app.whenReady().then(async()=>{await loadModelConfig();setNativeMenu("ru");create();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)create();});});
