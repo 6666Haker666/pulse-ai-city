@@ -350,7 +350,7 @@ function speakReply(text){
 }
 $("#voiceTop").onclick=()=>{const next=localStorage.getItem("pulse_voice")!=="true";localStorage.setItem("pulse_voice",String(next));const setting=$('[data-setting="voice"]');if(setting)setting.checked=next;toast(next?"Голосовой режим включён":"Голосовой режим выключен")};
 function updateSelfImprovementState(){const enabled=localStorage.getItem("pulse_self_improvement")==="true";const node=$("#selfImprovementState");if(node)node.textContent=enabled?"Включено · разрешён локальный сбор одобренных примеров (облачный цикл ещё не подключён)":"Выключено · новые обучающие примеры не должны собираться";}
-$("[data-setting]").forEach(el=>{const key="pulse_"+el.dataset.setting;const saved=localStorage.getItem(key);if(saved!==null)el.checked=saved==="true";else localStorage.setItem(key,String(el.checked));el.addEventListener("change",()=>{localStorage.setItem(key,String(el.checked));if(el.dataset.setting==="self_improvement")updateSelfImprovementState();toast("Настройка сохранена на этом устройстве")})});
+all("[data-setting]").forEach(el=>{const key="pulse_"+el.dataset.setting;const saved=localStorage.getItem(key);if(saved!==null)el.checked=saved==="true";else localStorage.setItem(key,String(el.checked));el.addEventListener("change",()=>{localStorage.setItem(key,String(el.checked));if(el.dataset.setting==="self_improvement")updateSelfImprovementState();toast("Настройка сохранена на этом устройстве")})});
 updateSelfImprovementState();
 if("serviceWorker"in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
 if(window.Telegram?.WebApp){Telegram.WebApp.ready();Telegram.WebApp.expand()}
