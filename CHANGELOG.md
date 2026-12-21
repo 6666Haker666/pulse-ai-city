@@ -19,3 +19,10 @@
 - Added a slim dark-gray scrollbar with a clear hover state and native mouse dragging.
 - Updated desktop package version and settings label to `1.7.0` / `Beta 1.7`.
 - Windows x64 build and runtime verification: pending.
+
+
+### Beta 1.7 — chat layout refinement
+- Removed the task title / task banner above the conversation.
+- Expanded the chat workspace to the full central panel width.
+- Moved the conversation scrollbar flush to the right edge of the central chat panel, beside the optional project inspector.
+- Kept message text inset from the edge and the composer anchored at the bottom.
