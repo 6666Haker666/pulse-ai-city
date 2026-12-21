@@ -1,0 +1,1 @@
+const {contextBridge,ipcRenderer}=require("electron");contextBridge.exposeInMainWorld("pulseDesktop",{openProject:()=>ipcRenderer.invoke("project:open"),getVersion:()=>ipcRenderer.invoke("app:version"),openExternal:url=>ipcRenderer.invoke("external:open",url)});
