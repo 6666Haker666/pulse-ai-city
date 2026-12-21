@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#090a12"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="PULSE AI — личный интеллектуальный помощник">
 <link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./assets/pulse-brain-icon.jpg" type="image/jpeg"><link rel="apple-touch-icon" href="./assets/pulse-brain-icon.jpg"><meta name="apple-mobile-web-app-title" content="PULSE">
@@ -12,6 +12,94 @@
 :root{color-scheme:dark;--bg:#090a12;--panel:#111321;--panel2:#171a2b;--line:#ffffff13;--muted:#9297ae;--text:#f4f5ff;--violet:#8b78ff;--cyan:#54d9e8;--safe:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 60% -20%,#29204d 0,transparent 45%),var(--bg);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input,textarea{font:inherit}button{color:inherit;cursor:pointer}#app{min-height:100dvh;display:flex;overflow:hidden}.sidebar{width:278px;flex-shrink:0;background:#0d0f19eF;border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:14px;transition:transform .28s;z-index:5}.brand{display:flex;align-items:center;gap:10px;padding:8px 7px 18px}.logo{width:37px;height:37px;border-radius:13px;background:linear-gradient(140deg,#9b75ff,#4bcde4);display:grid;place-items:center;color:#fff;font-weight:900;box-shadow:0 0 28px #8b78ff55;overflow:hidden}.logo img{width:100%;height:100%;object-fit:cover}.brand b{letter-spacing:2px;font-size:16px}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.6px;margin-top:3px}.newchat,.navbtn,.history button{border:1px solid var(--line);background:#ffffff08;border-radius:13px;padding:12px;text-align:left;width:100%;display:flex;align-items:center;gap:10px}.newchat{background:linear-gradient(100deg,#8b78ff25,#54d9e815);border-color:#9c8bff35}.section{font-size:10px;color:#777e99;letter-spacing:1.5px;padding:12px 9px 3px}.navbtn{border-color:transparent;background:transparent;color:#c5c8d8}.navbtn.active,.navbtn:hover,.history button:hover{background:#ffffff0b;border-color:var(--line)}.history{display:grid;gap:5px}.history button{border:0;background:transparent;color:#aeb3c9;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sidebottom{margin-top:auto;border-top:1px solid var(--line);padding-top:13px}.profile{display:flex;align-items:center;gap:10px;padding:10px}.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#a17cff,#36c9d8);display:grid;place-items:center;font-weight:700}.profile small{display:block;color:var(--muted);margin-top:3px}.main{min-width:0;flex:1;display:flex;flex-direction:column;height:100dvh}.top{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:#090a1280;backdrop-filter:blur(20px)}.topleft{display:flex;align-items:center;gap:13px}.iconbtn{width:39px;height:39px;border:1px solid var(--line);background:#ffffff08;border-radius:12px;font-size:18px}.modelname{font-weight:650}.status{font-size:11px;color:#e8c77c;margin-top:3px}.topright{display:flex;gap:8px}.content{flex:1;overflow:auto;padding:28px 18px 18px;display:flex;flex-direction:column;align-items:center}.welcome{width:min(760px,100%);margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:24px 0}.orb{width:76px;height:76px;border-radius:26px;background:#0b0c18;box-shadow:0 0 70px #8b78ff55, inset 0 0 22px #ffffff50;display:grid;place-items:center;font-size:31px;margin-bottom:25px;animation:float 5s ease-in-out infinite;overflow:hidden}.orb img{width:100%;height:100%;object-fit:cover}@keyframes float{50%{transform:translateY(-7px);box-shadow:0 0 90px #8b78ff70,inset 0 0 22px #ffffff50}}h1{font-size:clamp(28px,5vw,43px);margin:0 0 10px;letter-spacing:-1.3px}.gradient{background:linear-gradient(90deg,#d9ceff,#8e82ff,#62dbe8);-webkit-background-clip:text;background-clip:text;color:transparent}.sub{color:var(--muted);line-height:1.6;max-width:510px;margin:0 0 25px}.notice{width:min(620px,100%);border:1px solid #e8c77c35;background:#e8c77c0d;color:#d9c99e;padding:12px 14px;border-radius:14px;font-size:12px;line-height:1.5;text-align:left}.authbox{width:min(620px,100%);margin-top:14px;padding:17px;border-radius:16px;border:1px solid #9b7bff44;background:linear-gradient(140deg,#8b78ff12,#54d9e80a);text-align:left}.authbox h3{font-size:15px;margin:0 0 7px}.authbox p{font-size:12px;line-height:1.55;color:var(--muted);margin:0 0 12px}.authbutton{border:1px solid #a798ff55;border-radius:12px;padding:11px 15px;background:linear-gradient(135deg,#9b7bff,#5a72d9);color:white;font-weight:650}.authcode{width:100%;margin:12px 0 4px;padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#090b15;color:white;letter-spacing:7px;text-align:center;font-size:21px}#mic{touch-action:none;user-select:none;-webkit-user-select:none}.authstatus{font-size:11px;line-height:1.5;color:#b9c3d8;margin-top:8px;white-space:pre-wrap}.suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(620px,100%);margin-top:18px}.suggest{border:1px solid var(--line);background:#ffffff07;border-radius:15px;padding:14px;text-align:left;color:#cfd1e1;font-size:13px}.suggest span{display:block;color:#858ba7;font-size:11px;margin-top:5px}.messages{width:min(760px,100%);display:flex;flex-direction:column;gap:18px;margin:0 auto 20px}.msg{display:flex;gap:11px;align-items:flex-start;line-height:1.6;white-space:pre-wrap}.msg .bubble{max-width:calc(100% - 45px);padding:12px 15px;border-radius:17px;background:#ffffff0a;border:1px solid var(--line)}.msg.user{justify-content:flex-end}.msg.user .bubble{background:#8270ee20;border-color:#9c8bff35}.miniavatar{width:29px;height:29px;border-radius:10px;background:linear-gradient(140deg,#9b75ff,#4bcde4);display:grid;place-items:center;flex-shrink:0;font-size:12px;font-weight:800}.composerwrap{padding:10px 18px calc(13px + var(--safe));background:linear-gradient(transparent,#090a12 22%)}.composer{width:min(760px,100%);margin:auto;border:1px solid #ffffff20;background:#151727ed;border-radius:22px;padding:10px;box-shadow:0 15px 50px #0007,0 0 25px #8b78ff10}.composer textarea{width:100%;resize:none;max-height:140px;min-height:43px;background:transparent;border:0;outline:0;color:var(--text);padding:9px 10px}.compbottom{display:flex;justify-content:space-between;align-items:center;padding:3px 4px 1px}.hint{font-size:10px;color:#737991}.actions{display:flex;gap:7px}.round{width:37px;height:37px;border-radius:13px;border:1px solid var(--line);background:#ffffff0a}.send{background:linear-gradient(135deg,#9b7bff,#5a72d9);border:0}.send:disabled{opacity:.35}.admin{width:min(820px,100%);display:none;margin:0 auto}.admin h2{font-size:26px;margin:8px 0}.admin p{color:var(--muted);font-size:13px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:18px 0}.setting{border:1px solid var(--line);background:#ffffff08;border-radius:16px;padding:15px;display:flex;justify-content:space-between;align-items:center;gap:12px}.setting b{font-size:13px}.setting small{display:block;color:var(--muted);font-size:11px;margin-top:5px;line-height:1.4}.toggle{appearance:none;width:43px;height:25px;border-radius:20px;background:#42465a;position:relative;flex-shrink:0;transition:.2s}.toggle:after{content:"";position:absolute;width:19px;height:19px;left:3px;top:3px;border-radius:50%;background:white;transition:.2s}.toggle:checked{background:#8b78ff}.toggle:checked:after{transform:translateX(18px)}.panel{border:1px solid var(--line);background:#ffffff06;border-radius:16px;padding:16px;margin:12px 0}.panel label{font-size:12px;color:#b8bdd1}.panel input{width:100%;margin-top:10px;background:#090b15;border:1px solid var(--line);border-radius:10px;padding:11px;color:white}#memoryText{width:100%;min-height:180px;margin-top:12px;padding:13px;border-radius:13px;border:1px solid var(--line);background:#090b15;color:var(--text);resize:vertical;line-height:1.5}#saveMemory{margin-top:10px;border:0;border-radius:11px;padding:11px 15px;background:linear-gradient(135deg,#9b7bff,#5a72d9);color:white}.pill{display:inline-block;border:1px solid #e8c77c40;color:#e6c982;border-radius:20px;padding:5px 9px;font-size:10px}.hidden{display:none!important}.overlay{display:none}.toast{position:fixed;bottom:calc(95px + var(--safe));left:50%;transform:translateX(-50%);background:#25283a;border:1px solid var(--line);padding:11px 15px;border-radius:13px;font-size:12px;z-index:20;max-width:90%;text-align:center}.footnote{text-align:center;color:#656b83;font-size:10px;margin-top:10px}
 @media(max-width:720px){.sidebar{position:fixed;inset:0 auto 0 0;width:min(290px,86vw);transform:translateX(-105%);box-shadow:20px 0 70px #0008}.sidebar.open{transform:translateX(0)}.overlay.show{display:block;position:fixed;inset:0;background:#0009;z-index:4}.top{padding:0 13px}.content{padding:18px 14px}.cards{grid-template-columns:1fr}.suggestions{grid-template-columns:1fr}.composerwrap{padding-left:12px;padding-right:12px}.hint{display:none}.welcome{margin:auto 0}.sub{font-size:13px}}
+</style>
+<style id="pulse-native-design">
+:root{--bg:#080912;--panel:#111421;--panel2:#171b2a;--line:rgba(255,255,255,.085);--muted:#9198ad;--text:#f6f7ff;--violet:#9a83ff;--cyan:#62dceb}
+*{-webkit-tap-highlight-color:transparent}
+button,a,input,textarea,.tabbtn{touch-action:manipulation}
+button{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+button:active{transform:scale(.97)}
+.top{background:rgba(9,11,19,.88);border-bottom-color:rgba(255,255,255,.07)}
+.iconbtn{border-color:rgba(255,255,255,.075);background:rgba(255,255,255,.055);border-radius:15px}
+.modelname{font-size:15px;letter-spacing:.2px}
+.status{font-size:10px;letter-spacing:.15px}
+.composer{border-color:rgba(172,153,255,.2);background:linear-gradient(145deg,rgba(24,27,43,.98),rgba(15,18,30,.98));box-shadow:0 16px 55px rgba(0,0,0,.32),0 0 28px rgba(139,120,255,.07)}
+.round{border-radius:14px}
+.send{background:linear-gradient(135deg,#a18bff,#6c75e8);box-shadow:0 5px 16px rgba(125,105,240,.25)}
+.authbox{border-color:rgba(161,139,255,.22);background:linear-gradient(145deg,rgba(33,28,58,.68),rgba(16,25,39,.7));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.authbutton{border:0;border-radius:13px;background:linear-gradient(135deg,#a18bff,#6977ed);box-shadow:0 7px 18px rgba(113,101,226,.2)}
+.setting,.panel{border-color:rgba(255,255,255,.075);background:rgba(255,255,255,.035);border-radius:19px}
+#saveMemory{background:linear-gradient(135deg,#a18bff,#6977ed)}
+@media(max-width:720px){
+ html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:#080912}
+ #app{width:100%;height:100dvh;min-height:0;display:block;overflow:hidden;background:radial-gradient(ellipse at 50% -23%,rgba(113,92,205,.22),transparent 46%),#080912}
+ .main{width:100%;height:100dvh;min-height:0;overflow:hidden;display:flex;flex-direction:column;background:transparent}
+ .top{height:calc(62px + env(safe-area-inset-top));min-height:calc(62px + env(safe-area-inset-top));flex:0 0 calc(62px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 17px 0;border-bottom:1px solid rgba(255,255,255,.065);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);z-index:8}
+ .topleft{gap:12px}
+ .iconbtn{width:41px;height:41px;border:1px solid rgba(255,255,255,.065);background:rgba(255,255,255,.055);border-radius:14px;font-size:17px}
+ .modelname{font-size:15px;font-weight:720;letter-spacing:.25px}
+ .status{font-size:10px;margin-top:3px;color:#9ca4ba}
+ .topright{gap:7px}
+ .content{flex:1;min-height:0;height:0;overflow-y:auto;overflow-x:hidden;display:flex;align-items:stretch;padding:19px 17px 16px;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ .welcome{width:100%;max-width:560px;margin:0 auto;padding:18px 0 25px;align-items:stretch;text-align:left;gap:0}
+ .orb{align-self:center;width:82px;height:82px;margin:0 0 21px;border-radius:27px;box-shadow:0 0 54px rgba(139,120,255,.28),inset 0 0 18px rgba(255,255,255,.22);animation:none}
+ .welcome h1{width:100%;text-align:center;font-size:clamp(29px,8vw,38px);letter-spacing:-1.35px;margin:0 0 9px}
+ .sub{align-self:center;text-align:center;max-width:330px;font-size:13px;line-height:1.55;margin:0 auto 21px;color:#a6acc0}
+ .notice{width:100%;padding:13px 15px;border-radius:16px;background:rgba(232,199,124,.055);border-color:rgba(232,199,124,.15);font-size:11px;line-height:1.5}
+ .authbox{width:100%;margin-top:12px;padding:16px;border-radius:19px}
+ .authbox h3{font-size:15px;margin-bottom:6px}
+ .authbox p{font-size:12px;line-height:1.5}
+ .authbutton{width:100%;min-height:45px;font-size:13px}
+ .authcode{min-height:48px;font-size:20px;border-radius:13px}
+ .suggestions{width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+ .suggest{min-height:78px;padding:13px 12px;border-radius:16px;border-color:rgba(255,255,255,.075);background:rgba(255,255,255,.035);font-size:12px;font-weight:650}
+ .suggest span{font-size:10px;line-height:1.35;color:#858da5;font-weight:450}
+ .messages{width:100%;max-width:760px;gap:15px;margin:0 auto;padding:5px 0 16px}
+ .msg{gap:8px;align-items:flex-end;font-size:14px;line-height:1.55}
+ .msg .bubble{max-width:calc(100% - 38px);padding:12px 14px;border:1px solid rgba(255,255,255,.065);border-radius:19px 19px 19px 7px;background:rgba(255,255,255,.055)}
+ .msg.user .bubble{border-color:rgba(157,135,255,.2);border-radius:19px 19px 7px 19px;background:linear-gradient(135deg,rgba(137,116,255,.25),rgba(91,111,225,.15))}
+ .miniavatar{width:27px;height:27px;border-radius:10px;box-shadow:0 3px 12px rgba(116,102,220,.2)}
+ .composerwrap{flex:0 0 auto;padding:9px 13px 9px;background:linear-gradient(180deg,rgba(8,9,18,.72),#080912 24%);border-top:1px solid rgba(255,255,255,.035);z-index:6}
+ .composer{width:100%;padding:8px 9px 8px 13px;border-radius:23px;border:1px solid rgba(169,150,255,.19);background:rgba(22,25,40,.97);box-shadow:0 8px 28px rgba(0,0,0,.22)}
+ .composer textarea{min-height:40px;max-height:120px;padding:10px 2px;font-size:16px;line-height:1.4}
+ .compbottom{padding:1px 0 0}
+ .hint,.footnote{display:none}
+ .actions{gap:8px}
+ .round{width:40px;height:40px;border-radius:14px;font-size:16px}
+ .send{font-size:20px}
+ .tabbar{flex:0 0 calc(65px + env(safe-area-inset-bottom));height:calc(65px + env(safe-area-inset-bottom));display:flex;align-items:flex-start;justify-content:space-around;gap:3px;padding:7px 12px calc(7px + env(safe-area-inset-bottom));background:rgba(13,15,25,.97);border-top:1px solid rgba(255,255,255,.065);backdrop-filter:blur(25px);-webkit-backdrop-filter:blur(25px);z-index:10}
+ .tabbtn{min-width:0;flex:1;height:49px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;padding:4px 3px;border:0;border-radius:15px;background:transparent;color:#7e879e;font-size:10px;font-weight:560;letter-spacing:.1px}
+ .tabbtn svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+ .tabbtn.active{color:#c4b8ff;background:rgba(143,123,255,.12)}
+ .tabbtn.active svg{filter:drop-shadow(0 0 7px rgba(156,135,255,.4))}
+ .sidebar{position:fixed;inset:auto 10px calc(73px + env(safe-area-inset-bottom)) 10px;width:auto;height:min(70dvh,620px);max-height:70dvh;overflow-y:auto;padding:18px 16px 16px;border:1px solid rgba(255,255,255,.11);border-radius:26px;background:rgba(18,21,34,.97);box-shadow:0 24px 80px rgba(0,0,0,.56);backdrop-filter:blur(28px);-webkit-backdrop-filter:blur(28px);transform:translateY(18px) scale(.985);opacity:0;visibility:hidden;transition:transform .22s ease,opacity .22s ease,visibility .22s;z-index:25}
+ .sidebar.open{transform:translateY(0) scale(1);opacity:1;visibility:visible}
+ .brand{padding:3px 5px 12px}
+ .logo{width:41px;height:41px;border-radius:14px}
+ .newchat{min-height:45px;border-radius:15px}
+ .section{padding:11px 9px 4px;font-size:9px}
+ .navbtn{min-height:43px;padding:10px 12px;border-radius:13px;font-size:13px}
+ .history button{min-height:38px;padding:9px 11px}
+ .sidebottom{padding-top:10px}
+ .overlay{position:fixed;inset:0;display:block;background:rgba(0,0,0,.52);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s;z-index:20}
+ .overlay.show{display:block;opacity:1;visibility:visible}
+ .admin{width:100%;max-width:760px;margin:0 auto;padding:6px 0 18px}
+ .admin h2{font-size:25px;letter-spacing:-.7px}
+ .admin>p{font-size:12px;line-height:1.55}
+ .cards{grid-template-columns:1fr;gap:9px;margin:14px 0}
+ .setting{min-height:75px;padding:14px 15px;border-radius:17px}
+ .setting b{font-size:13px}
+ .setting small{font-size:11px;line-height:1.4}
+ .panel{padding:15px;border-radius:17px;margin:10px 0}
+ #other{padding-top:7px}
+ #other h2{font-size:25px}
+ #otherText{font-size:13px;line-height:1.55}
+ #memoryText{font-size:16px;border-radius:15px}
+ #saveMemory{width:100%;min-height:45px;border-radius:13px}
+ .toast{bottom:calc(79px + env(safe-area-inset-bottom));max-width:calc(100% - 30px);border-radius:15px;background:rgba(35,39,57,.97);backdrop-filter:blur(18px)}
+ .fatal-error{font-size:13px}
+}
+@media(min-width:721px){.tabbar{display:none}}
 </style>
 </head>
 <body>
@@ -57,6 +145,20 @@
   <div class="admin" id="other"><h2 id="otherTitle">Память</h2><p id="otherText">Память проектов и задач PULSE.</p><div id="memoryEditor" class="panel hidden"><b>Личная память PULSE</b><p>Заметки сохраняются на этом устройстве и передаются модели как контекст при отправке сообщений. Облачная синхронизация будет добавлена после восстановления доступа к базе данных.</p><textarea id="memoryText" placeholder="Например: мои цели, проекты, предпочтения, важные решения..."></textarea><button id="saveMemory">Сохранить память</button></div></div>
  </section>
  <div class="composerwrap" id="composerWrap"><div class="composer"><textarea id="prompt" rows="1" placeholder="Напиши сообщение PULSE..."></textarea><div class="compbottom"><span class="hint">PULSE AI · Локальная модель на этом устройстве</span><div class="actions"><button class="round" id="mic" title="Голосовой ввод">🎙</button><button class="round send" id="send" disabled>↑</button></div></div></div><div class="footnote">Проверяй важные решения. PULSE пока находится в стадии настройки.</div></div>
+<nav class="tabbar" id="tabbar" aria-label="Основная навигация">
+ <button class="tabbtn active" data-tab-view="chat" type="button" aria-label="Чат">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/></svg><span>Чат</span>
+ </button>
+ <button class="tabbtn" data-tab-view="projects" type="button" aria-label="Проекты">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7" rx="2"/><rect x="13" y="4" width="8" height="7" rx="2"/><rect x="3" y="13" width="8" height="7" rx="2"/><rect x="13" y="13" width="8" height="7" rx="2"/></svg><span>Проекты</span>
+ </button>
+ <button class="tabbtn" data-tab-view="memory" type="button" aria-label="Память">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5c-2.2-2-6-.6-6 2.4-2.5.4-3.5 3.5-1.6 5.3-1.4 2.6.1 5.8 3 6.1.8 2.5 4 3.3 5.6 1.1 1.6 2.2 4.8 1.4 5.6-1.1 2.9-.3 4.4-3.5 3-6.1 1.9-1.8.9-4.9-1.6-5.3 0-3-3.8-4.4-6-2.4Z"/><path d="M12 4v15M8.5 8.5 12 11l3.5-2.5M8.5 15 12 13l3.5 2"/></svg><span>Память</span>
+ </button>
+ <button class="tabbtn" id="tabMore" type="button" aria-label="Меню">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg><span>Меню</span>
+ </button>
+</nav>
 </main></div>
 <div class="toast hidden" id="toast"></div><div id="fatal-error" hidden role="alert" style="position:fixed;z-index:9999;inset:12px 12px auto;background:#311321;color:#fff;border:1px solid #ff6b9b;border-radius:12px;padding:14px;font:13px/1.5 -apple-system,BlinkMacSystemFont,Segoe UI,sans-serif;white-space:pre-wrap"></div>
 <script>
@@ -71,8 +173,8 @@ const toast=(s)=>{const t=$("#toast");t.textContent=s;t.classList.remove("hidden
 const sidebar=$("#sidebar"),overlay=$("#overlay");
 function closeMenu(){sidebar.classList.remove("open");overlay.classList.remove("show")}
 $("#menu").onclick=()=>{sidebar.classList.toggle("open");overlay.classList.toggle("show")};overlay.onclick=closeMenu;
-function showView(v){closeMenu();$("#welcome").classList.toggle("hidden",v!=="chat"||$("#messages").children.length>0);$("#messages").classList.toggle("hidden",v!=="chat"||$("#messages").children.length===0);$("#admin").style.display=v==="admin"?"block":"none";$("#other").style.display=["memory","projects"].includes(v)?"block":"none";$("#composerWrap").style.display=v==="chat"?"block":"none";$("#viewTitle").textContent=v==="admin"?"Админ-панель":v==="memory"?"Память":v==="projects"?"Проекты":"PULSE";$("#viewStatus").textContent=v==="chat"?"Интерфейс запущен · ИИ-ядро не подключено":"Локальные настройки · серверное ядро ожидает подключения";$("#otherTitle").textContent=v==="projects"?"Проекты":"Память";$("#otherText").textContent=v==="projects"?"Здесь появится список проектов, подключённых репозиториев и задач PULSE. Облачный исполнитель ещё не подключён.":"Личная память хранится локально на этом устройстве.";$("#otherText").classList.toggle("hidden",v==="memory");$("#memoryEditor").classList.toggle("hidden",v!=="memory");all(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===v))}
-all(".navbtn").forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function showView(v){closeMenu();$("#welcome").classList.toggle("hidden",v!=="chat"||$("#messages").children.length>0);$("#messages").classList.toggle("hidden",v!=="chat"||$("#messages").children.length===0);$("#admin").style.display=v==="admin"?"block":"none";$("#other").style.display=["memory","projects"].includes(v)?"block":"none";$("#composerWrap").style.display=v==="chat"?"block":"none";$("#viewTitle").textContent=v==="admin"?"Админ-панель":v==="memory"?"Память":v==="projects"?"Проекты":"PULSE";$("#viewStatus").textContent=v==="chat"?"Интерфейс запущен · ИИ-ядро не подключено":"Локальные настройки · серверное ядро ожидает подключения";$("#otherTitle").textContent=v==="projects"?"Проекты":"Память";$("#otherText").textContent=v==="projects"?"Здесь появится список проектов, подключённых репозиториев и задач PULSE. Облачный исполнитель ещё не подключён.":"Личная память хранится локально на этом устройстве.";$("#otherText").classList.toggle("hidden",v==="memory");$("#memoryEditor").classList.toggle("hidden",v!=="memory");all(".navbtn").forEach(b=>b.classList.toggle("active",b.dataset.view===v));all(".tabbtn").forEach(b=>b.classList.toggle("active",b.dataset.tabView===v))}
+all(".navbtn").forEach(b=>b.onclick=()=>showView(b.dataset.view));all("[data-tab-view]").forEach(b=>b.onclick=()=>showView(b.dataset.tabView));$("#tabMore").onclick=()=>$("#menu").click();
 $("#newChat").onclick=()=>{ $("#messages").innerHTML="";conversation=[];saveConversation();showView("chat");$("#welcome").classList.remove("hidden");$("#messages").classList.add("hidden");toast("Создан новый диалог")};
 all("[data-prompt]").forEach(b=>b.onclick=()=>{$("#prompt").value=b.dataset.prompt;$("#prompt").focus();$("#send").disabled=false});
 const prompt=$("#prompt"),send=$("#send");
