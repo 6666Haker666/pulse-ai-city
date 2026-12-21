@@ -10,6 +10,10 @@ on:
         required: true
         default: "pulse-ios-ready"
 
+concurrency:
+  group: pulse-ai-ios-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -17,6 +21,7 @@ jobs:
   build-ios:
     name: Build and verify PULSE AI iOS package
     runs-on: macos-15
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -193,6 +198,7 @@ jobs:
           SIM_ID="$(xcrun simctl list devices available --json | python3 -c 'import json,sys; d=json.load(sys.stdin); xs=[x for group in d["devices"].values() for x in group if x["isAvailable"] and "iPhone" in x["name"]]; print(xs[0]["udid"] if xs else "")')"
           test -n "$SIM_ID"
           xcrun simctl boot "$SIM_ID" 2>/dev/null || true
+          open -a Simulator
           xcrun simctl bootstatus "$SIM_ID" -b
           xcrun simctl install "$SIM_ID" "$SIM_APP"
           xcrun simctl launch "$SIM_ID" com.pulse.ai
