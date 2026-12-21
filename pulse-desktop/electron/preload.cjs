@@ -1,1 +1,9 @@
-const {contextBridge,ipcRenderer}=require("electron");contextBridge.exposeInMainWorld("pulseDesktop",{openProject:()=>ipcRenderer.invoke("project:open"),getVersion:()=>ipcRenderer.invoke("app:version"),openExternal:url=>ipcRenderer.invoke("external:open",url)});
+const {contextBridge,ipcRenderer}=require("electron");
+contextBridge.exposeInMainWorld("pulseDesktop",{
+ openProject:()=>ipcRenderer.invoke("project:open"),
+ readFile:relative=>ipcRenderer.invoke("project:read-file",relative),
+ writeFile:(relative,content)=>ipcRenderer.invoke("project:write-file",relative,content),
+ runCommand:(command,args)=>ipcRenderer.invoke("terminal:run",command,args),
+ getVersion:()=>ipcRenderer.invoke("app:version"),
+ openExternal:url=>ipcRenderer.invoke("external:open",url)
+});
