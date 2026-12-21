@@ -32,3 +32,9 @@ button.nav:hover,.task:hover{background:#24232b}
 
 /* Beta 1.4 — desktop workspace refinement */
 .search{gap:9px}.search input{width:100%;min-width:0;background:transparent;border:0;outline:0;color:#e8e7ed;font:11px "DM Sans",sans-serif}.search input::placeholder{color:#888}.search:focus-within{background:#202127;outline:1px solid #55476e}.sidebar{width:264px}.inspector{width:286px}.center{padding:34px 42px}.welcome{width:min(760px,100%)}.taskview{width:min(820px,100%)}.composer{border-radius:16px;box-shadow:0 10px 35px #0002}.chatMessage{max-width:min(88%,760px);padding:14px 17px;border-radius:14px}.chatMessage p{font-size:13px;line-height:1.75}.topNavButton{font-size:12px;padding:0 14px}.topHeader{padding-left:24px;padding-right:24px}@media(max-width:1250px){.inspector{width:250px}.sidebar{width:240px}.center{padding:24px}}@media(max-width:1000px){.sidebar{width:220px}.topNavButton{gap:5px;padding:0 8px;font-size:10px}}
+
+
+/* Beta 1.5 — consistent readable text contrast */
+body{color:#d6d6dc}
+button,input,textarea,select,option{color:#d6d6dc !important}
+button.primaryAction,button.saveSettings,button.saveFile,button.send,button.terminalRun{color:#eeeaf5 !important}
