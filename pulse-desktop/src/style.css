@@ -170,3 +170,28 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
   .chatWorkspace .chatTranscript{padding-left:18px!important;padding-right:18px!important}
   .chatWorkspace .composer{margin-left:18px!important;margin-right:18px!important}
 }
+
+
+/* Beta 1.8 — keep the recent-task composer identical in width and input height to New Chat. */
+.chatWorkspace .composer{
+  width:min(760px, calc(100% - 48px))!important;
+  max-width:760px!important;
+  align-self:center!important;
+  box-sizing:border-box!important;
+  margin:14px auto 0!important;
+}
+.chatWorkspace .composer textarea{
+  display:block!important;
+  box-sizing:border-box!important;
+  flex:none!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:180px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  resize:none!important;
+}
+@media(max-width:1100px){
+  .chatWorkspace .composer{margin:14px auto 0!important}
+}
