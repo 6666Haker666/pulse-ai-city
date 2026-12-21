@@ -226,7 +226,7 @@ function cleanPulseAnswer(raw){
  answer=answer.replace(/<\/?think\s*>/gi,"").trim();
  return answer;
 }
-async function askLocalPulse(question){if(!pulseNativeContext)throw new Error("Локальное ядро ещё загружается.");const messages=[{role:"system",content:pulseLocalContext(question)},...conversation.slice(-14).map(item=>({role:item.role,content:item.content}))];const result=await window.PULSENativeAI.Llama.completion({id:pulseNativeContext.id,params:{messages,n_predict:320,temperature:0.65,top_k:40,top_p:0.85,penalty_repeat:1.08,emit_partial_completion:false}});const answer=cleanPulseAnswer(result?.content??result?.text??"");if(!answer)throw new Error("Qwen3 не сформировала готовый ответ. Повтори вопрос.");return answer;}
+async function askLocalPulse(question){if(!pulseNativeContext)throw new Error("Локальное ядро ещё загружается.");const history=conversation.slice(0,-1).slice(-8).filter(item=>item&&typeof item.content==="string").map(item=>({role:item.role,content:item.content.slice(-1800)}));const messages=[{role:"system",content:pulseLocalContext(question).replace(/\s*\/no_think\s*/g,"").trim()},...history,{role:"user",content:question.trim()+"\n/no_think"}];const result=await window.PULSENativeAI.Llama.completion({id:pulseNativeContext.id,params:{messages,n_predict:320,temperature:0.72,top_k:40,top_p:0.9,penalty_repeat:1.12,penalty_last_n:96,seed:-1,emit_partial_completion:false}});const raw=(typeof result?.content==="string"&&result.content.trim())?result.content:((typeof result?.text==="string")?result.text:"");const answer=cleanPulseAnswer(raw);if(!answer)throw new Error("Qwen3 не сформировала готовый ответ. Повтори вопрос.");return answer;}
 async function submit(){
   const val=prompt.value.trim();
   if(!val)return;
