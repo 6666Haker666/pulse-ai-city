@@ -58,3 +58,47 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 .taskview .composer textarea{max-height:180px}
 @media(max-width:1100px){.center{padding:22px 24px 14px}.welcome{padding-bottom:150px}}
 @media(max-height:650px){.welcome{padding-bottom:135px}.welcome .model{bottom:83px}.welcome .composer{bottom:0}.orb{margin-bottom:10px}.welcome h1{font-size:25px}.welcome>p{font-size:11px}}
+
+
+/* Beta 1.7 — cleaner ChatGPT-like chat header and anchored composer */
+.topHeader{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  height:87px;
+  min-height:87px;
+  padding:30px 24px 10px;
+}
+.headerContext{min-width:0}
+.headerLocal{margin-left:auto}
+.topNavigation{display:none!important}
+.taskview{
+  height:100%;
+  min-height:0;
+  margin:0 auto;
+  padding-bottom:0;
+}
+.chatTranscript{
+  flex:1 1 auto;
+  min-height:0;
+  max-height:none;
+  overflow-y:auto;
+  overflow-x:hidden;
+  padding:12px 0 22px 4px;
+  scrollbar-width:thin;
+  scrollbar-color:#50515a transparent;
+}
+.chatTranscript::-webkit-scrollbar{width:6px}
+.chatTranscript::-webkit-scrollbar-track{background:transparent}
+.chatTranscript::-webkit-scrollbar-thumb{
+  background:#484a53;
+  border-radius:999px;
+  border:1px solid transparent;
+  background-clip:padding-box;
+}
+.chatTranscript::-webkit-scrollbar-thumb:hover{background:#686a75;background-clip:padding-box}
+.taskview .composer{
+  flex:0 0 auto;
+  width:100%;
+  margin:12px auto 0;
+}
