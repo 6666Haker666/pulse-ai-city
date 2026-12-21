@@ -22,6 +22,8 @@ async function insideRoot(target){
 
 function setNativeMenu(language="ru"){
  const {Menu}=require("electron");
+ Menu.setApplicationMenu(null);
+ return;
  const ru=language==="ru";
  const labels=ru
   ?{file:"Файл",edit:"Правка",view:"Вид",window:"Окно",help:"Справка",quit:"Выход",undo:"Отменить",redo:"Повторить",cut:"Вырезать",copy:"Копировать",paste:"Вставить",selectAll:"Выделить всё",reload:"Перезагрузить",devtools:"Инструменты разработчика",zoomIn:"Увеличить",zoomOut:"Уменьшить",resetZoom:"Сбросить масштаб",fullscreen:"Полный экран",minimize:"Свернуть",close:"Закрыть",about:"О программе PULSE AI"}
