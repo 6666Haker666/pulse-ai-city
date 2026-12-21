@@ -68,6 +68,29 @@ jobs:
           node --check /tmp/pulse-inline.js
           node --check www/sw.js
 
+      - name: Check PULSE cloud API configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --silent --show-error --fail --max-time 25 \
+            -H 'apikey: sb_publishable_EToBefKLBLPvtmPA7a-afw_yyM78n5v' \
+            'https://pskczvgjvbkmhldenmxe.supabase.co/functions/v1/pulse-ai' \
+            -o /tmp/pulse-api-status.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          status = json.loads(Path("/tmp/pulse-api-status.json").read_text())
+          print("PULSE API:", status.get("service", "unknown"))
+          print("Telegram bot secret configured:", bool(status.get("telegramConfigured")))
+          print("Native Telegram-code login:", bool(status.get("nativeLoginConfigured")))
+          print("AI model configured:", bool(status.get("modelConfigured")))
+          print("Active provider:", status.get("provider") or "NONE")
+          if not status.get("telegramConfigured"):
+              print("WARNING: Native owner login cannot send a Telegram code until PULSE_BOT_TOKEN is configured.")
+          if not status.get("modelConfigured"):
+              print("WARNING: AI chat will report MODEL_NOT_CONFIGURED until an AI provider secret or PULSE Core is configured.")
+          PY
+
       - name: Generate the iOS project
         run: npx cap add ios
 
