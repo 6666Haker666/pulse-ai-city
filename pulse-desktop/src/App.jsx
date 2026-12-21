@@ -12,7 +12,33 @@ const[project,setProject]=useState(null),[prompt,setPrompt]=useState(""),[task,s
 const t=dict[lang]||dict.ru;
 useEffect(()=>{localStorage.setItem("pulse-language",lang)},[lang]);
 useEffect(()=>{localStorage.setItem("pulse-tasks",JSON.stringify(tasks.slice(0,40)))},[tasks]);
-async function openProject(){if(window.pulseDesktop){const x=await window.pulseDesktop.openProject();if(x){setProject(x);setSelectedFile("");setFileContent("")}}}\nasync function openFile(name){try{setBusy(true);const x=await window.pulseDesktop.readFile(name);setSelectedFile(name);setFileContent(x.content);setTab("files");setNotice("")}catch(e){setNotice((e&&e.message)||"Не удалось открыть файл")}finally{setBusy(false)}}\nasync function saveFile(){try{setBusy(true);await window.pulseDesktop.writeFile(selectedFile,fileContent);setNotice(t.saved)}catch(e){setNotice((e&&e.message)||t.error)}finally{setBusy(false)}}\nasync function runTerminal(){const raw=terminalCommand.trim();if(!raw)return;const parts=raw.match(/(?:[^\\s"]+|"[^"]*")+/g)||[];const cmd=parts.shift();const args=parts.map(x=>x.replace(/^"|"$/g,""));if(!window.confirm(t.confirmCommand+"\\n\\n"+raw))return;try{setBusy(true);setTerminalOutput("$ "+raw+"\\nВыполняется…");const r=await window.pulseDesktop.runCommand(cmd,args);setTerminalOutput("$ "+raw+"\\n"+(r.stdout||"")+(r.stderr?"\\n"+r.stderr:"")+"\\nКод завершения: "+r.code)}catch(e){setTerminalOutput(t.error+": "+((e&&e.message)||String(e)))}finally{setBusy(false)}}
+async function openProject(){
+ if(!window.pulseDesktop)return;
+ const x=await window.pulseDesktop.openProject();
+ if(x){setProject(x);setSelectedFile("");setFileContent("")}
+}
+async function openFile(name){
+ try{setBusy(true);const x=await window.pulseDesktop.readFile(name);setSelectedFile(name);setFileContent(x.content);setTab("files");setNotice("")}
+ catch(e){setNotice((e&&e.message)||"Не удалось открыть файл")}
+ finally{setBusy(false)}
+}
+async function saveFile(){
+ try{setBusy(true);await window.pulseDesktop.writeFile(selectedFile,fileContent);setNotice(t.saved)}
+ catch(e){setNotice((e&&e.message)||t.error)}
+ finally{setBusy(false)}
+}
+async function runTerminal(){
+ const raw=terminalCommand.trim();if(!raw)return;
+ const parts=raw.match(/(?:[^\\s"]+|"[^"]*")+/g)||[];
+ const cmd=parts.shift();const args=parts.map(x=>x.replace(/^"|"$/g,""));
+ if(!window.confirm(t.confirmCommand+"\\n\\n"+raw))return;
+ try{
+  setBusy(true);setTerminalOutput("$ "+raw+"\\nВыполняется…");
+  const r=await window.pulseDesktop.runCommand(cmd,args);
+  setTerminalOutput("$ "+raw+"\\n"+(r.stdout||"")+(r.stderr?"\\n"+r.stderr:"")+"\\nКод завершения: "+r.code)
+ }catch(e){setTerminalOutput(t.error+": "+((e&&e.message)||String(e)))}
+ finally{setBusy(false)}
+}
 function send(){if(!prompt.trim())return;const title=prompt.trim();setTask(title);setTasks(old=>[{title,id:Date.now()},...old]);setPage("tasks");setPrompt("")}
 function chooseTask(x){setTask(x.title);setPage("tasks")}
 return <div className="app"><aside className="sidebar"><div className="brand"><div className="logo">P</div><div><b>PULSE AI</b><small>DESKTOP</small></div><PanelLeftClose className="dim push" size={17}/></div>
