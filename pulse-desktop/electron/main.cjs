@@ -68,9 +68,11 @@ ipcMain.handle("terminal:run",async(_,command,args)=>{
   const child=spawn(command,args,{cwd:projectRoot,shell:false,windowsHide:true});
   let stdout="",stderr="",finished=false;
   const cap=s=>s.length>60000?s.slice(-60000):s;
-  const timer=setTimeout(()=>{child.kill();if(!finished){finished=true;resolve({code:-1,stdout,stderr:stderr+"\nКоманда остановлена: превышено время 120 секунд."})}},120000);
+  const timer=setTimeout(()=>{child.kill();if(!finished){finished=true;resolve({code:-1,stdout,stderr:stderr+"
+Команда остановлена: превышено время 120 секунд."})}},120000);
   child.stdout.on("data",d=>stdout=cap(stdout+d.toString()));child.stderr.on("data",d=>stderr=cap(stderr+d.toString()));
-  child.on("error",e=>{if(!finished){finished=true;clearTimeout(timer);resolve({code:-1,stdout,stderr:stderr+"\n"+e.message})}});
+  child.on("error",e=>{if(!finished){finished=true;clearTimeout(timer);resolve({code:-1,stdout,stderr:stderr+"
+"+e.message})}});
   child.on("close",code=>{if(!finished){finished=true;clearTimeout(timer);resolve({code,stdout,stderr})}});
  });
 });
@@ -81,3 +83,4 @@ ipcMain.handle("external:open",async(_,url)=>{if(typeof url==="string"&&/^https:
 ipcMain.handle("model:get-config",()=>({provider:modelConfig.provider,baseUrl:modelConfig.baseUrl,model:modelConfig.model,configured:!!modelConfig.apiKey}));
 ipcMain.handle("model:set-config",async(_,next)=>{if(!next||typeof next!=="object")throw new Error("Некорректные настройки модели");const baseUrl=String(next.baseUrl||"").trim().replace(/\/$/,"");const model=String(next.model||"").trim();const apiKey=String(next.apiKey||"").trim();if(!/^https:\/\//.test(baseUrl))throw new Error("Укажи HTTPS-адрес API");if(!model)throw new Error("Укажи название модели");if(apiKey)await saveModelConfig({provider:"qwen",baseUrl,model,apiKey});else await saveModelConfig({provider:"qwen",baseUrl,model});return{configured:!!modelConfig.apiKey};});
 ipcMain.handle("model:chat",async(_,messages)=>{if(!modelConfig.apiKey)throw new Error("Сначала добавь API-ключ Qwen в настройках модели");if(!Array.isArray(messages)||!messages.length||messages.length>80)throw new Error("История чата некорректна");const safeMessages=messages.map(m=>({role:["system","user","assistant"].includes(m.role)?m.role:"user",content:String(m.content||"").slice(0,20000)}));const response=await fetch(modelConfig.baseUrl+"/chat/completions",{method:"POST",headers:{"Authorization":"Bearer "+modelConfig.apiKey,"Content-Type":"application/json"},body:JSON.stringify({model:modelConfig.model,messages:safeMessages,temperature:0.6})});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error?.message||"Ошибка API модели: HTTP "+response.status);const answer=data.choices?.[0]?.message?.content;if(typeof answer!=="string"||!answer.trim())throw new Error("Модель вернула пустой ответ");return{content:answer,model:data.model||modelConfig.model};});
+ipcMain.handle("app:menu-action",(_,action)=>{const w=BrowserWindow.getFocusedWindow();if(action==="quit")app.quit();else if(action==="minimize")w?.minimize();else if(action==="fullscreen"&&w)w.setFullScreen(!w.isFullScreen());else if(action==="reload")w?.webContents.reload();else if(action==="zoom-in"&&w)w.webContents.setZoomLevel(w.webContents.getZoomLevel()+0.5);else if(action==="zoom-out"&&w)w.webContents.setZoomLevel(w.webContents.getZoomLevel()-0.5);else if(action==="zoom-reset"&&w)w.webContents.setZoomLevel(0);return true;});
