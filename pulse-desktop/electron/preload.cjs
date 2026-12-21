@@ -5,5 +5,6 @@ contextBridge.exposeInMainWorld("pulseDesktop",{
  writeFile:(relative,content)=>ipcRenderer.invoke("project:write-file",relative,content),
  runCommand:(command,args)=>ipcRenderer.invoke("terminal:run",command,args),
  getVersion:()=>ipcRenderer.invoke("app:version"),
+ setLanguage:language=>ipcRenderer.invoke("app:set-language",language),
  openExternal:url=>ipcRenderer.invoke("external:open",url)
 });
