@@ -208,3 +208,39 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 .modeSwitcher button:hover{background:#292632;color:#eee!important}
 .modeSwitcher button.selected{background:#302b3b;border-color:#55476e;color:#e8ddff!important;box-shadow:0 2px 8px #0003}
 @media(max-width:1100px){.modeSwitcher{margin-right:0}.modeSwitcher button{padding:6px 8px;font-size:9px}.topHeader{gap:8px}}
+
+
+/* PULSE AI Desktop Beta 2.3 — ChatGPT-inspired blue user bubbles and live thinking state. */
+.chatMessage.user{
+  background:#174ea6!important;
+  border:1px solid #2866c7!important;
+  border-radius:18px 18px 5px 18px!important;
+  box-shadow:0 3px 14px #0b3d8733;
+  padding:13px 17px!important;
+}
+.chatMessage.user b,.chatMessage.user p{color:#f7faff!important}
+.thinkingState{
+  align-self:flex-start;
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  min-height:40px;
+  padding:9px 13px;
+  border:1px solid #2859a0;
+  border-radius:14px;
+  background:linear-gradient(110deg,#142c50,#18243a);
+  color:#c8dcff!important;
+  font-size:12px;
+  letter-spacing:.1px;
+  box-shadow:0 4px 18px #0a3c8026;
+  animation:thinkingAppear .22s ease-out both;
+}
+.thinkingMark{width:17px;height:17px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;gap:2px;background:#1d5db3;box-shadow:0 0 0 4px #2563eb22}
+.thinkingMark i,.thinkingDots i{display:block;width:3px;height:3px;border-radius:50%;background:#d9e9ff;animation:pulseThinking 1.05s ease-in-out infinite}
+.thinkingMark i:nth-child(2),.thinkingDots i:nth-child(2){animation-delay:.15s}
+.thinkingMark i:nth-child(3),.thinkingDots i:nth-child(3){animation-delay:.3s}
+.thinkingDots{display:inline-flex;align-items:center;gap:3px;margin-left:1px}
+.thinkingDots i{width:4px;height:4px;background:#6ea8ff}
+@keyframes pulseThinking{0%,60%,100%{opacity:.35;transform:translateY(0) scale(.8)}30%{opacity:1;transform:translateY(-2px) scale(1.15)}}
+@keyframes thinkingAppear{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.thinkingMark i,.thinkingDots i,.thinkingState{animation:none!important}}
