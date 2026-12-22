@@ -141,7 +141,7 @@ async function runAgentTool(name,args){
  }
  if(name==="create_project_file"){
   if(!projectRoot)throw new Error("Сначала подключи папку проекта");
-  const relative=String(args.path||"").trim(),content=String(args.content??"");const target=safePath(relative);const parent=await insideRoot(path.dirname(target));if(!target.startsWith(parent+path.sep))throw new Error("Недопустимый путь");if(Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Файл превышает лимит 2 МБ");try{await fs.access(target);throw new Error("Файл уже существует; используй изменение существующего файла");}catch(e){if(e.message==="Файл уже существует; используй изменение существующего файла")throw e;}
+  const relative=String(args.path||"").trim(),content=String(args.content??"");const target=safePath(relative);const parent=await insideRoot(path.dirname(target));if(!target.startsWith(parent+path.sep))throw new Error("Недопустимый путь");if(Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Файл превышает лимит 2 МБ");let exists=false;try{await fs.access(target);exists=true;}catch(e){if(e.code!=="ENOENT")throw e;}if(exists)throw new Error("Файл уже существует; используй изменение существующего файла");
   const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Создать файл","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение создания файла",message:"Разрешить агенту создать файл?",detail:relative});
   if(answer.response!==0)return{approved:false,message:"Пользователь отменил создание файла"};
   await fs.writeFile(target,content,{encoding:"utf8",flag:"wx"});return{approved:true,path:relative,message:"Файл создан."};
