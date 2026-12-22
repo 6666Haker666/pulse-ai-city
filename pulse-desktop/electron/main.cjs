@@ -118,16 +118,16 @@ async function agentWebSearch(query){
  if(!response.ok)throw new Error("Поиск недоступен: HTTP "+response.status);
  const html=await response.text();
  const decode=s=>String(s||"").replace(/&amp;/g,"&").replace(/&quot;/g,'"').replace(/&#x27;|&#39;/g,"'").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/<[^>]*>/g,"").trim();
- const results=[];const re=/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\\s\\S]*?)<\\/a>/gi;let hit;
- while((hit=re.exec(html))&&results.length<8){let href=hit[1];try{const u=new URL(href,"https://html.duckduckgo.com");const redirect=u.searchParams.get("uddg");if(redirect)href=decodeURIComponent(redirect);}catch{}const around=html.slice(hit.index,hit.index+1800);const sn=around.match(/class="result__snippet"[^>]*>([\\s\\S]*?)<\\/[^>]+>/i);results.push({title:decode(hit[2]),url:href,snippet:decode(sn?.[1]||"")});}
+ const results=[];const re=/<a[^>]*class="result__a"[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi;let hit;
+ while((hit=re.exec(html))&&results.length<8){let href=hit[1];try{const u=new URL(href,"https://html.duckduckgo.com");const redirect=u.searchParams.get("uddg");if(redirect)href=decodeURIComponent(redirect);}catch{}const around=html.slice(hit.index,hit.index+1800);const sn=around.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/[^>]+>/i);results.push({title:decode(hit[2]),url:href,snippet:decode(sn?.[1]||"")});}
  return results;
 }
 async function runAgentCommand(command,args){
  const allowed=["npm","npx","node","git","python","py","dotnet","cargo","rustc","go","javac","java"];
  if(!projectRoot||!allowed.includes(command)||!Array.isArray(args)||args.length>40||args.some(a=>typeof a!=="string"||a.length>500))throw new Error("Команда не разрешена или проект не выбран");
- const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Разрешить","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение команды",message:"Разрешить агенту выполнить команду?",detail:command+" "+args.join(" ")+"\\nПапка: "+projectRoot});
+ const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Разрешить","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение команды",message:"Разрешить агенту выполнить команду?",detail:command+" "+args.join(" ")+"\nПапка: "+projectRoot});
  if(answer.response!==0)return{approved:false,message:"Пользователь отменил выполнение команды"};
- return await new Promise(resolve=>{const child=spawn(command,args,{cwd:projectRoot,shell:false,windowsHide:true});let stdout="",stderr="",finished=false;const cap=s=>s.length>50000?s.slice(-50000):s;const timer=setTimeout(()=>{child.kill();if(!finished){finished=true;resolve({code:-1,stdout,stderr:stderr+"\\nОстановлено по лимиту 120 секунд."})}},120000);child.stdout.on("data",d=>stdout=cap(stdout+d.toString()));child.stderr.on("data",d=>stderr=cap(stderr+d.toString()));child.on("error",e=>{if(!finished){finished=true;clearTimeout(timer);resolve({code:-1,stdout,stderr:stderr+"\\n"+e.message})}});child.on("close",code=>{if(!finished){finished=true;clearTimeout(timer);resolve({code,stdout,stderr})}});});
+ return await new Promise(resolve=>{const child=spawn(command,args,{cwd:projectRoot,shell:false,windowsHide:true});let stdout="",stderr="",finished=false;const cap=s=>s.length>50000?s.slice(-50000):s;const timer=setTimeout(()=>{child.kill();if(!finished){finished=true;resolve({code:-1,stdout,stderr:stderr+"\nОстановлено по лимиту 120 секунд."})}},120000);child.stdout.on("data",d=>stdout=cap(stdout+d.toString()));child.stderr.on("data",d=>stderr=cap(stderr+d.toString()));child.on("error",e=>{if(!finished){finished=true;clearTimeout(timer);resolve({code:-1,stdout,stderr:stderr+"\n"+e.message})}});child.on("close",code=>{if(!finished){finished=true;clearTimeout(timer);resolve({code,stdout,stderr})}});});
 }
 async function runAgentTool(name,args){
  if(!args||typeof args!=="object"||Array.isArray(args))args={};
@@ -142,13 +142,13 @@ async function runAgentTool(name,args){
  if(name==="write_project_file"){
   if(!projectRoot)throw new Error("Сначала подключи папку проекта");
   const relative=String(args.path||""),content=String(args.content??"");const target=await insideRoot(safePath(relative));const stat=await fs.stat(target);if(!stat.isFile()||stat.size>2*1024*1024||Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Разрешено изменять только существующие файлы до 2 МБ");
-  const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Сохранить изменения","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение изменения файла",message:"Разрешить агенту изменить файл?",detail:relative+"\\nРазмер нового содержимого: "+Buffer.byteLength(content,"utf8")+" байт"});
+  const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Сохранить изменения","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение изменения файла",message:"Разрешить агенту изменить файл?",detail:relative+"\nРазмер нового содержимого: "+Buffer.byteLength(content,"utf8")+" байт"});
   if(answer.response!==0)return{approved:false,message:"Пользователь отменил изменение файла"};
   const backupDir=path.join(app.getPath("userData"),"agent-backups");await fs.mkdir(backupDir,{recursive:true});const backupName=Date.now()+"-"+path.basename(relative)+".bak";await fs.copyFile(target,path.join(backupDir,backupName));await fs.writeFile(target,content,"utf8");return{approved:true,path:relative,backup:backupName,message:"Файл сохранён; исходная копия создана в резервных копиях PULSE AI."};
  }
  if(name==="run_project_command")return await runAgentCommand(String(args.command||""),Array.isArray(args.args)?args.args.map(String):[]);
  if(name==="search_memory"){
-  const file=path.join(app.getPath("userData"),"agent-memory.json");let entries=[];try{entries=JSON.parse(await fs.readFile(file,"utf8"))}catch{}const terms=String(args.query||"").toLowerCase().split(/\\s+/).filter(Boolean);return entries.filter(x=>terms.some(t=>(x.text||"").toLowerCase().includes(t))).slice(-10);
+  const file=path.join(app.getPath("userData"),"agent-memory.json");let entries=[];try{entries=JSON.parse(await fs.readFile(file,"utf8"))}catch{}const terms=String(args.query||"").toLowerCase().split(/\s+/).filter(Boolean);return entries.filter(x=>terms.some(t=>(x.text||"").toLowerCase().includes(t))).slice(-10);
  }
  if(name==="save_memory"){
   const textValue=String(args.text||"").trim();if(!textValue||textValue.length>2000)throw new Error("Запись памяти должна содержать от 1 до 2000 символов");
@@ -190,7 +190,7 @@ async function runAgent(messages,mode){
    history.push({role:"tool",tool_call_id:call.id,content:JSON.stringify(result).slice(0,12000)});
   }
  }
- return{content:(lastText?lastText+"\\n\\n":"")+"Достигнут лимит из 10 шагов агента. Можно продолжить следующей командой.",steps:10};
+ return{content:(lastText?lastText+"\n\n":"")+"Достигнут лимит из 10 шагов агента. Можно продолжить следующей командой.",steps:10};
 }
 \nipcMain.handle("agent:run",async(_,payload)=>runAgent(payload?.messages,payload?.mode));\nipcMain.handle("app:version",()=>app.getVersion());
 ipcMain.handle("app:set-language",(_,language)=>{setNativeMenu(language==="en"?"en":"ru");return true;});
