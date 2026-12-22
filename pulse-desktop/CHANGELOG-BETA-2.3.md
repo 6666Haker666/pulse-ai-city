@@ -7,3 +7,5 @@
 
 ## Important scope note
 This is an initial UI and versioning increment. It does not yet add autonomous agent execution, new model capabilities, web search, persistent cross-device memory, or additional computer-control tools. Those require separate implementation and security/testing work.
+
+- Added a dedicated GitHub Actions workflow for the Windows x64 installer.
