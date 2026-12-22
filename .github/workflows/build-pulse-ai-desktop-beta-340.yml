@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - pulse-ai-desktop-beta-3.4.0-work
+      - pulse-ai-desktop-beta-3.4.0-fix-work
     paths:
       - "pulse-desktop/**"
       - ".github/workflows/build-pulse-ai-desktop-beta-340.yml"
