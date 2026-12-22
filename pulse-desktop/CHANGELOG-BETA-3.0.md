@@ -25,6 +25,7 @@ These are the next engineering milestones, not features to advertise as availabl
 - Operating-system control beyond the existing limited project-folder tools.
 
 ## Build validation
+- Electron IPC bridge and main-process syntax are checked in CI before packaging.
 - CI runs Node syntax checks for the Electron main/preload files and packages the Windows x64 installer.
 
 ## Safety
