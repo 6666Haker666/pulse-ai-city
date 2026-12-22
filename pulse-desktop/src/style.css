@@ -257,12 +257,6 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 @media(hover:none){.messageActions{opacity:1;transform:none;pointer-events:auto}}
 @media(max-width:600px){.messageActions button span{display:none}.messageActions button{padding:6px}}
 
-/* Beta 3.0 — explicit agent action */
-.agentRun{display:inline-flex;align-items:center;gap:6px;border:1px solid #55476e!important;border-radius:8px;background:#282332!important;color:#e4d8ff!important;padding:8px 11px;font:600 10px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
-.agentRun:hover{background:#39304a!important;border-color:#8066ae!important}
-.agentRun:disabled{opacity:.42;cursor:not-allowed}
-
-
 /* PULSE AI Desktop Beta 3.1.0 — message actions live below the bubble, never over text. */
 .messageRow{
   display:flex;
