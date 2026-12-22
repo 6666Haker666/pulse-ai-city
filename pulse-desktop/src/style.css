@@ -258,9 +258,6 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 @media(max-width:600px){.messageActions button span{display:none}.messageActions button{padding:6px}}
 
 /* Beta 3.0 — explicit agent action */
-.agentRun{display:inline-flex;align-items:center;gap:6px;border:1px solid #55476e!important;border-radius:8px;background:#282332!important;color:#e4d8ff!important;padding:8px 11px;font:600 10px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
-.agentRun:hover{background:#39304a!important;border-color:#8066ae!important}
-.agentRun:disabled{opacity:.42;cursor:not-allowed}
 
 
 /* PULSE AI Desktop Beta 3.1.0 — message actions live below the bubble, never over text. */
@@ -339,3 +336,13 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
   .messageRow{max-width:94%}
   .messageRow .chatMessage{max-width:100%}
 }
+
+
+/* PULSE AI Desktop Beta 3.2.0 — text-to-image controls and inline results. */
+.imageModeToggle{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;border-radius:8px;background:transparent;color:#aeb3c0!important;padding:7px 9px;font:500 10px "DM Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.imageModeToggle:hover{background:#252630;color:#e7e1f5!important}
+.imageModeToggle.active{background:#302b3b;border-color:#65527e;color:#e8ddff!important}
+.generatedImage{display:block;width:min(100%,640px);height:auto;max-height:640px;object-fit:contain;margin:12px 0 2px;border-radius:12px;border:1px solid #3b3d48;background:#101115}
+.imageSettings{margin-top:16px}
+.imageSettings input{width:100%;box-sizing:border-box}
+.imageSettings small{line-height:1.5}
