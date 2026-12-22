@@ -25,6 +25,11 @@ jobs:
       - name: Install dependencies
         working-directory: pulse-desktop
         run: npm install
+      - name: Check Electron main and preload syntax
+        working-directory: pulse-desktop
+        run: |
+          node --check electron/main.cjs
+          node --check electron/preload.cjs
       - name: Build Windows installer
         working-directory: pulse-desktop
         run: npm run dist:win
