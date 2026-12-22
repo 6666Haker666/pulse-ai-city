@@ -28,4 +28,4 @@ These are the next engineering milestones, not features to advertise as availabl
 - CI runs Node syntax checks for the Electron main/preload files and packages the Windows x64 installer.
 
 ## Safety
-PULSE AI must not silently run commands, overwrite files, install software, publish code, or control the computer. Each consequential action must be previewed and explicitly approved by the user.
+PULSE AI must not silently run commands, overwrite files, install software, publish code, or control the computer. Sensitive project files such as .env files, private keys, and credential files are excluded from agent file access. Each consequential action must be previewed and explicitly approved by the user.
