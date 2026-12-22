@@ -200,3 +200,11 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 /* Beta 1.9 — blend the menu into the native overlay title bar, like ChatGPT/Codex. */
 .customMenuBar{padding-right:144px;-webkit-app-region:drag;}
 .customMenuBar .menuEntry,.customMenuBar .menuTrigger,.customMenuBar .menuDropdown,.customMenuBar .menuDropdown button{-webkit-app-region:no-drag;}
+
+
+/* PULSE AI Desktop Beta 2.2 — persistent dual-mode selector */
+.modeSwitcher{display:flex;align-items:center;gap:3px;padding:3px;border:1px solid #35333e;border-radius:10px;background:#191a20;margin-left:auto;margin-right:18px}
+.modeSwitcher button{border:1px solid transparent;border-radius:7px;background:transparent;color:#aaa!important;padding:7px 12px;font:600 10px 'DM Sans',sans-serif;white-space:nowrap;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.modeSwitcher button:hover{background:#292632;color:#eee!important}
+.modeSwitcher button.selected{background:#302b3b;border-color:#55476e;color:#e8ddff!important;box-shadow:0 2px 8px #0003}
+@media(max-width:1100px){.modeSwitcher{margin-right:0}.modeSwitcher button{padding:6px 8px;font-size:9px}.topHeader{gap:8px}}
