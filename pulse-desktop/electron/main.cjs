@@ -114,7 +114,7 @@ ipcMain.handle("terminal:run",async(_,command,args)=>{
 
 function isSensitiveProjectPath(relative){
  const base=path.basename(String(relative||"")).toLowerCase();
- return /^\\.env(?:\\.|$)/.test(base)||[".npmrc","id_rsa","id_ed25519","credentials.json","secrets.json"].includes(base)||/\\.(pem|key|p12|pfx|keystore)$/i.test(base);
+ return /^\.env(?:\.|$)/.test(base)||[".npmrc","id_rsa","id_ed25519","credentials.json","secrets.json"].includes(base)||/\.(pem|key|p12|pfx|keystore)$/i.test(base);
 }
 async function agentWebSearch(query){
  const url="https://html.duckduckgo.com/html/?q="+encodeURIComponent(String(query||"").slice(0,300));
