@@ -3,10 +3,10 @@ const path=require("node:path");
 const fs=require("node:fs/promises");
 const {spawn}=require("node:child_process");
 let projectRoot=null;
-let modelConfig={provider:"ollama",baseUrl:"http://127.0.0.1:11434",model:"hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M",apiKey:""};
+let modelConfig={provider:"ollama",baseUrl:"http://127.0.0.1:11434",model:"hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M",apiKey:"",imageApiKey:""};
 const configFile=()=>path.join(app.getPath("userData"),"model-config.json");
-async function loadModelConfig(){try{const saved=JSON.parse(await fs.readFile(configFile(),"utf8"));modelConfig={...modelConfig,...saved,apiKey:saved.encryptedKey&&safeStorage.isEncryptionAvailable()?safeStorage.decryptString(Buffer.from(saved.encryptedKey,"base64")):""};if(modelConfig.model==="hf.co/richardyoung/Qwen3-8B-Abliterated-GGUF:Q4_K_M")modelConfig.model="hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M";}catch{}}
-async function saveModelConfig(next){modelConfig={...modelConfig,...next};const encryptedKey=modelConfig.apiKey&&safeStorage.isEncryptionAvailable()?safeStorage.encryptString(modelConfig.apiKey).toString("base64"):"";await fs.mkdir(app.getPath("userData"),{recursive:true});await fs.writeFile(configFile(),JSON.stringify({provider:modelConfig.provider,baseUrl:modelConfig.baseUrl,model:modelConfig.model,encryptedKey}),"utf8");}
+async function loadModelConfig(){try{const saved=JSON.parse(await fs.readFile(configFile(),"utf8"));modelConfig={...modelConfig,...saved,apiKey:saved.encryptedKey&&safeStorage.isEncryptionAvailable()?safeStorage.decryptString(Buffer.from(saved.encryptedKey,"base64")):"",imageApiKey:saved.encryptedImageKey&&safeStorage.isEncryptionAvailable()?safeStorage.decryptString(Buffer.from(saved.encryptedImageKey,"base64")):""};if(modelConfig.model==="hf.co/richardyoung/Qwen3-8B-Abliterated-GGUF:Q4_K_M")modelConfig.model="hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M";}catch{}}
+async function saveModelConfig(next){modelConfig={...modelConfig,...next};const encryptedKey=modelConfig.apiKey&&safeStorage.isEncryptionAvailable()?safeStorage.encryptString(modelConfig.apiKey).toString("base64"):"";const encryptedImageKey=modelConfig.imageApiKey&&safeStorage.isEncryptionAvailable()?safeStorage.encryptString(modelConfig.imageApiKey).toString("base64"):"";await fs.mkdir(app.getPath("userData"),{recursive:true});await fs.writeFile(configFile(),JSON.stringify({provider:modelConfig.provider,baseUrl:modelConfig.baseUrl,model:modelConfig.model,encryptedKey,encryptedImageKey}),"utf8");}
 const dev=!app.isPackaged;
 let ollamaProcess=null;
 let ollamaStartAttempt=null;
@@ -206,6 +206,20 @@ async function runAgent(messages,mode){
 }
 
 ipcMain.handle("agent:run",async(_,payload)=>runAgent(payload?.messages,payload?.mode));
+
+ipcMain.handle("image:generate",async(_,prompt)=>{
+ const description=String(prompt||"").trim();
+ if(!description||description.length>4000)throw new Error("Опиши изображение (до 4000 символов)");
+ if(!modelConfig.imageApiKey)throw new Error("Для генерации изображений добавь API-ключ OpenAI в настройках PULSE AI");
+ const response=await fetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+modelConfig.imageApiKey},body:JSON.stringify({model:"gpt-image-1",prompt:description,size:"1024x1024",quality:"medium",output_format:"png"}),signal:AbortSignal.timeout(180000)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error?.message||"Ошибка генерации изображения: HTTP "+response.status);
+ const image=data.data?.[0]?.b64_json;
+ if(!image)throw new Error("Сервис не вернул изображение");
+ return{dataUrl:"data:image/png;base64,"+image,format:"png"};
+});
+ipcMain.handle("image:set-key",async(_,key)=>{modelConfig.imageApiKey=String(key||"").trim();await saveModelConfig({imageApiKey:modelConfig.imageApiKey});return{configured:!!modelConfig.imageApiKey};});
+
 ipcMain.handle("app:version",()=>app.getVersion());
 ipcMain.handle("app:set-language",(_,language)=>{setNativeMenu(language==="en"?"en":"ru");return true;});
 ipcMain.handle("external:open",async(_,url)=>{if(typeof url==="string"&&/^https:\/\//.test(url))await shell.openExternal(url);});
