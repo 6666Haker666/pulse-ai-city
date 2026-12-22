@@ -112,6 +112,10 @@ ipcMain.handle("terminal:run",async(_,command,args)=>{
  });
 });
 
+function isSensitiveProjectPath(relative){
+ const base=path.basename(String(relative||"")).toLowerCase();
+ return /^\\.env(?:\\.|$)/.test(base)||[".npmrc","id_rsa","id_ed25519","credentials.json","secrets.json"].includes(base)||/\\.(pem|key|p12|pfx|keystore)$/i.test(base);
+}
 async function agentWebSearch(query){
  const url="https://html.duckduckgo.com/html/?q="+encodeURIComponent(String(query||"").slice(0,300));
  const response=await fetch(url,{headers:{"User-Agent":"Mozilla/5.0 PULSE-AI-Desktop"} ,signal:AbortSignal.timeout(12000)});
@@ -134,21 +138,21 @@ async function runAgentTool(name,args){
  if(name==="web_search")return await agentWebSearch(args.query);
  if(name==="list_project_files"){
   if(!projectRoot)throw new Error("Сначала подключи папку проекта");
-  const out=[];async function walk(dir,depth){if(depth>5||out.length>=250)return;let entries=[];try{entries=await fs.readdir(dir,{withFileTypes:true})}catch{return;}for(const e of entries){if(["node_modules",".git","dist","build",".next","coverage","vendor"].includes(e.name))continue;const full=path.join(dir,e.name),rel=path.relative(projectRoot,full);if(e.isDirectory()){out.push({path:rel,type:"directory"});await walk(full,depth+1);}else{out.push({path:rel,type:"file"});}if(out.length>=250)break;}}await walk(projectRoot,0);return{root:projectRoot,files:out,truncated:out.length>=250};
+  const out=[];async function walk(dir,depth){if(depth>5||out.length>=250)return;let entries=[];try{entries=await fs.readdir(dir,{withFileTypes:true})}catch{return;}for(const e of entries){if(["node_modules",".git","dist","build",".next","coverage","vendor"].includes(e.name))continue;const full=path.join(dir,e.name),rel=path.relative(projectRoot,full);if(isSensitiveProjectPath(rel))continue;if(e.isDirectory()){out.push({path:rel,type:"directory"});await walk(full,depth+1);}else{out.push({path:rel,type:"file"});}if(out.length>=250)break;}}await walk(projectRoot,0);return{root:projectRoot,files:out,truncated:out.length>=250};
  }
  if(name==="read_project_file"){
-  const target=await insideRoot(safePath(String(args.path||"")));const stat=await fs.stat(target);if(!stat.isFile()||stat.size>2*1024*1024)throw new Error("Файл отсутствует или больше 2 МБ");return{path:String(args.path),content:await fs.readFile(target,"utf8")};
+  const relative=String(args.path||"");if(isSensitiveProjectPath(relative))throw new Error("Доступ к файлам с потенциальными секретами запрещён");const target=await insideRoot(safePath(relative));const stat=await fs.stat(target);if(!stat.isFile()||stat.size>2*1024*1024)throw new Error("Файл отсутствует или больше 2 МБ");return{path:String(args.path),content:await fs.readFile(target,"utf8")};
  }
  if(name==="create_project_file"){
   if(!projectRoot)throw new Error("Сначала подключи папку проекта");
-  const relative=String(args.path||"").trim(),content=String(args.content??"");const target=safePath(relative);const parent=await insideRoot(path.dirname(target));if(!target.startsWith(parent+path.sep))throw new Error("Недопустимый путь");if(Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Файл превышает лимит 2 МБ");let exists=false;try{await fs.access(target);exists=true;}catch(e){if(e.code!=="ENOENT")throw e;}if(exists)throw new Error("Файл уже существует; используй изменение существующего файла");
+  const relative=String(args.path||"").trim(),content=String(args.content??"");if(isSensitiveProjectPath(relative))throw new Error("Создание файлов с потенциальными секретами запрещено");const target=safePath(relative);const parent=await insideRoot(path.dirname(target));if(!target.startsWith(parent+path.sep))throw new Error("Недопустимый путь");if(Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Файл превышает лимит 2 МБ");let exists=false;try{await fs.access(target);exists=true;}catch(e){if(e.code!=="ENOENT")throw e;}if(exists)throw new Error("Файл уже существует; используй изменение существующего файла");
   const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Создать файл","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение создания файла",message:"Разрешить агенту создать файл?",detail:relative});
   if(answer.response!==0)return{approved:false,message:"Пользователь отменил создание файла"};
   await fs.writeFile(target,content,{encoding:"utf8",flag:"wx"});return{approved:true,path:relative,message:"Файл создан."};
  }
  if(name==="write_project_file"){
   if(!projectRoot)throw new Error("Сначала подключи папку проекта");
-  const relative=String(args.path||""),content=String(args.content??"");const target=await insideRoot(safePath(relative));const stat=await fs.stat(target);if(!stat.isFile()||stat.size>2*1024*1024||Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Разрешено изменять только существующие файлы до 2 МБ");
+  const relative=String(args.path||""),content=String(args.content??"");if(isSensitiveProjectPath(relative))throw new Error("Изменение файлов с потенциальными секретами запрещено");const target=await insideRoot(safePath(relative));const stat=await fs.stat(target);if(!stat.isFile()||stat.size>2*1024*1024||Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Разрешено изменять только существующие файлы до 2 МБ");
   const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Сохранить изменения","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение изменения файла",message:"Разрешить агенту изменить файл?",detail:relative+"\nРазмер нового содержимого: "+Buffer.byteLength(content,"utf8")+" байт"});
   if(answer.response!==0)return{approved:false,message:"Пользователь отменил изменение файла"};
   const backupDir=path.join(app.getPath("userData"),"agent-backups");await fs.mkdir(backupDir,{recursive:true});const backupName=Date.now()+"-"+path.basename(relative)+".bak";await fs.copyFile(target,path.join(backupDir,backupName));await fs.writeFile(target,content,"utf8");return{approved:true,path:relative,backup:backupName,message:"Файл сохранён; исходная копия создана в резервных копиях PULSE AI."};
