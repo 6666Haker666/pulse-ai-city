@@ -4,7 +4,7 @@
 - Chat message action bar appears on hover or keyboard focus; on touch devices it stays visible.
 - Copy is available for both user and assistant messages.
 - User messages can be edited: the selected prompt returns to the composer and later turns are removed so the conversation can be regenerated from that point.
-- Share action uses the operating system/browser share sheet when available; otherwise it copies the message text for sharing.\n- Added a separate Agent action beside Send. It uses model tool-calling for web search, recursive project file listing, file reading, approved file writes, approved developer commands, and local memory search/save.\n- File writes create a backup first; the app asks for confirmation before every write and command.\n- Local agent memory is stored on the PC and saving a memory item requires confirmation.
+- Share action uses the operating system/browser share sheet when available; otherwise it copies the message text for sharing.\n- Added a separate Agent action beside Send. It uses model tool-calling for web search, recursive project file listing, file reading, approved file writes, approved developer commands, and local memory search/save.\n- Agent can create new files in existing project folders and edit existing files; every create/write action requires confirmation. Existing files are backed up before edits.\n- Agent can run a restricted set of developer commands after a separate confirmation.\n- Local agent memory is stored on the PC and saving a memory item requires confirmation.
 - Version bumped to 3.0.0.
 - Separate Windows x64 build workflow and artifact.
 
