@@ -358,3 +358,23 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 .recentDropdown button{width:100%;border:0;border-radius:6px;background:transparent;color:#d4d3dc;text-align:left;padding:9px 10px;font:500 11px "DM Sans",sans-serif;cursor:pointer}
 .recentDropdown button:hover{background:#34313e;color:#f2edff}
 .task.active{background:#292632;color:#e7ddff}
+
+
+/* PULSE AI Desktop Beta 3.4.0 — restore reliable pointer, text input and keyboard focus. */
+#root{width:100%;height:100vh;min-height:0}
+html,body{width:100%;height:100%;overflow:hidden}
+body{user-select:text;-webkit-user-select:text}
+.app{position:relative;isolation:isolate;min-height:0}
+.app,.app *{-webkit-app-region:no-drag!important}
+.app button,.app input,.app textarea,.app select{pointer-events:auto!important}
+.app input,.app textarea{user-select:text!important;-webkit-user-select:text!important;cursor:text!important}
+.app button{cursor:pointer}
+.composer{position:relative;z-index:8;pointer-events:auto!important}
+.composer textarea{position:relative;z-index:9;display:block;pointer-events:auto!important;user-select:text!important;-webkit-user-select:text!important;-webkit-app-region:no-drag!important;cursor:text!important;touch-action:pan-y}
+.toolsMenuWrap{position:relative;display:inline-flex;align-items:center}
+.toolsDropdown{position:absolute;left:0;bottom:calc(100% + 8px);z-index:50;min-width:190px;padding:5px;border:1px solid #41414a;border-radius:9px;background:#22232a;box-shadow:0 12px 32px #0009;display:flex;flex-direction:column;gap:3px}
+.toolsDropdown button{width:100%;justify-content:flex-start!important;border:0!important;border-radius:6px!important;background:transparent!important;color:#dedde6!important;padding:9px 10px!important;text-align:left;font:500 11px "DM Sans",sans-serif!important;white-space:nowrap}
+.toolsDropdown button:hover{background:#393346!important}
+.customMenuBar{-webkit-app-region:no-drag!important;pointer-events:auto!important}
+.customMenuBar *{-webkit-app-region:no-drag!important}
+.messageRow,.chatMessage,.messageActions{pointer-events:auto}
