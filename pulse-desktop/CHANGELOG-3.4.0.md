@@ -9,3 +9,6 @@
 - Limited submitted conversation history to the latest 60 messages to stay within the backend request limit.
 - Added a five-minute timeout for model requests and Electron syntax checks in the Windows build.
 - Updated the displayed application version to 3.4.0.
+
+- Hardened keyboard shortcut handling and automatic focus when starting a new chat.
+- Added explicit error feedback when the project folder picker fails.
