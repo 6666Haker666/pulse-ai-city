@@ -3,7 +3,7 @@ name: PULSE AI Desktop Beta 3.3.0 Windows Build
 on:
   push:
     branches:
-      - pulse-ai-desktop-beta-3.3.0-clean
+      - pulse-ai-desktop-beta-3.3.0-work
     paths:
       - "pulse-desktop/**"
       - ".github/workflows/build-pulse-ai-desktop-beta-330.yml"
