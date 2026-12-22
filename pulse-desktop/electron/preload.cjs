@@ -13,5 +13,8 @@ contextBridge.exposeInMainWorld("pulseDesktop",{
  sendChat:(messages,freshChat=false)=>ipcRenderer.invoke("model:chat",messages,{freshChat}),
  generateImage:prompt=>ipcRenderer.invoke("image:generate",prompt),
  setImageApiKey:key=>ipcRenderer.invoke("image:set-key",key),
- menuAction:action=>ipcRenderer.invoke("app:menu-action",action)
+ menuAction:action=>ipcRenderer.invoke("app:menu-action",action),
+ beginWindowMove:(screenX,screenY)=>ipcRenderer.send("window:move-start",{screenX,screenY}),
+ updateWindowMove:(screenX,screenY)=>ipcRenderer.send("window:move-update",{screenX,screenY}),
+ endWindowMove:()=>ipcRenderer.send("window:move-end")
 });
