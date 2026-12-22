@@ -204,7 +204,8 @@ async function runAgent(messages,mode){
  }
  return{content:(lastText?lastText+"\n\n":"")+"Достигнут лимит из 10 шагов агента. Можно продолжить следующей командой.",steps:10};
 }
-\nipcMain.handle("agent:run",async(_,payload)=>runAgent(payload?.messages,payload?.mode));\nipcMain.handle("app:version",()=>app.getVersion());
+
+ipcMain.handle("agent:run",async(_,payload)=>runAgent(payload?.messages,payload?.mode));\nipcMain.handle("app:version",()=>app.getVersion());
 ipcMain.handle("app:set-language",(_,language)=>{setNativeMenu(language==="en"?"en":"ru");return true;});
 ipcMain.handle("external:open",async(_,url)=>{if(typeof url==="string"&&/^https:\/\//.test(url))await shell.openExternal(url);});
 
