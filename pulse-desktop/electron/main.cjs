@@ -72,6 +72,19 @@ function setNativeMenu(language="ru"){
  Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+const windowMoveOrigins=new Map();
+ipcMain.on("window:move-start",(event,point)=>{
+ const w=BrowserWindow.fromWebContents(event.sender);
+ if(!w||!point||!Number.isFinite(point.screenX)||!Number.isFinite(point.screenY))return;
+ const bounds=w.getBounds();
+ windowMoveOrigins.set(event.sender.id,{x:point.screenX,y:point.screenY,windowX:bounds.x,windowY:bounds.y});
+});
+ipcMain.on("window:move-update",(event,point)=>{
+ const w=BrowserWindow.fromWebContents(event.sender),origin=windowMoveOrigins.get(event.sender.id);
+ if(!w||!origin||!point||!Number.isFinite(point.screenX)||!Number.isFinite(point.screenY))return;
+ w.setPosition(Math.round(origin.windowX+point.screenX-origin.x),Math.round(origin.windowY+point.screenY-origin.y));
+});
+ipcMain.on("window:move-end",event=>windowMoveOrigins.delete(event.sender.id));
 function create(){
  const w=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:680,backgroundColor:"#101114",title:"",titleBarStyle:"hidden",titleBarOverlay:{color:"#17181d",symbolColor:"#d6d6dc",height:30},webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  if(dev)w.loadURL("http://127.0.0.1:5173");else w.loadFile(path.join(__dirname,"../dist/index.html"));
