@@ -139,6 +139,13 @@ async function runAgentTool(name,args){
  if(name==="read_project_file"){
   const target=await insideRoot(safePath(String(args.path||"")));const stat=await fs.stat(target);if(!stat.isFile()||stat.size>2*1024*1024)throw new Error("Файл отсутствует или больше 2 МБ");return{path:String(args.path),content:await fs.readFile(target,"utf8")};
  }
+ if(name==="create_project_file"){
+  if(!projectRoot)throw new Error("Сначала подключи папку проекта");
+  const relative=String(args.path||"").trim(),content=String(args.content??"");const target=safePath(relative);const parent=await insideRoot(path.dirname(target));if(!target.startsWith(parent+path.sep))throw new Error("Недопустимый путь");if(Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Файл превышает лимит 2 МБ");try{await fs.access(target);throw new Error("Файл уже существует; используй изменение существующего файла");}catch(e){if(e.message==="Файл уже существует; используй изменение существующего файла")throw e;}
+  const answer=await dialog.showMessageBox(BrowserWindow.getFocusedWindow(),{type:"warning",buttons:["Создать файл","Отмена"],defaultId:1,cancelId:1,title:"PULSE AI — подтверждение создания файла",message:"Разрешить агенту создать файл?",detail:relative});
+  if(answer.response!==0)return{approved:false,message:"Пользователь отменил создание файла"};
+  await fs.writeFile(target,content,{encoding:"utf8",flag:"wx"});return{approved:true,path:relative,message:"Файл создан."};
+ }
  if(name==="write_project_file"){
   if(!projectRoot)throw new Error("Сначала подключи папку проекта");
   const relative=String(args.path||""),content=String(args.content??"");const target=await insideRoot(safePath(relative));const stat=await fs.stat(target);if(!stat.isFile()||stat.size>2*1024*1024||Buffer.byteLength(content,"utf8")>2*1024*1024)throw new Error("Разрешено изменять только существующие файлы до 2 МБ");
@@ -168,6 +175,7 @@ async function runAgent(messages,mode){
   {type:"function",function:{name:"web_search",description:"Искать актуальную информацию в интернете и возвращать ссылки и сниппеты.",parameters:{type:"object",properties:{query:{type:"string"}},required:["query"]}}},
   {type:"function",function:{name:"list_project_files",description:"Рекурсивно перечислить файлы подключённого проекта.",parameters:{type:"object",properties:{},additionalProperties:false}}},
   {type:"function",function:{name:"read_project_file",description:"Прочитать текст существующего файла в подключённом проекте.",parameters:{type:"object",properties:{path:{type:"string"}},required:["path"]}}},
+  {type:"function",function:{name:"create_project_file",description:"Создать новый файл в существующей папке проекта после подтверждения пользователя.",parameters:{type:"object",properties:{path:{type:"string"},content:{type:"string"}},required:["path","content"]}}},
   {type:"function",function:{name:"write_project_file",description:"Предложить и после подтверждения пользователя записать содержимое в существующий файл проекта. Новые файлы не создаёт.",parameters:{type:"object",properties:{path:{type:"string"},content:{type:"string"}},required:["path","content"]}}},
   {type:"function",function:{name:"run_project_command",description:"После подтверждения пользователя выполнить разрешённую команду разработчика в папке проекта.",parameters:{type:"object",properties:{command:{type:"string"},args:{type:"array",items:{type:"string"}}},required:["command","args"]}}},
   {type:"function",function:{name:"search_memory",description:"Найти ранее сохранённые пользователем факты.",parameters:{type:"object",properties:{query:{type:"string"}},required:["query"]}}},
