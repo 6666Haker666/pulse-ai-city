@@ -346,3 +346,15 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 .imageSettings{margin-top:16px}
 .imageSettings input{width:100%;box-sizing:border-box}
 .imageSettings small{line-height:1.5}
+
+
+/* PULSE AI Desktop Beta 3.3.0 — recent tasks menu. */
+.recentHeader{display:flex;align-items:center;justify-content:space-between;margin-top:25px;padding:0 3px;position:relative;z-index:5}
+.recentHeader .recent{margin:0;min-width:0}
+.recentActions{position:relative;display:flex;align-items:center}
+.recentMore{width:28px;height:26px;display:grid;place-items:center;border:1px solid transparent;border-radius:6px;background:transparent;color:#92939e;cursor:pointer;padding:0}
+.recentMore:hover,.recentMore[aria-expanded="true"]{background:#292a32;border-color:#393a44;color:#e5e3ed}
+.recentDropdown{position:absolute;right:0;top:30px;min-width:174px;padding:5px;background:#22232a;border:1px solid #3b3c46;border-radius:9px;box-shadow:0 12px 32px #0008;z-index:30;display:flex;flex-direction:column;gap:3px}
+.recentDropdown button{width:100%;border:0;border-radius:6px;background:transparent;color:#d4d3dc;text-align:left;padding:9px 10px;font:500 11px "DM Sans",sans-serif;cursor:pointer}
+.recentDropdown button:hover{background:#34313e;color:#f2edff}
+.task.active{background:#292632;color:#e7ddff}
