@@ -380,6 +380,20 @@ body{user-select:text;-webkit-user-select:text}
 .messageRow,.chatMessage,.messageActions{pointer-events:auto}
 
 
-/* 3.4.0 focused fix: restore a draggable empty title-bar area while keeping menu controls interactive. */
+/* 3.4.0 window-drag correction: .app * previously overrode the generic drag selector.
+   Give the title bar higher specificity; keep every menu control non-draggable. */
+.app .customMenuBar{
+  -webkit-app-region:drag !important;
+  app-region:drag;
+  cursor:default;
+}
+.app .customMenuBar .menuEntry,
+.app .customMenuBar .menuEntry *,
+.app .customMenuBar .menuTrigger,
+.app .customMenuBar .menuDropdown,
+.app .customMenuBar .menuDropdown *{
+  -webkit-app-region:no-drag !important;
+  app-region:no-drag;
+}
 .customMenuBar{-webkit-app-region:drag!important}
 .customMenuBar *{-webkit-app-region:no-drag!important}
