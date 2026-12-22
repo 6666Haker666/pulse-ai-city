@@ -339,3 +339,8 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
   .messageRow{max-width:94%}
   .messageRow .chatMessage{max-width:100%}
 }
+
+/* Beta 3.2.0 — generated images and clean image-mode control */
+.imageMode{display:inline-flex;align-items:center;gap:6px;border:0!important;background:transparent!important;color:#aaa2bd!important;padding:7px 9px!important;border-radius:7px;font:500 10px 'DM Sans',sans-serif;cursor:pointer}
+.imageMode:hover,.imageMode.active{background:#292435!important;color:#d9c8ff!important}
+.generatedImage{display:block;width:min(100%,520px);height:auto;max-height:620px;object-fit:contain;border-radius:10px;margin-top:12px}
