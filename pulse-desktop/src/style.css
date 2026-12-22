@@ -261,3 +261,81 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 .agentRun{display:inline-flex;align-items:center;gap:6px;border:1px solid #55476e!important;border-radius:8px;background:#282332!important;color:#e4d8ff!important;padding:8px 11px;font:600 10px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
 .agentRun:hover{background:#39304a!important;border-color:#8066ae!important}
 .agentRun:disabled{opacity:.42;cursor:not-allowed}
+
+
+/* PULSE AI Desktop Beta 3.1.0 — message actions live below the bubble, never over text. */
+.messageRow{
+  display:flex;
+  flex-direction:column;
+  align-self:flex-start;
+  align-items:flex-start;
+  width:fit-content;
+  max-width:min(88%,760px);
+  min-width:0;
+  gap:2px;
+}
+.messageRow.user{align-self:flex-end;align-items:flex-end}
+.messageRow .chatMessage{
+  position:static!important;
+  box-sizing:border-box;
+  width:fit-content;
+  max-width:100%;
+  min-width:0;
+  padding:14px 17px!important;
+  margin:0;
+}
+.messageRow .chatMessage p{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.messageRow .messageActions{
+  position:static!important;
+  display:flex;
+  flex:0 0 26px;
+  min-height:26px;
+  height:26px;
+  align-items:center;
+  gap:2px;
+  align-self:flex-start;
+  padding:0 2px;
+  margin:0;
+  opacity:0;
+  transform:none!important;
+  pointer-events:none;
+  transition:opacity .14s ease;
+}
+.messageRow.user .messageActions{align-self:flex-end}
+.messageRow:hover .messageActions,
+.messageRow:focus-within .messageActions{opacity:1;pointer-events:auto}
+.messageRow .messageActions button{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  width:27px;
+  height:26px;
+  min-width:27px;
+  padding:4px!important;
+  border:0!important;
+  outline:0;
+  border-radius:6px;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#aeb3c0!important;
+  cursor:pointer;
+}
+.messageRow .messageActions button:hover{
+  background:transparent!important;
+  color:#fff!important;
+}
+.messageRow.user .messageActions button,
+.messageRow.user .messageActions button:hover{
+  border:0!important;
+  background:transparent!important;
+  color:#c8dcff!important;
+}
+.messageRow .messageActions button span{display:none!important}
+.messageRow .messageActions button:focus-visible{color:#fff!important}
+@media(hover:none){
+  .messageRow .messageActions{opacity:1;pointer-events:auto}
+}
+@media(max-width:600px){
+  .messageRow{max-width:94%}
+  .messageRow .chatMessage{max-width:100%}
+}
