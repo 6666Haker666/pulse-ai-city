@@ -1,4 +1,5 @@
 name: PULSE AI Desktop Beta 3.4.0 Windows Build
+# Rebuild for the dedicated native window drag-region fix.
 
 on:
   push:
