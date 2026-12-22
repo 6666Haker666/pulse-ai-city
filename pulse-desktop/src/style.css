@@ -397,3 +397,15 @@ body{user-select:text;-webkit-user-select:text}
 }
 .customMenuBar{-webkit-app-region:drag!important}
 .customMenuBar *{-webkit-app-region:no-drag!important}
+
+
+/* PULSE AI Desktop 3.4.0 — dedicated empty native window drag handle. */
+.app .customMenuBar .windowDragArea{
+  display:block;
+  flex:1 1 auto;
+  min-width:48px;
+  height:100%;
+  -webkit-app-region:drag !important;
+  app-region:drag;
+  cursor:default;
+}
