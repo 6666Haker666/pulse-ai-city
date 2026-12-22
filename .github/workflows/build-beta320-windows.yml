@@ -1,0 +1,42 @@
+name: Build PULSE AI Desktop Beta 3.2.0 for Windows
+
+on:
+  push:
+    branches:
+      - pulse-ai-desktop-beta-3.2.0-work
+    paths:
+      - "pulse-desktop/**"
+      - ".github/workflows/build-beta320-windows.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install dependencies
+        working-directory: pulse-desktop
+        run: npm install
+      - name: Check Electron main and preload syntax
+        working-directory: pulse-desktop
+        run: |
+          node --check electron/main.cjs
+          node --check electron/preload.cjs
+      - name: Build Windows installer
+        working-directory: pulse-desktop
+        run: npm run dist:win
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PULSE-AI-Beta-3.2.0-Windows-x64
+          path: pulse-desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 14
