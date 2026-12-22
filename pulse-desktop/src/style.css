@@ -256,3 +256,8 @@ button.primaryAction,button.saveSettings,button.saveFile,button.send,button.term
 .messageNotice{align-self:center;position:sticky;top:6px;z-index:5;padding:7px 12px;border:1px solid #3b5682;border-radius:9px;background:#1a2e4d;color:#d8e7ff!important;font-size:11px;box-shadow:0 4px 18px #0005}
 @media(hover:none){.messageActions{opacity:1;transform:none;pointer-events:auto}}
 @media(max-width:600px){.messageActions button span{display:none}.messageActions button{padding:6px}}
+
+/* Beta 3.0 — explicit agent action */
+.agentRun{display:inline-flex;align-items:center;gap:6px;border:1px solid #55476e!important;border-radius:8px;background:#282332!important;color:#e4d8ff!important;padding:8px 11px;font:600 10px 'DM Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.agentRun:hover{background:#39304a!important;border-color:#8066ae!important}
+.agentRun:disabled{opacity:.42;cursor:not-allowed}
