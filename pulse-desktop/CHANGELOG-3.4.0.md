@@ -12,3 +12,6 @@
 
 - Hardened keyboard shortcut handling and automatic focus when starting a new chat.
 - Added explicit error feedback when the project folder picker fails.
+
+- Added Ctrl/Cmd+O (open project), Ctrl/Cmd+S (save selected file), and Ctrl/Cmd+Shift+P (settings).
+- Improved network error reporting for remote model connections.
