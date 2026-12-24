@@ -387,3 +387,7 @@ body{user-select:text;-webkit-user-select:text}
 .voiceStatus{margin:8px auto;padding:7px 12px;max-width:680px;border:1px solid rgba(129,140,248,.2);border-radius:9px;background:rgba(99,102,241,.07);color:#c7d2fe;font-size:12px;text-align:center}
 
 .voiceToggle:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
+
+/* PULSE AI Desktop 3.4.3 — stop generation control */
+.tools .send.stop{background:#c94f5b!important;color:#fff!important;border:0!important;}
+.tools .send.stop:hover{background:#e05d69!important;}
