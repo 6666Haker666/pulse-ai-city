@@ -1,4 +1,4 @@
-const {app,BrowserWindow,ipcMain,dialog,shell,safeStorage}=require("electron");
+const {app,BrowserWindow,ipcMain,dialog,shell,safeStorage,session}=require("electron");
 const path=require("node:path");
 const fs=require("node:fs/promises");
 const {spawn}=require("node:child_process");
@@ -10,6 +10,7 @@ async function saveModelConfig(next){modelConfig={...modelConfig,...next};const 
 const dev=!app.isPackaged;
 let ollamaProcess=null;
 let ollamaStartAttempt=null;
+const activeChatControllers=new Map();
 async function isOllamaReady(){
  try{
   const response=await fetch(modelConfig.baseUrl+"/api/tags",{signal:AbortSignal.timeout(1200)});
@@ -76,7 +77,7 @@ function create(){
  const w=new BrowserWindow({width:1480,height:940,minWidth:1000,minHeight:680,backgroundColor:"#101114",title:"",titleBarStyle:"hidden",titleBarOverlay:{color:"#17181d",symbolColor:"#d6d6dc",height:30},webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});
  if(dev)w.loadURL("http://127.0.0.1:5173");else w.loadFile(path.join(__dirname,"../dist/index.html"));
 }
-app.whenReady().then(async()=>{await loadModelConfig();if(modelConfig.provider==="ollama")await startOllamaIfNeeded();setNativeMenu("ru");create();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)create();});});
+app.whenReady().then(async()=>{session.defaultSession.setPermissionRequestHandler((webContents,permission,callback)=>{const allowed=/^(?:file:\/\/|http:\/\/127\.0\.0\.1:5173)/.test(webContents.getURL());callback(allowed&&(permission==="media"||permission==="audioCapture"));});session.defaultSession.setPermissionCheckHandler((webContents,permission,requestingOrigin)=>{const origin=requestingOrigin||webContents?.getURL?.()||"";return (permission==="media"||permission==="audioCapture")&&/^(?:file:\/\/|http:\/\/127\.0\.0\.1:5173)/.test(origin);});await loadModelConfig();if(modelConfig.provider==="ollama")await startOllamaIfNeeded();setNativeMenu("ru");create();app.on("activate",()=>{if(!BrowserWindow.getAllWindows().length)create();});});
 app.on("before-quit",()=>{if(ollamaProcess&&!ollamaProcess.killed){try{ollamaProcess.kill();}catch{}}});
 app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit();});
 ipcMain.handle("project:open",async()=>{
@@ -136,8 +137,10 @@ ipcMain.handle("image:generate",async(_,prompt)=>{const text=String(prompt||"").
 ipcMain.handle("model:get-status",async()=>{if(modelConfig.provider!=="ollama")return{running:false,installed:false};try{const response=await fetch(modelConfig.baseUrl+"/api/tags",{signal:AbortSignal.timeout(2500)});if(!response.ok)return{running:false,installed:false};const data=await response.json();const models=Array.isArray(data.models)?data.models:[];const wanted=modelConfig.model.toLowerCase();const installed=models.some(item=>String(item.name||"").toLowerCase()===wanted||String(item.model||"").toLowerCase()===wanted);return{running:true,installed,model:modelConfig.model};}catch{return{running:false,installed:false,model:modelConfig.model};}});
 
 ipcMain.handle("model:set-config",async(_,next)=>{if(!next||typeof next!=="object")throw new Error("Некорректные настройки модели");const provider=next.provider==="qwen"?"qwen":"ollama";const baseUrl=String(next.baseUrl||(provider==="ollama"?"http://127.0.0.1:11434":"")).trim().replace(/\/$/,"");const model=String(next.model||"").trim();const apiKey=String(next.apiKey||"").trim();if(provider==="ollama"&&!/^http:\/\/127\.0\.0\.1(?::\d+)?$/.test(baseUrl))throw new Error("Локальная модель должна использовать localhost");if(provider==="qwen"&&!/^https:\/\//.test(baseUrl))throw new Error("Укажи HTTPS-адрес API");if(!model)throw new Error("Укажи название модели");await saveModelConfig({provider,baseUrl,model,apiKey:provider==="qwen"?(apiKey||modelConfig.apiKey):""});return{configured:provider==="ollama"||!!modelConfig.apiKey,provider};});
+ipcMain.on("model:chat:abort",(_,requestId)=>{const controller=activeChatControllers.get(String(requestId||""));if(controller)controller.abort();});
 ipcMain.handle("model:chat",async(_,messages,options={})=>{
  if(!Array.isArray(messages)||!messages.length||messages.length>80)throw new Error("История чата некорректна");
+ const requestId=String(options?.requestId||"");const controller=new AbortController();if(requestId)activeChatControllers.set(requestId,controller);
  const safeMessages=messages.map(m=>({role:["system","user","assistant"].includes(m.role)?m.role:"user",content:String(m.content||"").slice(0,20000)}));
  if(options?.freshChat!==true){
   const memoryFile=path.join(app.getPath("userData"),"agent-memory.json");
@@ -165,12 +168,13 @@ ipcMain.handle("model:chat",async(_,messages,options={})=>{
  const payload=useOllama
   ?{model:modelConfig.model,messages:safeMessages,stream:false,keep_alive:"30m",options:{temperature:0.6,num_ctx:4096,num_batch:128}}
   :{model:modelConfig.model,messages:safeMessages,temperature:0.6,stream:false};
- let response;
+ let response;const requestTimeout=setTimeout(()=>controller.abort(),300000);
  try{
-  response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(payload),signal:AbortSignal.timeout(300000)});
+  response=await fetch(endpoint,{method:"POST",headers,body:JSON.stringify(payload),signal:controller.signal});
  }catch(error){
+  if(controller.signal.aborted)throw new Error("Запрос остановлен");
   throw new Error(useOllama?"Не удалось подключиться к Ollama. Проверь, что Ollama запущена и модель установлена.":"Не удалось подключиться к облачной модели: "+String(error?.message||error));
- }
+ }finally{clearTimeout(requestTimeout);if(requestId&&activeChatControllers.get(requestId)===controller)activeChatControllers.delete(requestId);} 
  const data=await response.json().catch(()=>({}));
  if(!response.ok)throw new Error(data.error?.message||data.error||"Ошибка модели: HTTP "+response.status);
  const answer=useOllama?data.message?.content:data.choices?.[0]?.message?.content;
