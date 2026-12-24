@@ -1,0 +1,64 @@
+name: PULSE AI Desktop Beta 3.4.7 Neural Voice
+
+on:
+  push:
+    branches:
+      - pulse-ai-desktop-beta-3.4.7-neural-voice
+    paths:
+      - "pulse-desktop/**"
+      - ".github/workflows/build-pulse-ai-desktop-beta-347.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Download local Whisper engine and Russian model
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $whisperDir = "pulse-desktop/resources/whisper"
+          $downloadDir = Join-Path $env:RUNNER_TEMP "pulse-whisper-download"
+          New-Item -ItemType Directory -Force -Path $whisperDir, $downloadDir | Out-Null
+          $engineZip = Join-Path $downloadDir "whisper-bin-x64.zip"
+          Invoke-WebRequest -Uri "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip" -OutFile $engineZip
+          $engineHash = (Get-FileHash $engineZip -Algorithm SHA256).Hash.ToLower()
+          if ($engineHash -ne "ecca07b277d943e9b9f4712856a144b857271a6b333104e511e1988e80db582b") { throw "Whisper engine checksum mismatch" }
+          $extractDir = Join-Path $downloadDir "engine"
+          Expand-Archive -LiteralPath $engineZip -DestinationPath $extractDir -Force
+          $cli = Get-ChildItem -Path $extractDir -Recurse -Filter "whisper-cli.exe" | Select-Object -First 1
+          if (-not $cli) { throw "whisper-cli.exe was not found in the official archive" }
+          Copy-Item -Path (Join-Path $cli.Directory.FullName "*") -Destination $whisperDir -Recurse -Force
+          & (Join-Path $whisperDir "whisper-cli.exe") --help *> $null
+          if ($LASTEXITCODE -ne 0) { throw "Whisper executable smoke test failed" }
+          $model = Join-Path $whisperDir "ggml-small-q5_1.bin"
+          Invoke-WebRequest -Uri "https://huggingface.co/ggerganov/whisper.cpp/resolve/98aa99a0a9db05ae2342309f5096248665f7cba3/ggml-small-q5_1.bin" -OutFile $model
+          $modelHash = (Get-FileHash $model -Algorithm SHA256).Hash.ToLower()
+          if ($modelHash -ne "ae85e4a935d7a567bd102fe55afc16bb595bdb618e11b2fc7591bc08120411bb") { throw "Whisper model checksum mismatch" }
+          Invoke-WebRequest -Uri "https://raw.githubusercontent.com/ggml-org/whisper.cpp/master/LICENSE" -OutFile (Join-Path $whisperDir "WHISPER-LICENSE.txt")
+      - name: Install dependencies
+        working-directory: pulse-desktop
+        run: npm install --no-audit --no-fund
+      - name: Check Electron syntax
+        working-directory: pulse-desktop
+        run: npm run check
+      - name: Build Windows installer
+        working-directory: pulse-desktop
+        run: npm run dist:win
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: PULSE-AI-Beta-3.4.7-Live-Voice-Windows-x64
+          path: pulse-desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 14
+
