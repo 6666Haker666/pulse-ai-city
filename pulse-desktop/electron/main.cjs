@@ -3,6 +3,9 @@ const path=require("node:path");
 const os=require("node:os");
 const fs=require("node:fs/promises");
 const {spawn}=require("node:child_process");
+const {Readable}=require("node:stream");
+const {pipeline}=require("node:stream/promises");
+const {createWriteStream}=require("node:fs");
 let projectRoot=null;
 let modelConfig={provider:"ollama",baseUrl:"http://127.0.0.1:11434",model:"hf.co/hellmans/Huihui-Qwen3-8B-abliterated-v2-GGUF:Q4_K_M",apiKey:"",imageApiKey:""};
 const configFile=()=>path.join(app.getPath("userData"),"model-config.json");
@@ -203,3 +206,101 @@ ipcMain.handle("model:chat",async(_,messages,options={})=>{
  return{content:answer,model:data.model||modelConfig.model,performance:useOllama?{loadDurationMs:Number(data.load_duration||0)/1e6,promptTokens:data.prompt_eval_count||0,generatedTokens:data.eval_count||0,tokensPerSecond}:null};
 });
 ipcMain.handle("app:menu-action",(_,action)=>{const w=BrowserWindow.getFocusedWindow();if(action==="quit")app.quit();else if(action==="minimize")w?.minimize();else if(action==="fullscreen"&&w)w.setFullScreen(!w.isFullScreen());else if(action==="reload")w?.webContents.reload();else if(action==="zoom-in"&&w)w.webContents.setZoomLevel(w.webContents.getZoomLevel()+0.5);else if(action==="zoom-out"&&w)w.webContents.setZoomLevel(w.webContents.getZoomLevel()-0.5);else if(action==="zoom-reset"&&w)w.webContents.setZoomLevel(0);return true;});
+
+ 
+// Local Russian neural TTS (Kokoro-RU). Models are downloaded once into userData.
+const ttsRoot=()=>path.join(app.getPath("userData"),"tts","kokoro-ru");
+const ttsRevision="main";
+const ttsBaseUrl="https://huggingface.co/zaakirio/kokoro-ru/resolve/"+ttsRevision+"/";
+const ttsModels={sveta:"onnx/model_quantized.onnx",masha:"onnx/model_quantized.onnx",dima:"onnx/model_dima_quantized.onnx"};
+let ttsRuntimePromise=null;
+let ttsEspeakPromise=null;
+const ttsSessions=new Map();
+const ttsVoices=new Map();
+let ttsVocabPromise=null;
+async function ensureTtsFile(relative,minBytes){
+ const target=path.join(ttsRoot(),relative);
+ try{const stat=await fs.stat(target);if(stat.isFile()&&stat.size>=minBytes)return target;}catch{}
+ await fs.mkdir(path.dirname(target),{recursive:true});
+ const temp=target+".download";
+ const response=await fetch(ttsBaseUrl+relative,{signal:AbortSignal.timeout(600000),headers:{"User-Agent":"PULSE-AI-Desktop"}});
+ if(!response.ok||!response.body)throw new Error("Не удалось скачать файл нейроголоса: HTTP "+response.status);
+ try{
+  await pipeline(Readable.fromWeb(response.body),createWriteStream(temp));
+  const stat=await fs.stat(temp);
+  if(stat.size<minBytes)throw new Error("Скачанный файл нейроголоса неполный");
+  await fs.rename(temp,target);
+ }catch(error){await fs.rm(temp,{force:true}).catch(()=>{});throw error;}
+ return target;
+}
+async function getTtsRuntime(){
+ if(!ttsRuntimePromise)ttsRuntimePromise=(async()=>require("onnxruntime-node"))();
+ return await ttsRuntimePromise;
+}
+async function getTtsEspeak(){
+ if(!ttsEspeakPromise)ttsEspeakPromise=(async()=>{const mod=await import("espeak-ng");return mod.default||mod;})();
+ return await ttsEspeakPromise;
+}
+async function getTtsVocab(){
+ if(!ttsVocabPromise)ttsVocabPromise=(async()=>{const file=await ensureTtsFile("config.json",100);const config=JSON.parse(await fs.readFile(file,"utf8"));if(!config.vocab||typeof config.vocab!=="object")throw new Error("В конфигурации Kokoro-RU нет словаря фонем");return config.vocab;})();
+ return await ttsVocabPromise;
+}
+async function prepareTtsVoice(voice="sveta"){
+ const selected=["sveta","masha","dima"].includes(voice)?voice:"sveta";
+ const modelRelative=ttsModels[selected];
+ const model=await ensureTtsFile(modelRelative,50*1024*1024);
+ const styleFile=await ensureTtsFile("voices/"+selected+".bin",500000);
+ await ensureTtsFile("config.json",100);
+ return {voice:selected,model,styleFile};
+}
+async function getTtsSession(voice){
+ if(ttsSessions.has(voice))return ttsSessions.get(voice);
+ const [ort,files]=await Promise.all([getTtsRuntime(),prepareTtsVoice(voice)]);
+ const session=await ort.InferenceSession.create(files.model,{executionProviders:["cpu"],intraOpNumThreads:Math.max(2,Math.min(6,(os.cpus()?.length||4)-1)),interOpNumThreads:1});
+ ttsSessions.set(voice,session);
+ const styleBuffer=await fs.readFile(files.styleFile);
+ if(styleBuffer.byteLength!==510*256*4)throw new Error("Файл голоса Kokoro-RU имеет неверный размер");
+ ttsVoices.set(voice,new Float32Array(styleBuffer.buffer,styleBuffer.byteOffset,styleBuffer.byteLength/4));
+ return {ort,session,style:ttsVoices.get(voice)};
+}
+function makeWav24k(samples){
+ const count=samples.length,buffer=Buffer.alloc(44+count*2);
+ buffer.write("RIFF",0);buffer.writeUInt32LE(36+count*2,4);buffer.write("WAVE",8);buffer.write("fmt ",12);
+ buffer.writeUInt32LE(16,16);buffer.writeUInt16LE(1,20);buffer.writeUInt16LE(1,22);buffer.writeUInt32LE(24000,24);
+ buffer.writeUInt32LE(48000,28);buffer.writeUInt16LE(2,32);buffer.writeUInt16LE(16,34);buffer.write("data",36);buffer.writeUInt32LE(count*2,40);
+ for(let i=0;i<count;i++){const value=Math.max(-1,Math.min(1,Number(samples[i])||0));buffer.writeInt16LE(value<0?value*32768:value*32767,44+i*2);}
+ return buffer;
+}
+ipcMain.handle("tts:get-status",async()=>{
+ const root=ttsRoot(),exists=async p=>{try{const s=await fs.stat(path.join(root,p));return s.isFile()&&s.size>0;}catch{return false;}};
+ return {femaleReady:await exists("onnx/model_quantized.onnx"),maleReady:await exists("onnx/model_dima_quantized.onnx"),voicesReady:{sveta:await exists("voices/sveta.bin"),masha:await exists("voices/masha.bin"),dima:await exists("voices/dima.bin")}};
+});
+ipcMain.handle("tts:prepare",async(_,voice)=>{
+ const files=await prepareTtsVoice(voice);
+ return {ready:true,voice:files.voice};
+});
+ipcMain.handle("tts:synthesize",async(_,rawText,voice="sveta",rawSpeed=1)=>{
+ const textValue=String(rawText||"").replace(/<think\b[^>]*>[\s\S]*?(?:<\/think\s*>|$)/gi,"").replace(/\x60{3}[\s\S]*?\x60{3}/g," фрагмент кода ").replace(/\s+/g," ").trim().slice(0,5000);
+ if(!textValue)throw new Error("Нет текста для озвучивания");
+ const selected=["sveta","masha","dima"].includes(voice)?voice:"sveta";
+ const speed=Math.max(0.82,Math.min(1.18,Number(rawSpeed)||1));
+ const {ort,session,style}=await getTtsSession(selected);
+ const espeakFactory=await getTtsEspeak();
+ const espeak=await espeakFactory({arguments:["--phonout","pulse-ipa.txt","--ipa=3","-q","-v","ru",'"'+textValue.replace(/"/g,'\\"')+'"']});
+ const ipa=String(espeak.FS.readFile("pulse-ipa.txt",{encoding:"utf8"})||"").replace(/\r/g,"").trim();
+ if(!ipa)throw new Error("Не удалось преобразовать русский текст в фонемы");
+ const vocab=await getTtsVocab();
+ const ids=Array.from(ipa).filter(ch=>Object.prototype.hasOwnProperty.call(vocab,ch)).map(ch=>Number(vocab[ch])).filter(Number.isInteger);
+ if(!ids.length)throw new Error("Не удалось подготовить русский текст для нейроголоса");
+ const row=Math.min(509,Math.max(0,ipa.length-1));
+ const inputIds=BigInt64Array.from([0n,...ids.map(BigInt),0n]);
+ const output=await session.run({
+  input_ids:new ort.Tensor("int64",inputIds,[1,inputIds.length]),
+  style:new ort.Tensor("float32",style.subarray(row*256,(row+1)*256),[1,256]),
+  speed:new ort.Tensor("float32",Float32Array.from([speed]),[1])
+ });
+ const waveform=output.waveform||output[Object.keys(output)[0]];
+ if(!waveform?.data?.length)throw new Error("Kokoro-RU не вернула аудиосигнал");
+ const wav=makeWav24k(waveform.data);
+ return {audio:wav.toString("base64"),sampleRate:24000,voice:selected};
+});
