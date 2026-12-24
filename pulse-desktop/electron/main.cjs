@@ -132,7 +132,7 @@ ipcMain.handle("voice:transcribe",async(_,audioBase64)=>{
  if(typeof audioBase64!=="string"||audioBase64.length>7000000)throw new Error("Аудиозапись слишком большая или имеет неверный формат");
  const audio=Buffer.from(audioBase64,"base64");if(audio.length<44||audio.length>5*1024*1024||audio.toString("ascii",0,4)!=="RIFF"||audio.toString("ascii",8,12)!=="WAVE")throw new Error("Некорректный WAV-файл");
  const whisperDir=app.isPackaged?path.join(process.resourcesPath,"whisper"):path.join(__dirname,"../resources/whisper");const executable=path.join(whisperDir,"whisper-cli.exe");const model=path.join(whisperDir,"ggml-small-q5_1.bin");
- try{await fs.access(executable);await fs.access(model);}catch{throw new Error("Локальный движок Whisper не найден. Установи PULSE AI Desktop 3.4.4.");}
+ try{await fs.access(executable);await fs.access(model);}catch{throw new Error("Локальный движок Whisper не найден. Установи PULSE AI Desktop 3.4.5.");}
  const tempDir=await fs.mkdtemp(path.join(app.getPath("temp"),"pulse-whisper-"));const inputFile=path.join(tempDir,"voice.wav");const outputBase=path.join(tempDir,"transcript");
  try{
   await fs.writeFile(inputFile,audio);
