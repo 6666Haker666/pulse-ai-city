@@ -1,5 +1,6 @@
 const {app,BrowserWindow,ipcMain,dialog,shell,safeStorage,session}=require("electron");
 const path=require("node:path");
+const os=require("node:os");
 const fs=require("node:fs/promises");
 const {spawn}=require("node:child_process");
 let projectRoot=null;
@@ -127,6 +128,25 @@ async function webSearch(query){
  while((hit=re.exec(html))&&results.length<8){let href=hit[1];try{const u=new URL(href,"https://html.duckduckgo.com");const redirect=u.searchParams.get("uddg");if(redirect)href=decodeURIComponent(redirect);}catch{}const around=html.slice(hit.index,hit.index+1800);const sn=around.match(/class="result__snippet"[^>]*>([\s\S]*?)<\/[^>]+>/i);results.push({title:decode(hit[2]),url:href,snippet:decode(sn?.[1]||"")});}
  return results;
 }
+ipcMain.handle("voice:transcribe",async(_,audioBase64)=>{
+ if(typeof audioBase64!=="string"||audioBase64.length>7000000)throw new Error("Аудиозапись слишком большая или имеет неверный формат");
+ const audio=Buffer.from(audioBase64,"base64");if(audio.length<44||audio.length>5*1024*1024||audio.toString("ascii",0,4)!=="RIFF"||audio.toString("ascii",8,12)!=="WAVE")throw new Error("Некорректный WAV-файл");
+ const whisperDir=app.isPackaged?path.join(process.resourcesPath,"whisper"):path.join(__dirname,"../resources/whisper");const executable=path.join(whisperDir,"whisper-cli.exe");const model=path.join(whisperDir,"ggml-small-q5_1.bin");
+ try{await fs.access(executable);await fs.access(model);}catch{throw new Error("Локальный движок Whisper не найден. Установи PULSE AI Desktop 3.4.4.");}
+ const tempDir=await fs.mkdtemp(path.join(app.getPath("temp"),"pulse-whisper-"));const inputFile=path.join(tempDir,"voice.wav");const outputBase=path.join(tempDir,"transcript");
+ try{
+  await fs.writeFile(inputFile,audio);
+  await new Promise((resolve,reject)=>{
+   const args=["-m",model,"-f",inputFile,"-l","ru","-nt","-np","-t",String(Math.max(2,Math.min(6,(os.cpus()?.length||4)-1))),"-of",outputBase,"-otxt"];
+   const child=spawn(executable,args,{cwd:whisperDir,windowsHide:true,stdio:["ignore","ignore","pipe"]});let stderr="";let settled=false;
+   const timer=setTimeout(()=>{if(!settled){settled=true;child.kill();reject(new Error("Распознавание заняло слишком много времени. Попробуй сказать короче."));}},90000);
+   child.stderr.on("data",chunk=>{stderr=(stderr+chunk.toString()).slice(-5000);});
+   child.once("error",error=>{if(!settled){settled=true;clearTimeout(timer);reject(new Error("Не удалось запустить Whisper: "+error.message));}});
+   child.once("close",code=>{if(!settled){settled=true;clearTimeout(timer);if(code===0)resolve();else reject(new Error("Whisper завершился с ошибкой: "+stderr.slice(-900)));}});
+  });
+  const text=(await fs.readFile(outputBase+".txt","utf8")).trim();return{text};
+ }finally{await fs.rm(tempDir,{recursive:true,force:true}).catch(()=>{});}
+});
 ipcMain.handle("app:version",()=>app.getVersion());
 ipcMain.handle("app:set-language",(_,language)=>{setNativeMenu(language==="en"?"en":"ru");return true;});
 ipcMain.handle("external:open",async(_,url)=>{if(typeof url==="string"&&/^https:\/\//.test(url))await shell.openExternal(url);});

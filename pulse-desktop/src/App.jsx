@@ -16,7 +16,7 @@ const t=dict[lang]||dict.ru;
 const[openMenu,setOpenMenu]=useState(""),[recentMenuOpen,setRecentMenuOpen]=useState(false),[toolsMenuOpen,setToolsMenuOpen]=useState(false),[taskSearch,setTaskSearch]=useState(""),[copiedMessage,setCopiedMessage]=useState(-1),[messageNotice,setMessageNotice]=useState("");
 const chatSessionRef=useRef(0),freshChatRef=useRef(true),composerRef=useRef(null),activeRequestIdRef=useRef(null);
 const[voiceMode,setVoiceMode]=useState(false),[voiceStatus,setVoiceStatus]=useState("");
-const recognitionRef=useRef(null),voiceEnabledRef=useRef(false),voiceWaitingRef=useRef(false),sendRef=useRef(null);
+const voiceCaptureRef=useRef(null),voiceEnabledRef=useRef(false),voiceWaitingRef=useRef(false),sendRef=useRef(null);
 function runMenuAction(action){setOpenMenu("");if(action==="open-project")openProject();else if(action==="save-file")saveFile();else if(["undo","redo","cut","copy","paste","selectAll"].includes(action))document.execCommand(action);else if(action==="about")setSettings(true);else window.pulseDesktop?.menuAction?.(action)}
 useEffect(()=>{localStorage.setItem("pulse-language",lang);window.pulseDesktop?.setLanguage?.(lang)},[lang]);
 useEffect(()=>{const onKeyDown=event=>{const key=String(event.key||"").toLowerCase();if((event.ctrlKey||event.metaKey)&&key==="k"){event.preventDefault();event.stopPropagation();startNewChat();return;}if((event.ctrlKey||event.metaKey)&&event.shiftKey&&key==="n"){event.preventDefault();startNewChat();return;}if((event.ctrlKey||event.metaKey)&&key==="enter"){event.preventDefault();send();return;}if((event.ctrlKey||event.metaKey)&&key==="o"){event.preventDefault();openProject();return;}if((event.ctrlKey||event.metaKey)&&key==="s"){event.preventDefault();if(selectedFile)saveFile();return;}if((event.ctrlKey||event.metaKey)&&event.shiftKey&&key==="p"){event.preventDefault();setSettings(true);return;}if(key==="escape"){setOpenMenu("");setRecentMenuOpen(false);setToolsMenuOpen(false);if(settings)setSettings(false);}};window.addEventListener("keydown",onKeyDown,true);return()=>window.removeEventListener("keydown",onKeyDown,true)},[settings,prompt,chatBusy,imageMode,mode,messages,task,lang,selectedFile,fileContent,busy]);
@@ -54,25 +54,43 @@ async function runTerminal(){
  }catch(e){setTerminalOutput(t.error+": "+((e&&e.message)||String(e)))}
  finally{setBusy(false)}
 }
-function stopGeneration(){const requestId=activeRequestIdRef.current;chatSessionRef.current+=1;activeRequestIdRef.current=null;setChatBusy(false);voiceWaitingRef.current=false;window.speechSynthesis?.cancel();if(requestId)window.pulseDesktop?.cancelChat?.(requestId);if(voiceEnabledRef.current){setVoiceStatus("Ответ остановлен. Слушаю…");setTimeout(startVoiceListening,150);}}
-function stopVoiceMode(){voiceEnabledRef.current=false;voiceWaitingRef.current=false;setVoiceMode(false);try{recognitionRef.current?.stop()}catch{}recognitionRef.current=null;window.speechSynthesis?.cancel();setVoiceStatus("Голосовой режим выключен");}
-function startVoiceListening(){
- if(!voiceEnabledRef.current||voiceWaitingRef.current)return;
- const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SpeechRecognition){voiceEnabledRef.current=false;setVoiceMode(false);setVoiceStatus("Распознавание речи недоступно в этой сборке Electron.");return;}
+function stopGeneration(){const requestId=activeRequestIdRef.current;chatSessionRef.current+=1;activeRequestIdRef.current=null;setChatBusy(false);voiceWaitingRef.current=false;stopVoiceCapture(false);window.speechSynthesis?.cancel();if(requestId)window.pulseDesktop?.cancelChat?.(requestId);if(voiceEnabledRef.current){setVoiceStatus("Ответ остановлен. Слушаю…");setTimeout(startVoiceListening,150);}}
+function encodeWavBase64(chunks,sampleRate){
+ const total=chunks.reduce((sum,chunk)=>sum+chunk.length,0);const input=new Float32Array(total);let offset=0;for(const chunk of chunks){input.set(chunk,offset);offset+=chunk.length;}
+ const ratio=sampleRate/16000;const length=Math.max(1,Math.floor(input.length/ratio));const buffer=new ArrayBuffer(44+length*2);const view=new DataView(buffer);
+ const write=(pos,value)=>{for(let i=0;i<value.length;i++)view.setUint8(pos+i,value.charCodeAt(i));};
+ write(0,"RIFF");view.setUint32(4,36+length*2,true);write(8,"WAVE");write(12,"fmt ");view.setUint32(16,16,true);view.setUint16(20,1,true);view.setUint16(22,1,true);view.setUint32(24,16000,true);view.setUint32(28,32000,true);view.setUint16(32,2,true);view.setUint16(34,16,true);write(36,"data");view.setUint32(40,length*2,true);
+ for(let i=0;i<length;i++){const position=i*ratio;const left=Math.floor(position);const fraction=position-left;const a=input[Math.min(left,input.length-1)]||0;const b=input[Math.min(left+1,input.length-1)]||0;const sample=Math.max(-1,Math.min(1,a+(b-a)*fraction));view.setInt16(44+i*2,sample<0?sample*32768:sample*32767,true);}
+ const bytes=new Uint8Array(buffer);let binary="";for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));return btoa(binary);
+}
+async function stopVoiceCapture(transcribe=true){
+ const capture=voiceCaptureRef.current;if(!capture||capture.stopping)return;capture.stopping=true;voiceCaptureRef.current=null;clearInterval(capture.monitor);
+ try{capture.processor.onaudioprocess=null;capture.processor.disconnect();capture.source.disconnect();capture.mute.disconnect();}catch{}
+ capture.stream.getTracks().forEach(track=>track.stop());const sampleRate=capture.context.sampleRate;try{await capture.context.close()}catch{}
+ if(!transcribe||!voiceEnabledRef.current)return;
+ if(!capture.speechStarted){setVoiceStatus("Речь не обнаружена. Слушаю снова…");if(voiceEnabledRef.current)setTimeout(startVoiceListening,450);return;}
+ setVoiceStatus("Распознаю речь локально…");
+ try{const audio=encodeWavBase64(capture.chunks,sampleRate);const result=await window.pulseDesktop.transcribeAudio(audio);if(!voiceEnabledRef.current)return;const recognized=String(result?.text||"").trim();if(!recognized){setVoiceStatus("Не удалось разобрать фразу. Слушаю снова…");setTimeout(startVoiceListening,500);return;}voiceWaitingRef.current=true;setPrompt(recognized);setVoiceStatus("Распознано. Отправляю запрос…");setTimeout(()=>sendRef.current?.(recognized),80);}
+ catch(error){if(voiceEnabledRef.current){setVoiceStatus("Ошибка локального распознавания: "+String(error?.message||error));setTimeout(startVoiceListening,900);}}
+}
+function stopVoiceMode(){voiceEnabledRef.current=false;voiceWaitingRef.current=false;setVoiceMode(false);stopVoiceCapture(false);window.speechSynthesis?.cancel();setVoiceStatus("Голосовой режим выключен");}
+async function startVoiceListening(){
+ if(!voiceEnabledRef.current||voiceWaitingRef.current||voiceCaptureRef.current)return;
+ if(!navigator.mediaDevices?.getUserMedia||!window.AudioContext){setVoiceStatus("Запись с микрофона недоступна в этой системе.");stopVoiceMode();return;}
+ setVoiceStatus("Подключаю микрофон…");
  try{
-  const recognition=new SpeechRecognition();recognition.lang="ru-RU";recognition.continuous=false;recognition.interimResults=true;recognition.maxAlternatives=1;recognitionRef.current=recognition;setVoiceStatus("Слушаю… говори");
-  let submitted=false;
-  recognition.onresult=event=>{let finalText="";let interim="";for(let i=event.resultIndex;i<event.results.length;i++){const part=event.results[i][0]?.transcript||"";if(event.results[i].isFinal)finalText+=part;else interim+=part;}if(interim)setVoiceStatus("Распознано: "+interim.slice(0,90));if(finalText.trim()&&!submitted){submitted=true;const text=finalText.trim();voiceWaitingRef.current=true;setPrompt(text);setVoiceStatus("Отправляю запрос…");try{recognition.stop()}catch{}setTimeout(()=>sendRef.current?.(text),80);}};
-  recognition.onerror=event=>{if(event.error==="aborted")return;if(event.error==="network"){voiceEnabledRef.current=false;setVoiceMode(false);setVoiceStatus("Служба распознавания речи недоступна (network). Проверь интернет: встроенное распознавание Electron использует сетевой сервис.");return;}setVoiceStatus("Ошибка микрофона: "+event.error);if(event.error==="not-allowed"||event.error==="service-not-allowed")stopVoiceMode();};
-  recognition.onend=()=>{if(recognitionRef.current===recognition)recognitionRef.current=null;if(voiceEnabledRef.current&&!voiceWaitingRef.current)setTimeout(startVoiceListening,350);};
-  recognition.start();
- }catch(error){setVoiceStatus("Не удалось включить микрофон: "+String(error?.message||error));}
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:true,noiseSuppression:true,autoGainControl:true}});if(!voiceEnabledRef.current){stream.getTracks().forEach(track=>track.stop());return;}
+  const context=new AudioContext();await context.resume();const source=context.createMediaStreamSource(stream);const processor=context.createScriptProcessor(4096,1,1);const mute=context.createGain();mute.gain.value=0;
+  const capture={stream,context,source,processor,mute,chunks:[],speechStarted:false,lastVoiceAt:0,startedAt:Date.now(),monitor:null,stopping:false};voiceCaptureRef.current=capture;
+  processor.onaudioprocess=event=>{if(capture.stopping)return;const samples=event.inputBuffer.getChannelData(0);capture.chunks.push(new Float32Array(samples));let energy=0;for(let i=0;i<samples.length;i++)energy+=samples[i]*samples[i];const rms=Math.sqrt(energy/Math.max(1,samples.length));if(rms>0.012){if(!capture.speechStarted)setVoiceStatus("Слушаю… говори");capture.speechStarted=true;capture.lastVoiceAt=Date.now();}};
+  source.connect(processor);processor.connect(mute);mute.connect(context.destination);setVoiceStatus("Слушаю… говори");
+  capture.monitor=setInterval(()=>{const now=Date.now();if(now-capture.startedAt>25000||(capture.speechStarted&&now-capture.lastVoiceAt>1300)||(!capture.speechStarted&&now-capture.startedAt>9000))stopVoiceCapture(true);},150);
+ }catch(error){setVoiceStatus("Не удалось включить микрофон: "+String(error?.message||error));if(error?.name==="NotAllowedError"||error?.name==="PermissionDeniedError")stopVoiceMode();else if(voiceEnabledRef.current)setTimeout(startVoiceListening,1200);}
 }
 function toggleVoiceMode(){
- if(voiceEnabledRef.current&&window.speechSynthesis?.speaking){window.speechSynthesis.cancel();try{recognitionRef.current?.stop()}catch{}voiceWaitingRef.current=false;setVoiceStatus("Ответ остановлен. Слушаю…");setTimeout(startVoiceListening,100);return;}
+ if(voiceEnabledRef.current&&window.speechSynthesis?.speaking){stopVoiceCapture(false);window.speechSynthesis.cancel();voiceWaitingRef.current=false;setVoiceStatus("Ответ остановлен. Слушаю…");setTimeout(startVoiceListening,150);return;}
  if(voiceEnabledRef.current){stopVoiceMode();return;}
- voiceEnabledRef.current=true;setVoiceMode(true);setVoiceStatus("Подключаю микрофон…");window.speechSynthesis?.cancel();startVoiceListening();
+ voiceEnabledRef.current=true;setVoiceMode(true);setVoiceStatus("Подключаю локальное распознавание…");window.speechSynthesis?.cancel();startVoiceListening();
 }
 function speakVoiceAnswer(text){
  if(!voiceEnabledRef.current||!text)return;

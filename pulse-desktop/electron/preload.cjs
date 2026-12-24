@@ -4,6 +4,7 @@ contextBridge.exposeInMainWorld("pulseDesktop",{
  readFile:relative=>ipcRenderer.invoke("project:read-file",relative),
  writeFile:(relative,content)=>ipcRenderer.invoke("project:write-file",relative,content),
  runCommand:(command,args)=>ipcRenderer.invoke("terminal:run",command,args),
+ transcribeAudio:audioBase64=>ipcRenderer.invoke("voice:transcribe",audioBase64),
  getVersion:()=>ipcRenderer.invoke("app:version"),
  setLanguage:language=>ipcRenderer.invoke("app:set-language",language),
  openExternal:url=>ipcRenderer.invoke("external:open",url),
