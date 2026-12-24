@@ -57,7 +57,7 @@ jobs:
       - name: Upload installer
         uses: actions/upload-artifact@v4
         with:
-          name: PULSE-AI-Beta-3.4.7-Live-Voice-Windows-x64
+          name: PULSE-AI-Beta-3.4.7-Neural-Voice-Windows-x64
           path: pulse-desktop/release/*.exe
           if-no-files-found: error
           retention-days: 14
