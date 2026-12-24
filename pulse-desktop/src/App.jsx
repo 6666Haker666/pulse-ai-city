@@ -28,7 +28,7 @@ useEffect(()=>{localStorage.setItem("pulse-tasks",JSON.stringify(tasks.slice(0,4
 useEffect(()=>{localStorage.setItem("pulse-mode",mode)},[mode]);
 useEffect(()=>{localStorage.setItem("pulse-tts-voice",ttsVoice)},[ttsVoice]);
 useEffect(()=>{localStorage.setItem("pulse-tts-speed",String(ttsSpeed))},[ttsSpeed]);
-useEffect(()=>{window.pulseDesktop?.getTtsStatus?.().then(s=>setTtsReady(!!(s?.femaleReady||s?.maleReady))).catch(()=>setTtsReady(false))},[]);
+useEffect(()=>{window.pulseDesktop?.getTtsStatus?.().then(s=>setTtsReady(!!(s?.voicesReady?.[ttsVoice]&&(ttsVoice==="dima"?s?.maleReady:s?.femaleReady)))).catch(()=>setTtsReady(false))},[ttsVoice]);
 useEffect(()=>{localStorage.removeItem("pulse-chat-messages")},[]);
 useEffect(()=>{if(!activeTaskId)return;const saved=messages.slice(-120).map(({imageData,...message})=>message);setTasks(current=>current.map(item=>item.id===activeTaskId?{...item,messages:saved}:item));},[messages,activeTaskId]);
 useEffect(()=>{if(page==="tasks"&&!task&&!settings){const id=setTimeout(()=>composerRef.current?.focus(),60);return()=>clearTimeout(id)}},[page,task,settings]);
