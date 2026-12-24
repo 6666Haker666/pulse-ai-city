@@ -56,6 +56,10 @@
         "from": "resources/whisper",
         "to": "whisper"
       }
+    ],
+    "asarUnpack": [
+      "**/*.node",
+      "**/*.dll"
     ]
   }
 }
