@@ -8,7 +8,7 @@
     "desktop": "concurrently -k \"npm:dev\" \"wait-on http://127.0.0.1:5173 && electron .\"",
     "build": "vite build",
     "dist:win": "npm run build && electron-builder --win nsis",
-    "check": "node --check electron/main.cjs && node --check electron/preload.cjs"
+    "check": "node --check electron/main.cjs && node --check electron/preload.cjs && node -e \"require('onnxruntime-node'); import('espeak-ng').then(()=>console.log('Neural TTS dependencies loaded'))\""
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
