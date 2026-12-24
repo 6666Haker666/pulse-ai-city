@@ -255,14 +255,17 @@ async function prepareTtsVoice(voice="sveta"){
  return {voice:selected,model,styleFile};
 }
 async function getTtsSession(voice){
- if(ttsSessions.has(voice))return ttsSessions.get(voice);
+ const modelKey=voice==="dima"?"dima":"female";
  const [ort,files]=await Promise.all([getTtsRuntime(),prepareTtsVoice(voice)]);
- const session=await ort.InferenceSession.create(files.model,{executionProviders:["cpu"],intraOpNumThreads:Math.max(2,Math.min(6,(os.cpus()?.length||4)-1)),interOpNumThreads:1});
- const styleBuffer=await fs.readFile(files.styleFile);
- if(styleBuffer.byteLength!==510*256*4)throw new Error("Файл голоса Kokoro-RU имеет неверный размер");
- const style=new Float32Array(styleBuffer.buffer,styleBuffer.byteOffset,styleBuffer.byteLength/4);
- const loaded={ort,session,style};ttsSessions.set(voice,loaded);ttsVoices.set(voice,style);
- return loaded;
+ let session=ttsSessions.get(modelKey);
+ if(!session){session=await ort.InferenceSession.create(files.model,{executionProviders:["cpu"],intraOpNumThreads:Math.max(2,Math.min(6,(os.cpus()?.length||4)-1)),interOpNumThreads:1});ttsSessions.set(modelKey,session);}
+ let style=ttsVoices.get(voice);
+ if(!style){
+  const styleBuffer=await fs.readFile(files.styleFile);
+  if(styleBuffer.byteLength!==510*256*4)throw new Error("Файл голоса Kokoro-RU имеет неверный размер");
+  style=new Float32Array(styleBuffer.buffer,styleBuffer.byteOffset,styleBuffer.byteLength/4);ttsVoices.set(voice,style);
+ }
+ return {ort,session,style};
 }
 function makeWav24k(samples){
  const count=samples.length,buffer=Buffer.alloc(44+count*2);
