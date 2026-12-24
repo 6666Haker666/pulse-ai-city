@@ -61,3 +61,4 @@ jobs:
           path: pulse-desktop/release/*.exe
           if-no-files-found: error
           retention-days: 14
+
