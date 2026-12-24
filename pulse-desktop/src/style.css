@@ -385,3 +385,5 @@ body{user-select:text;-webkit-user-select:text}
 .voiceToggle:hover{background:rgba(112,126,255,.13);border-color:rgba(112,126,255,.42);color:var(--text,#f3f4f8)}
 .voiceToggle.active{background:rgba(99,102,241,.18);border-color:rgba(129,140,248,.65);color:#c7d2fe}
 .voiceStatus{margin:8px auto;padding:7px 12px;max-width:680px;border:1px solid rgba(129,140,248,.2);border-radius:9px;background:rgba(99,102,241,.07);color:#c7d2fe;font-size:12px;text-align:center}
+
+.voiceToggle:focus-visible{outline:2px solid #a5b4fc;outline-offset:2px}
