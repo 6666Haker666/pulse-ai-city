@@ -210,7 +210,7 @@ ipcMain.handle("app:menu-action",(_,action)=>{const w=BrowserWindow.getFocusedWi
  
 // Local Russian neural TTS (Kokoro-RU). Models are downloaded once into userData.
 const ttsRoot=()=>path.join(app.getPath("userData"),"tts","kokoro-ru");
-const ttsRevision="main";
+const ttsRevision="d649c57";
 const ttsBaseUrl="https://huggingface.co/zaakirio/kokoro-ru/resolve/"+ttsRevision+"/";
 const ttsModels={sveta:"onnx/model_quantized.onnx",masha:"onnx/model_quantized.onnx",dima:"onnx/model_dima_quantized.onnx"};
 let ttsRuntimePromise=null;
@@ -229,6 +229,7 @@ async function ensureTtsFile(relative,minBytes){
   await pipeline(Readable.fromWeb(response.body),createWriteStream(temp));
   const stat=await fs.stat(temp);
   if(stat.size<minBytes)throw new Error("Скачанный файл нейроголоса неполный");
+  await fs.rm(target,{force:true});
   await fs.rename(temp,target);
  }catch(error){await fs.rm(temp,{force:true}).catch(()=>{});throw error;}
  return target;
@@ -257,11 +258,11 @@ async function getTtsSession(voice){
  if(ttsSessions.has(voice))return ttsSessions.get(voice);
  const [ort,files]=await Promise.all([getTtsRuntime(),prepareTtsVoice(voice)]);
  const session=await ort.InferenceSession.create(files.model,{executionProviders:["cpu"],intraOpNumThreads:Math.max(2,Math.min(6,(os.cpus()?.length||4)-1)),interOpNumThreads:1});
- ttsSessions.set(voice,session);
  const styleBuffer=await fs.readFile(files.styleFile);
  if(styleBuffer.byteLength!==510*256*4)throw new Error("Файл голоса Kokoro-RU имеет неверный размер");
- ttsVoices.set(voice,new Float32Array(styleBuffer.buffer,styleBuffer.byteOffset,styleBuffer.byteLength/4));
- return {ort,session,style:ttsVoices.get(voice)};
+ const style=new Float32Array(styleBuffer.buffer,styleBuffer.byteOffset,styleBuffer.byteLength/4);
+ const loaded={ort,session,style};ttsSessions.set(voice,loaded);ttsVoices.set(voice,style);
+ return loaded;
 }
 function makeWav24k(samples){
  const count=samples.length,buffer=Buffer.alloc(44+count*2);
