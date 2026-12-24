@@ -391,3 +391,35 @@ body{user-select:text;-webkit-user-select:text}
 /* PULSE AI Desktop 3.4.3 — stop generation control */
 .tools .send.stop{background:#c94f5b!important;color:#fff!important;border:0!important;}
 .tools .send.stop:hover{background:#e05d69!important;}
+
+
+/* PULSE AI 3.4.5 — ChatGPT-style voice conversation banner */
+.voiceToggle{border-color:rgba(220,70,80,.34)!important;background:rgba(190,42,55,.12)!important;color:#f0b5bb!important;font-weight:600!important}
+.voiceToggle:hover,.voiceToggle.active{border-color:rgba(239,82,96,.72)!important;background:rgba(190,42,55,.22)!important;color:#fff!important}
+.voiceConversation{
+  width:min(760px,calc(100% - 32px));
+  flex:0 0 auto;
+  margin:0 auto 16px;
+  padding:17px 20px 14px;
+  border:1px solid rgba(226,72,86,.32);
+  border-radius:18px;
+  background:radial-gradient(ellipse at 50% 115%,rgba(190,42,55,.19),transparent 65%),linear-gradient(145deg,rgba(37,27,34,.98),rgba(25,25,32,.98));
+  box-shadow:0 12px 34px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035);
+  animation:voiceBannerIn .24s ease-out both;
+}
+@keyframes voiceBannerIn{from{opacity:0;transform:translateY(-9px)}to{opacity:1;transform:translateY(0)}}
+.voiceConversationTop{display:flex;align-items:center;gap:12px}
+.voiceConversationOrb{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(145deg,#e34d5d,#9f2637);box-shadow:0 0 22px rgba(222,66,82,.24)}
+.voiceConversationCopy{min-width:0;display:flex;flex-direction:column;gap:4px}
+.voiceConversationCopy b{font-size:13px;color:#fff;font-weight:700}
+.voiceConversationCopy span{font-size:11px;color:#d0aeb3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.voiceConversationClose{margin-left:auto;width:32px;height:32px;flex:0 0 32px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.1);border-radius:50%;background:rgba(255,255,255,.045);color:#e5dadd;cursor:pointer}
+.voiceConversationClose:hover{background:rgba(220,70,86,.2);color:#fff}
+.voiceWave{height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:5px 0 0;overflow:hidden}
+.voiceWave i{display:block;width:4px;height:8px;flex:0 0 4px;border-radius:9px;background:linear-gradient(180deg,#ff9aa4,#d84253);opacity:.88;transform:scaleY(.65);animation:voiceWavePulse 1.05s ease-in-out infinite alternate}
+.voiceWave i:nth-child(5n+1){animation-delay:-.72s}.voiceWave i:nth-child(5n+2){animation-delay:-.43s}.voiceWave i:nth-child(5n+3){animation-delay:-.91s}.voiceWave i:nth-child(5n+4){animation-delay:-.22s}.voiceWave i:nth-child(5n){animation-delay:-.58s}
+.voiceConversation.speaking .voiceWave i{animation-duration:.48s;background:linear-gradient(180deg,#ffb2b9,#ec4d60)}
+.voiceConversation.listening .voiceWave i{animation-duration:1.35s;opacity:.72}
+@keyframes voiceWavePulse{0%{height:6px;transform:scaleY(.65);opacity:.5}50%{height:29px;transform:scaleY(1);opacity:1}100%{height:11px;transform:scaleY(.7);opacity:.68}}
+.voiceConversationHint{text-align:center;color:#8f8992;font-size:10px;margin-top:1px}
+@media(max-width:640px){.voiceConversation{width:calc(100% - 18px);padding:14px 13px 12px}.voiceWave{gap:3px}.voiceWave i{width:3px;flex-basis:3px}}
